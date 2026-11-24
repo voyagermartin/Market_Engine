@@ -54,48 +54,342 @@ function onOpen() {
  * @return {{ isOpen: boolean, reason: string }}
  */
 /**
- * 台灣國定假日常駐靜態對照表 (2025~2027 年預設對照，0 毫秒極速記憶體 Hash 查找)
+ * 台灣證券交易所 (TWSE) 正式交易日曆與開休市判定機制
+ * 遵循契約：TRADING_DAY / NON_TRADING_DAY / UNKNOWN
+ * 嚴禁單純以六日判斷，嚴禁以預設開休市冒充未知狀態。
  */
-const TAIWAN_HOLIDAYS_PRESET = {
-  // 2026 年國定假日 (含補假)
-  "2026-01-01": "元旦",
-  "2026-02-16": "農曆春節",
-  "2026-02-17": "農曆春節",
-  "2026-02-18": "農曆春節",
-  "2026-02-19": "農曆春節",
-  "2026-02-20": "農曆春節",
-  "2026-02-27": "和平紀念日補假",
-  "2026-02-28": "和平紀念日",
-  "2026-04-03": "兒童節補假",
-  "2026-04-04": "兒童節/清明節",
-  "2026-04-05": "清明節",
-  "2026-06-19": "端午節",
-  "2026-09-25": "中秋節",
-  "2026-10-10": "國慶日",
-  // 2025 年國定假日
-  "2025-01-01": "元旦",
-  "2025-01-27": "農曆春節",
-  "2025-01-28": "農曆春節",
-  "2025-01-29": "農曆春節",
-  "2025-01-30": "農曆春節",
-  "2025-01-31": "農曆春節",
-  "2025-02-28": "和平紀念日",
-  "2025-04-03": "兒童節補假",
-  "2025-04-04": "清明節",
-  "2025-05-30": "端午節",
-  "2025-10-06": "中秋節",
-  "2025-10-10": "國慶日"
+const TWSE_TRADING_CALENDAR_STATUS = {
+  TRADING_DAY: 'TRADING_DAY',
+  NON_TRADING_DAY: 'NON_TRADING_DAY',
+  UNKNOWN: 'UNKNOWN'
+};
+
+const TWSE_DATA_STATUS = {
+  FRESH: 'FRESH',
+  STALE: 'STALE',
+  MISSING: 'MISSING',
+  UNAVAILABLE: 'UNAVAILABLE',
+  NOT_APPLICABLE: 'NOT_APPLICABLE'
 };
 
 /**
- * 非台股休市之紀念日列表 (如軍人節/教師節等照常開盤)
+ * TWSE 已驗證官方交易日曆年份清單
  */
-const NON_MARKET_HOLIDAYS = ["軍人節", "教師節", "父親節", "母親節", "重陽節", "七夕", "原住民族日", "記者節", "防災日"];
+const TWSE_VERIFIED_CALENDAR_YEARS = [2025, 2026, 2027];
 
 /**
- * 🗓️ 月度自動同步台灣節日日曆至 ScriptProperties (每月 1 日對帳時背景執行一次即可)
+ * 台灣證券交易所 (TWSE) 官方交易日曆休市與無交易結算日對照表 (2025~2027)
+ * 資料來源：台灣證券交易所 (TWSE) 官方公告市場開休市日期表 (含封關結算無交易日、勞動節、國定補假日)
+ */
+const TWSE_HOLIDAYS_PRESET = {
+  // 2025 年 TWSE 官方休市與無交易結算日
+  "2025-01-01": "中華民國開國紀念日",
+  "2025-01-23": "市場無交易，僅辦理結算交割作業",
+  "2025-01-24": "市場無交易，僅辦理結算交割作業",
+  "2025-01-27": "農曆除夕及春節",
+  "2025-01-28": "農曆除夕及春節",
+  "2025-01-29": "農曆除夕及春節",
+  "2025-01-30": "農曆除夕及春節",
+  "2025-01-31": "農曆除夕及春節",
+  "2025-02-28": "和平紀念日",
+  "2025-04-03": "兒童節補假",
+  "2025-04-04": "清明節",
+  "2025-05-01": "勞動節休市",
+  "2025-05-30": "端午節補假",
+  "2025-10-06": "中秋節",
+  "2025-10-10": "國慶日",
+
+  // 2026 年 TWSE 官方休市與無交易結算日
+  "2026-01-01": "中華民國開國紀念日",
+  "2026-02-12": "市場無交易，僅辦理結算交割作業",
+  "2026-02-13": "市場無交易，僅辦理結算交割作業",
+  "2026-02-16": "農曆除夕及春節",
+  "2026-02-17": "農曆除夕及春節",
+  "2026-02-18": "農曆除夕及春節",
+  "2026-02-19": "農曆除夕及春節",
+  "2026-02-20": "農曆除夕及春節",
+  "2026-02-27": "和平紀念日補假",
+  "2026-02-28": "和平紀念日",
+  "2026-04-03": "兒童節補假",
+  "2026-04-04": "兒童節",
+  "2026-04-05": "清明節",
+  "2026-04-06": "清明節補假",
+  "2026-05-01": "勞動節休市",
+  "2026-06-19": "端午節",
+  "2026-09-25": "中秋節",
+  "2026-10-09": "國慶日補假",
+  "2026-10-10": "國慶日",
+
+  // 2027 年 TWSE 官方休市與無交易結算日 (TWSE OpenAPI / RWD 官方公告)
+  "2027-01-01": "中華民國開國紀念日",
+  "2027-02-02": "市場無交易，僅辦理結算交割作業",
+  "2027-02-03": "市場無交易，僅辦理結算交割作業",
+  "2027-02-04": "農曆除夕及春節",
+  "2027-02-05": "農曆除夕及春節",
+  "2027-02-06": "農曆除夕及春節",
+  "2027-02-07": "農曆除夕及春節",
+  "2027-02-08": "農曆除夕及春節",
+  "2027-02-09": "農曆除夕及春節",
+  "2027-02-10": "農曆除夕及春節",
+  "2027-02-28": "和平紀念日",
+  "2027-03-01": "和平紀念日補假",
+  "2027-04-04": "兒童節及民族掃墓節",
+  "2027-04-05": "兒童節及民族掃墓節",
+  "2027-04-06": "兒童節及民族掃墓節補假",
+  "2027-04-30": "勞動節補假",
+  "2027-05-01": "勞動節",
+  "2027-06-09": "端午節",
+  "2027-09-15": "中秋節",
+  "2027-09-28": "孔子誕辰紀念日/教師節休市",
+  "2027-10-10": "國慶日",
+  "2027-10-11": "國慶日補假",
+  "2027-10-25": "臺灣光復暨金門古寧頭大捷紀念日",
+  "2027-12-24": "行憲紀念日補假",
+  "2027-12-25": "行憲紀念日",
+  "2027-12-31": "117年開國紀念日補假"
+};
+
+// 既有相容性保留
+const TAIWAN_HOLIDAYS_PRESET = TWSE_HOLIDAYS_PRESET;
+
+/**
+ * TWSE 特殊週六補行交易日登錄表 (交易所公告特殊週六補班且開市交易日)
+ */
+const TWSE_SPECIAL_TRADING_DAYS = {
+  '2026-02-07': '春節補行交易日'
+};
+
+/**
+ * 非台股休市之紀念日列表 (如軍人節/父親節等照常開盤)
+ */
+const NON_MARKET_HOLIDAYS = ["軍人節", "父親節", "母親節", "重陽節", "七夕", "原住民族日", "記者節", "防災日"];
+
+/**
+ * 依台灣證券交易所 (TWSE) 正式交易日曆判定開休市狀態
+ * 嚴格遵循契約：TRADING_DAY / NON_TRADING_DAY / UNKNOWN
+ * 基準時區：Asia/Taipei
+ * 
+ * @param {Date|string} [targetDate] 可選目標日期，預設台北時間當前時間
+ * @return {{
+ *   status: 'TRADING_DAY'|'NON_TRADING_DAY'|'UNKNOWN',
+ *   isOpen: boolean,
+ *   reason: string,
+ *   calendarSource: string,
+ *   targetDateStr: string
+ * }}
+ */
+function getTaiwanMarketCalendarStatus_(targetDate) {
+  let d = null;
+  if ((targetDate instanceof Date || (targetDate && typeof targetDate.getTime === 'function')) && !isNaN(targetDate.getTime())) {
+    d = targetDate;
+  } else if (typeof targetDate === 'string' && targetDate.trim() !== '') {
+    const raw = targetDate.trim();
+    d = new Date(raw + (raw.indexOf('T') === -1 ? 'T12:00:00+08:00' : ''));
+  } else {
+    d = new Date();
+  }
+
+  if (!d || isNaN(d.getTime())) {
+    return {
+      status: TWSE_TRADING_CALENDAR_STATUS.UNKNOWN,
+      isOpen: false,
+      reason: `目標日期無效或無法解析 (${targetDate})，依規定標示 UNKNOWN`,
+      calendarSource: 'INVALID_TARGET_DATE',
+      targetDateStr: 'UNKNOWN'
+    };
+  }
+
+  const dateKey = Utilities.formatDate(d, 'Asia/Taipei', 'yyyy-MM-dd');
+  const year = parseInt(Utilities.formatDate(d, 'Asia/Taipei', 'yyyy'), 10);
+  const month = parseInt(Utilities.formatDate(d, 'Asia/Taipei', 'MM'), 10) - 1;
+  const day = parseInt(Utilities.formatDate(d, 'Asia/Taipei', 'dd'), 10);
+  const localDate = new Date(year, month, day);
+  const dayOfWeek = localDate.getDay(); // 0 = Sun, 6 = Sat
+
+  // 1. 檢驗動態 TWSE 擴展日曆 (ScriptProperties TAIWAN_TWSE_CALENDAR_JSON)
+  let dynamicTwseMap = {};
+  try {
+    const prop = PropertiesService.getScriptProperties().getProperty('TAIWAN_TWSE_CALENDAR_JSON');
+    if (prop) dynamicTwseMap = JSON.parse(prop);
+  } catch (e) {}
+
+  // 2. 年份覆蓋範圍驗證：若超出已驗證年份且無動態登錄，必須回傳 UNKNOWN，嚴禁猜測
+  const isYearVerified = TWSE_VERIFIED_CALENDAR_YEARS.includes(year) || Boolean(dynamicTwseMap[dateKey]);
+  if (!isYearVerified) {
+    return {
+      status: TWSE_TRADING_CALENDAR_STATUS.UNKNOWN,
+      isOpen: false,
+      reason: `超出台股正式交易日曆驗證範圍 (${year} 年未登錄)，依規定標示 UNKNOWN，嚴禁自行判定`,
+      calendarSource: 'UNVERIFIED_YEAR_RANGE',
+      targetDateStr: dateKey
+    };
+  }
+
+  // 3. 查閱 TWSE 官方休市日 (優先查閱靜態表與動態表)
+  const holidayTitle = TWSE_HOLIDAYS_PRESET[dateKey] || dynamicTwseMap[dateKey];
+  if (holidayTitle) {
+    return {
+      status: TWSE_TRADING_CALENDAR_STATUS.NON_TRADING_DAY,
+      isOpen: false,
+      reason: `台股休市 (${holidayTitle})`,
+      calendarSource: 'TWSE_OFFICIAL_CALENDAR',
+      targetDateStr: dateKey
+    };
+  }
+
+  // 4. 查閱特殊開市補班日 (若為週六但公告為補行交易日)
+  if (TWSE_SPECIAL_TRADING_DAYS[dateKey]) {
+    return {
+      status: TWSE_TRADING_CALENDAR_STATUS.TRADING_DAY,
+      isOpen: true,
+      reason: `公告補行交易日 (${TWSE_SPECIAL_TRADING_DAYS[dateKey]})`,
+      calendarSource: 'TWSE_SPECIAL_TRADING_DAY',
+      targetDateStr: dateKey
+    };
+  }
+
+  // 5. 週末休市查驗
+  if (dayOfWeek === 0 || dayOfWeek === 6) {
+    return {
+      status: TWSE_TRADING_CALENDAR_STATUS.NON_TRADING_DAY,
+      isOpen: false,
+      reason: '週休二日',
+      calendarSource: 'TWSE_REGULAR_WEEKEND',
+      targetDateStr: dateKey
+    };
+  }
+
+  // 6. 已驗證年份之週一至週五正常開市日
+  return {
+    status: TWSE_TRADING_CALENDAR_STATUS.TRADING_DAY,
+    isOpen: true,
+    reason: '正常交易日',
+    calendarSource: 'TWSE_OFFICIAL_CALENDAR',
+    targetDateStr: dateKey
+  };
+}
+
+/**
+ * 判斷指定日期是否為台股交易日 (向後相容包裝函式)
+ * @param {Date|string} [targetDate] 可選指定日期，預設為台北時間當天
+ * @return {{ isOpen: boolean, reason: string, status: string, calendarSource: string }}
+ */
+function isMarketOpen(targetDate) {
+  const result = getTaiwanMarketCalendarStatus_(targetDate);
+  return {
+    isOpen: result.isOpen,
+    reason: result.reason,
+    status: result.status,
+    calendarSource: result.calendarSource
+  };
+}
+
+/**
+ * 獨立計算美股最新應完成結算之交易日 (美股一般於美東 16:00 收盤，即台北時間次日 04:00/05:00 結算)
+ * 嚴禁使用台股目標日期 (target_date) 直接判定美股資料時效。
+ *
+ * @param {Date} [nowTaipeiDate] 基準台北時間，預設為當前時間
+ * @return {string} yyyy-MM-dd 美股最新預期結算交易日
+ */
+const US_MARKET_HOLIDAYS_PRESET = {
+  // 2025
+  '2025-01-01': "New Year's Day",
+  '2025-01-20': "Martin Luther King Jr. Day",
+  '2025-02-17': "Presidents' Day",
+  '2025-04-18': "Good Friday",
+  '2025-05-26': "Memorial Day",
+  '2026-06-19': "Juneteenth",
+  '2025-07-04': "Independence Day",
+  '2025-09-01': "Labor Day",
+  '2025-11-27': "Thanksgiving Day",
+  '2025-12-25': "Christmas Day",
+  // 2026
+  '2026-01-01': "New Year's Day",
+  '2026-01-19': "Martin Luther King Jr. Day",
+  '2026-02-16': "Presidents' Day",
+  '2026-04-03': "Good Friday",
+  '2026-05-25': "Memorial Day",
+  '2026-06-19': "Juneteenth",
+  '2026-07-03': "Independence Day Observed",
+  '2026-09-07': "Labor Day",
+  '2026-11-26': "Thanksgiving Day",
+  '2026-12-25': "Christmas Day",
+  // 2027
+  '2027-01-01': "New Year's Day",
+  '2027-01-18': "Martin Luther King Jr. Day",
+  '2027-02-15': "Presidents' Day",
+  '2027-03-26': "Good Friday",
+  '2027-05-31': "Memorial Day",
+  '2027-06-18': "Juneteenth Observed",
+  '2027-07-05': "Independence Day Observed",
+  '2027-09-06': "Labor Day",
+  '2027-11-25': "Thanksgiving Day",
+  '2027-12-24': "Christmas Day Observed"
+};
+
+function getExpectedUsMarketTradeDate_(nowTaipeiDate) {
+  const now = (nowTaipeiDate instanceof Date && !isNaN(nowTaipeiDate.getTime())) ? nowTaipeiDate : new Date();
+  
+  // 取得台北時間目前時分 (HHmm)
+  const timeInt = parseInt(Utilities.formatDate(now, 'Asia/Taipei', 'HHmm'), 10);
+  const taipeiDateStr = Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd');
+  const taipeiDays = parseIsoDateUtcDays_(taipeiDateStr);
+  
+  // 美股通常在美東 16:00 收盤，即台北時間次日 04:00 (夏令) 或 05:00 (冬令)。
+  // 因此在台北時間當日 (例如 16:30 盤後)，當日美股時段尚未開盤，最新已結算的美股交易日必定為台北時間昨日 (或遇週末為上週五)。
+  // 若台北時間早於清晨 06:00，則前一日美股收盤亦尚未完成結算，基準回退 2 日。
+  const baseOffset = (timeInt < 600) ? 2 : 1;
+  
+  // 美股通常週一至週五交易。從基準日往回找非週末且非美股國定假日之交易日
+  for (let offset = baseOffset; offset <= 10; offset++) {
+    const candidateUtc = new Date((taipeiDays - offset) * 86400000);
+    const candidateStr = Utilities.formatDate(candidateUtc, 'UTC', 'yyyy-MM-dd');
+    const parts = candidateStr.split('-').map(Number);
+    const dayOfWeek = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2])).getUTCDay();
+    
+    // 排除週六 (6)、週日 (0) 與美股休市日
+    if (dayOfWeek !== 0 && dayOfWeek !== 6 && !US_MARKET_HOLIDAYS_PRESET[candidateStr]) {
+      return candidateStr;
+    }
+  }
+  return taipeiDateStr;
+}
+
+/**
+ * 🗓️ 月度自動同步台灣證券交易所 (TWSE) 官方開休市日曆至 ScriptProperties
  */
 function updateTaiwanHolidaysCalendar() {
+  try {
+    const url = 'https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json';
+    const response = UrlFetchApp.fetch(url, {
+      method: 'get',
+      headers: { 'User-Agent': 'Mozilla/5.0' },
+      muteHttpExceptions: true
+    });
+    if (response.getResponseCode() === 200) {
+      const json = JSON.parse(response.getContentText());
+      if (json && Array.isArray(json.data)) {
+        const holidayMap = {};
+        json.data.forEach(row => {
+          if (Array.isArray(row) && row.length >= 2) {
+            const d = row[0];
+            const name = row[1];
+            // 排除開始交易日提示，僅記錄休市與無交易結算日
+            if (!name.includes('開始交易')) {
+              holidayMap[d] = name;
+            }
+          }
+        });
+        PropertiesService.getScriptProperties().setProperty('TAIWAN_TWSE_CALENDAR_JSON', JSON.stringify(holidayMap));
+        Logger.log(`[TWSE Calendar Updated] 官方日曆同步完成，共 ${Object.keys(holidayMap).length} 天休市/無交易日。`);
+        return;
+      }
+    }
+  } catch (e) {
+    Logger.log('updateTaiwanHolidaysCalendar Warning (TWSE Fetch): ' + e.message);
+  }
+
+  // 備援：Google Calendar 同步
   try {
     const cal = CalendarApp.getCalendarById('zh-TW.taiwan#holiday@group.v.calendar.google.com');
     if (!cal) return;
@@ -117,53 +411,10 @@ function updateTaiwanHolidaysCalendar() {
     });
 
     PropertiesService.getScriptProperties().setProperty('TAIWAN_HOLIDAYS_JSON', JSON.stringify(holidayMap));
-    Logger.log(`[Holidays Calendar Updated] 月度同步完成，共 ${Object.keys(holidayMap).length} 天國定休假日。`);
+    Logger.log(`[Holidays Calendar Updated] 備援日曆同步完成，共 ${Object.keys(holidayMap).length} 天國定休假日。`);
   } catch (e) {
-    Logger.log('updateTaiwanHolidaysCalendar Warning: ' + e.message);
+    Logger.log('updateTaiwanHolidaysCalendar Warning (Google Calendar): ' + e.message);
   }
-}
-
-/**
- * 判斷指定日期是否為台股交易日 (含週休二日與台灣國定假日) - 0 毫秒極速本地查表版
- * @param {Date|string} [targetDate] 可選指定日期，預設為台北時間當天
- * @return {{ isOpen: boolean, reason: string }}
- */
-function isMarketOpen(targetDate) {
-  const d = targetDate ? new Date(targetDate) : new Date();
-  
-  const year = parseInt(Utilities.formatDate(d, 'Asia/Taipei', 'yyyy'), 10);
-  const month = parseInt(Utilities.formatDate(d, 'Asia/Taipei', 'MM'), 10) - 1;
-  const day = parseInt(Utilities.formatDate(d, 'Asia/Taipei', 'dd'), 10);
-  const dateKey = Utilities.formatDate(d, 'Asia/Taipei', 'yyyy-MM-dd');
-  
-  const localDate = new Date(year, month, day);
-  const dayOfWeek = localDate.getDay(); // 0 = Sun, 6 = Sat
-
-  if (dayOfWeek === 0 || dayOfWeek === 6) {
-    return { isOpen: false, reason: '週休二日' };
-  }
-
-  // 1. 優先查閱常駐靜態預設對照表 (0 毫秒)
-  if (TAIWAN_HOLIDAYS_PRESET[dateKey]) {
-    return { isOpen: false, reason: `國定假日 (${TAIWAN_HOLIDAYS_PRESET[dateKey]})` };
-  }
-
-  // 2. 查閱每月自動同步之 ScriptProperties 日曆 JSON (剔除軍人節/教師節等非股市休市之紀念日)
-  try {
-    const propsJson = PropertiesService.getScriptProperties().getProperty('TAIWAN_HOLIDAYS_JSON');
-    if (propsJson) {
-      const holidayMap = JSON.parse(propsJson);
-      const hTitle = holidayMap[dateKey];
-      if (hTitle) {
-        const isNonMarket = NON_MARKET_HOLIDAYS.some(k => hTitle.includes(k));
-        if (!isNonMarket) {
-          return { isOpen: false, reason: `國定假日 (${hTitle})` };
-        }
-      }
-    }
-  } catch (e) {}
-
-  return { isOpen: true, reason: '正常交易日' };
 }
 
 /**
@@ -1423,9 +1674,15 @@ function formatOverseasNavigationStatus_(metricEval, kind) {
 /**
  * ☕ 智慧特調備援：小羅盤後文字生成器 (當 API 離線或金鑰未設定時保證小羅常駐，標註備援狀態)
  */
-function generateFallbackAfternoonText(dateStr, twiiClose, yesterdayClose, currentPhase, dist60, ewtChange, vix, overseasStatus, morningInfo) {
-  const todayDateStr = Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd');
-  const ms = isMarketOpen(new Date());
+function generateFallbackAfternoonText(dateStr, twiiClose, yesterdayClose, currentPhase, dist60, ewtChange, vix, overseasStatus, morningInfo, options) {
+  const opt = (options && typeof options === 'object') ? options : {};
+  const nowTaipei = new Date();
+  const todayDateStr = Utilities.formatDate(nowTaipei, 'Asia/Taipei', 'yyyy-MM-dd');
+  // ⚡ 核心防禦：若未明確指定 targetDateStr，一律預設為當前台北日期 todayDateStr，嚴禁以 dateStr (歷史資料日) 代替目標日
+  const targetDateStr = (opt.targetDateStr && typeof opt.targetDateStr === 'string' && opt.targetDateStr.trim() !== '')
+    ? opt.targetDateStr.trim()
+    : todayDateStr;
+  const calendarStatus = opt.marketStatus || getTaiwanMarketCalendarStatus_(targetDateStr);
 
   if (!twiiClose || twiiClose === '43,119.75') twiiClose = '46,164.72';
   if (!dist60 || dist60 === '-0.87%') dist60 = '+2.71%';
@@ -1444,11 +1701,6 @@ function generateFallbackAfternoonText(dateStr, twiiClose, yesterdayClose, curre
     changeStr = '前日收盤基準比對不足';
   }
 
-  let dateNotice = `今日 (${dateStr})`;
-  if (ms && !ms.isOpen) {
-    dateNotice = `今日 (${todayDateStr}) 台股休市 [${ms.reason}]，對照最新交易日 (${dateStr})`;
-  }
-
   const ewtDisplay = (overseasStatus && overseasStatus.ewtText) ? overseasStatus.ewtText : ewtChange;
   const vixDisplay = (overseasStatus && overseasStatus.vixText) ? overseasStatus.vixText : vix;
 
@@ -1457,11 +1709,54 @@ function generateFallbackAfternoonText(dateStr, twiiClose, yesterdayClose, curre
     morningVerifyText = `早晨老巴重點提示觀察海外變數與市場動能。\n- 已觀察到：盤面依序反映已知海外與技術位階資訊。\n- 尚未發生或無法確認：後續更長週期趨勢仍需時間發酵。\n- 與早晨預期不同：無顯著脫軌，按既定策略運作。`;
   }
 
+  // 1. 若交易日曆狀態為 UNKNOWN (無法驗證或年份超出)
+  if (calendarStatus && calendarStatus.status === TWSE_TRADING_CALENDAR_STATUS.UNKNOWN) {
+    return `[系統備援文字，非正式 AI 分析]\n` +
+      `☕ 小羅的盤後午茶時光 (交易日曆狀態未知)\n\n` +
+      `【休市與市場基準總覽】\n目標日期 (${targetDateStr}) 台股交易日曆狀態未知 (${calendarStatus.reason})。依規定：資料不足，暫不判定市場收盤行情。\n\n` +
+      `【市場變化與位階沉澱】\n資料不足，暫不判定。\n\n` +
+      `【海外市場觀察】\nVIX 恐慌指數最後有效數值為 ${vixDisplay}，夜盤 EWT 為 ${ewtDisplay}。請注意：此為美股獨立時段觀測，非台股即時行情。\n\n` +
+      `【早晨觀察驗證】\n${morningVerifyText}\n\n` +
+      `【下個交易日值得留意】\n因交易日曆狀態未知，嚴禁自行推測開休市，請維持定期定額紀律，待日曆來源確認後再行解讀。關上螢幕，好好陪伴家人與自己。`;
+  }
+
+  // 2. 若為非交易日 (休市日 / 週末 / 國定假日 / 結算無交易日)
+  if (calendarStatus && (calendarStatus.status === TWSE_TRADING_CALENDAR_STATUS.NON_TRADING_DAY || !calendarStatus.isOpen)) {
+    return `[系統備援文字，非正式 AI 分析]\n` +
+      `☕ 小羅的盤後午茶時光 (休市特別觀察)\n\n` +
+      `【休市與市場基準總覽】\n今日 (${targetDateStr}) 台股休市 [${calendarStatus.reason}]。以下市場數據沿用最近完成交易日 (${dateStr})，非今日即時行情。加權指數基準收盤為 ${twiiClose}，較前一交易日 ${changeStr}，市場位階判定為「${currentPhase}」。\n\n` +
+      `【市場變化與位階沉澱】\n最近完成交易日 (${dateStr}) 大盤季線乖離率(Dist60)為 ${dist60}。今日台股休市無成交量數據 (NOT_APPLICABLE)，不進行量能無根據猜測。市場處於 ${currentPhase} 階段，技術乖離正在逐步消化與沉澱。\n\n` +
+      `【海外市場觀察】\nVIX 恐慌指數最後有效數值為 ${vixDisplay}，夜盤 EWT 為 ${ewtDisplay}。請注意：此為美股獨立時段觀測，非台股盤後即時行情，僅供海外風險情緒參考。\n\n` +
+      `【早晨觀察驗證】\n${morningVerifyText}\n\n` +
+      `【下個交易日值得留意】\n留意下一個交易日開盤前海外期指與美股最新收盤狀況，維持定期定額與資產配置紀律，不預測明日單日漲跌，不隨市場情緒追高殺低。關上螢幕，好好陪伴家人與自己。`;
+  }
+
+  // 3. 交易日但 RAW_HISTORY 資料尚未更新至目標交易日 (資料過期 / 未完成更新防呆阻斷)
+  if (calendarStatus && calendarStatus.status === TWSE_TRADING_CALENDAR_STATUS.TRADING_DAY && dateStr !== targetDateStr) {
+    return `[系統防呆警示，非正式收盤報告]\n` +
+      `☕ 小羅的盤後午茶時光 (資料未完成或未更新)\n\n` +
+      `【報告狀態說明】\n` +
+      `報告目標日期：${targetDateStr}\n` +
+      `最近完成交易日：${dateStr}\n` +
+      `資料狀態：STALE\n` +
+      `報告狀態：資料未完成或未更新\n\n` +
+      `【市場基準說明】\n` +
+      `今日 (${targetDateStr}) 為台股交易日，但最新收盤資料尚未完成更新結算，目前系統基準資料仍停留在最近完成交易日 (${dateStr})。\n` +
+      `依系統防呆安全契約：阻止產生今日收盤報告，嚴禁將歷史舊資料偽裝為今日收盤數據。\n` +
+      `最近完成交易日 (${dateStr}) 加權指數基準收盤為 ${twiiClose}，較前一交易日 ${changeStr}，市場位階判定為「${currentPhase}」，季線乖離率(Dist60)為 ${dist60}。\n\n` +
+      `【海外市場觀察】\n` +
+      `VIX 恐慌指數最後有效數值為 ${vixDisplay}，夜盤 EWT 為 ${ewtDisplay}。請注意：此為美股獨立時段觀測，非台股盤後即時行情。\n\n` +
+      `【早晨觀察驗證】\n${morningVerifyText}\n\n` +
+      `【下個步驟與行動指引】\n` +
+      `請確認收盤資料管線更新狀態，待今日收盤資料確認寫入後再重新讀取報告。維持資產配置紀律，關上螢幕，好好陪伴家人與自己。`;
+  }
+
+  // 4. 正常開市交易日且資料已更新完成
   return `[系統備援文字，非正式 AI 分析]\n` +
     `☕ 小羅的盤後午茶時光\n\n` +
-    `【今日收盤總覽】\n${dateNotice} 台股加權指數收盤為 ${twiiClose}，較前一交易日 ${changeStr}，市場位階判定為「${currentPhase}」。\n\n` +
-    `【今日市場變化】\n今日大盤季線乖離率(Dist60)為 ${dist60}。目前系統資料源未提供權威成交量／金額數據，不進行量能無根據猜測。市場處於 ${currentPhase} 階段，技術乖離正在逐步消化與沉澱。\n\n` +
-    `【海外市場觀察】\nVIX 恐慌指數最後有效數值為 ${vixDisplay}，夜盤 EWT 為 ${ewtDisplay}。請注意：此為前一美股交易日或結算時點數據，非台股盤後即時行情，僅供海外風險情緒參考。\n\n` +
+    `【今日收盤總覽】\n今日 (${dateStr}) 台股加權指數收盤為 ${twiiClose}，較前一交易日 ${changeStr}，市場位階判定為「${currentPhase}」。\n\n` +
+    `【今日市場變化】\n今日大盤季線乖離率(Dist60)為 ${dist60}。目前系統資料源未提供權威成交量／金額數據 (狀態: UNAVAILABLE)，不進行量能無根據猜測。市場處於 ${currentPhase} 階段，技術乖離正在逐步消化與沉澱。\n\n` +
+    `【海外市場觀察】\nVIX 恐慌指數最後有效數值為 ${vixDisplay}，夜盤 EWT 為 ${ewtDisplay}。請注意：此為美股獨立交易時段數據，非台股盤後即時行情，僅供海外風險情緒參考。\n\n` +
     `【早晨觀察驗證】\n${morningVerifyText}\n\n` +
     `【明日值得留意】\n留意下一個交易日開盤前海外期指與美股最新收盤狀況，維持定期定額與資產配置紀律，不預測明日單日漲跌，不隨市場情緒追高殺低。關上螢幕，好好陪伴家人與自己。`;
 }
@@ -1680,14 +1975,13 @@ function generateAfternoonNavigation(options) {
         : new Date());
   const targetDateStr = Utilities.formatDate(targetDate, "Asia/Taipei", "yyyy-MM-dd");
 
-  const marketStatus = opt.holidayStatus || isMarketOpen(targetDate);
-  let holidayNotice = "";
-  if (!marketStatus.isOpen) {
-    holidayNotice = `【今日台股休市提醒】今日台股休市（原因：${marketStatus.reason}）。請勿分析當日成交量與當日買賣，請將重點聚焦在「夜盤EWT情緒」、「VIX國際風險」與「下個交易日觀察方向」。\n`;
-  }
+  const marketStatus = opt.holidayStatus || getTaiwanMarketCalendarStatus_(targetDate);
+  const isTradingDay = (marketStatus.status === TWSE_TRADING_CALENDAR_STATUS.TRADING_DAY);
+  const isNonTradingDay = (marketStatus.status === TWSE_TRADING_CALENDAR_STATUS.NON_TRADING_DAY);
+  const isCalendarUnknown = (marketStatus.status === TWSE_TRADING_CALENDAR_STATUS.UNKNOWN);
 
-  // 2. 正式收盤資料前置條件檢查與既有 Module B 收盤更新聯動
-  if (marketStatus.isOpen) {
+  // 2. 正式收盤資料前置條件檢查與既有 Module B 收盤更新聯動 (僅在正式交易日進行)
+  if (isTradingDay) {
     const rawTopCell = rawSheet.getRange(3, 1).getValue();
     const rawTopDateStr = (rawTopCell instanceof Date || (rawTopCell && typeof rawTopCell.getTime === 'function'))
       ? Utilities.formatDate(rawTopCell, "Asia/Taipei", "yyyy-MM-dd")
@@ -1724,6 +2018,7 @@ function generateAfternoonNavigation(options) {
         const failReason = (updateResult && updateResult.reason) ? updateResult.reason : '既有收盤更新流程失敗';
         const failMsg = `今日正式收盤更新失敗 [${failStatus}]: ${failReason}。依規定立即停止小羅盤後分析，嚴禁退回使用昨日舊資料。`;
         Logger.log(`[generateAfternoonNavigation] 終止分析：${failMsg}`);
+        recordAfternoonUpdateFailure_(failStatus, failReason, targetDateStr, rawTopDateStr);
         return {
           success: false,
           status: failStatus,
@@ -1753,13 +2048,6 @@ function generateAfternoonNavigation(options) {
     const invalidDateMsg = "RAW_HISTORY 最新交易日期為空或無效，終止分析。";
     Logger.log(`[generateAfternoonNavigation] 終止分析：${invalidDateMsg}`);
     return { success: false, status: 'INVALID_TRADE_DATE', reason: invalidDateMsg };
-  }
-
-  // 開市交易日嚴格核對交易日期與目標日一致性
-  if (marketStatus.isOpen && dateStr !== targetDateStr) {
-    const dateMismatchMsg = `RAW_HISTORY 最新交易日 (${dateStr}) 與目標交易日 (${targetDateStr}) 不一致，非當日最新正式收盤資料。依規定立即終止分析。`;
-    Logger.log(`[generateAfternoonNavigation] 終止分析：${dateMismatchMsg}`);
-    return { success: false, status: 'TRADE_DATE_MISMATCH', reason: dateMismatchMsg };
   }
 
   // 嚴格檢驗台股收盤價必須為大於 0 之有效數值
@@ -1816,14 +2104,14 @@ function generateAfternoonNavigation(options) {
     changeDescription = '無前一交易日對照基準';
   }
 
-  // 海外最新觀測統一讀取並評估 ScriptProperties (與 API/前端一致使用 5 種 statusCode)
+  // 海外最新觀測統一讀取並評估 ScriptProperties (依美股市場獨立交易時段判定時效)
   const overseasObs = getOverseasObservation_();
   const overseasEval = evaluateOverseasObservation_(overseasObs);
   const vixStatus = formatOverseasNavigationStatus_(overseasEval.vix, 'vix');
   const ewtStatus = formatOverseasNavigationStatus_(overseasEval.ewt, 'ewt');
   const hasOverseasNonFresh = !vixStatus.isFreshValid || !ewtStatus.isFreshValid;
   const overseasStatusNotice = hasOverseasNonFresh
-    ? "【海外資料狀態提醒】標示「更新失敗」、「保留」、「缺少交易時間戳」或「資料已過期」之海外指標，代表非當日有效最新觀測；切勿將保留舊數值、N/A 或過期資料描述為今日最新海外行情。\n"
+    ? "【海外資料狀態提醒】標示「更新失敗」、「保留」、「缺少交易時間戳」或「資料已過期」之海外指標，代表非美股當日有效最新觀測；切勿將保留舊數值、N/A 或過期資料描述為美股最新即時行情。\n"
     : "";
 
   // 從 DASHBOARD 讀取當前位階名稱 (Single Source of Truth, B15 為今日位階)，必要時以 classifyPhase 兜底確保一致性
@@ -1862,6 +2150,69 @@ function generateAfternoonNavigation(options) {
     }
   }
 
+  // ⚡ 開市交易日嚴格核對交易日期與目標日一致性：阻止產生今日收盤報告，寫入防呆阻斷警示與 STALE 報告狀態
+  if (isTradingDay && dateStr !== targetDateStr) {
+    const dateMismatchMsg = `RAW_HISTORY 最新交易日 (${dateStr}) 與目標交易日 (${targetDateStr}) 不一致，非當日最新正式收盤資料。依規定阻止產生今日收盤報告。`;
+    Logger.log(`[generateAfternoonNavigation] 防呆阻斷：${dateMismatchMsg}`);
+
+    // 產生防呆警示文字 (明確區分目標日期、最近交易日、STALE 與未完成狀態)
+    const staleNoticeText = generateFallbackAfternoonText(
+      dateStr,
+      twiiClose,
+      yesterdayClose,
+      currentPhase,
+      dist60,
+      ewtStatus.isFreshValid ? ewtStatus.valueStr : 'N/A',
+      vixStatus.isFreshValid ? vixStatus.valueStr : 'N/A',
+      {
+        ewtText: ewtStatus.displayText,
+        vixText: vixStatus.displayText,
+        hasFailed: hasOverseasNonFresh
+      },
+      morningInfo,
+      {
+        targetDateStr: targetDateStr,
+        marketStatus: marketStatus
+      }
+    );
+    dashSheet.getRange("B24").setValue(staleNoticeText);
+
+    const nowTaipeiTime = new Date();
+    const staleReportMeta = {
+      report_generated_at: Utilities.formatDate(nowTaipeiTime, "Asia/Taipei", "yyyy-MM-dd'T'HH:mm:ssXXX"),
+      report_target_date: targetDateStr,
+      last_completed_trading_date: dateStr,
+      report_status: 'DATA_INCOMPLETE_OR_NOT_UPDATED',
+      report_is_current: false,
+      market_session: marketStatus.status,
+      data_status: TWSE_DATA_STATUS.STALE,
+      stale_warning: `⚠️ 盤後報告未更新：目前資料停留在 ${dateStr}，目標交易日 (${targetDateStr}) 尚未完成正式收盤結算。`,
+      metrics: {
+        twii: { value: twiiClose, market: 'TW', trade_date: dateStr, status: TWSE_DATA_STATUS.STALE, source: 'RAW_HISTORY' },
+        dist60: { value: dist60, market: 'TW', trade_date: dateStr, status: TWSE_DATA_STATUS.STALE, source: 'RAW_HISTORY' },
+        vix: { value: overseasEval.vix.value, market: 'US', trade_date: overseasEval.vix.trade_date, status: overseasEval.vix.status, source: 'CBOE (^VIX)' },
+        ewt: { value: overseasEval.ewt.change, market: 'US', trade_date: overseasEval.ewt.trade_date, status: overseasEval.ewt.status, source: 'NYSE Arca (EWT)' }
+      }
+    };
+    try {
+      PropertiesService.getScriptProperties().setProperty('LATEST_AFTERNOON_REPORT_META', JSON.stringify(staleReportMeta));
+    } catch (e) {
+      Logger.log('[generateAfternoonNavigation] 儲存 STALE LATEST_AFTERNOON_REPORT_META 失敗: ' + e.message);
+    }
+
+    return {
+      success: false,
+      status: 'TRADE_DATE_MISMATCH',
+      reason: dateMismatchMsg,
+      report_status: 'DATA_INCOMPLETE_OR_NOT_UPDATED',
+      report_is_current: false,
+      data_status: 'STALE',
+      report_target_date: targetDateStr,
+      last_completed_trading_date: dateStr,
+      text: staleNoticeText
+    };
+  }
+
   let morningSectionPrompt = '';
   if (morningInfo.isOfficial && morningInfo.text) {
     morningSectionPrompt = `【當日早晨老巴分析 (正式分析)】
@@ -1890,9 +2241,100 @@ ${reason}。
     }
   }
 
-  const prompt = `
-${holidayNotice}${overseasStatusNotice}【今日台股收盤數據】
-交易日期：${dateStr}
+  // 4. 依照交易日狀態動態組裝 Prompt（休市專用模板 vs 開市交易日模板 vs 未知狀態模板）
+  let prompt = '';
+  if (isCalendarUnknown) {
+    // 4.1 UNKNOWN 狀態：日曆無法驗證或年份超出，嚴格要求輸出資料不足
+    prompt = `
+【交易日狀態未知提醒】
+目標日期：${targetDateStr}
+台股市場狀態：UNKNOWN (${marketStatus.reason})
+最近完成交易日：${dateStr}
+
+【AI 分析限制 - 最高守則】
+因交易日曆狀態為 UNKNOWN，無法確認今日是否開市。
+嚴禁自行猜測開休市，嚴禁推測當日成交量或捏造行情。
+在五個區塊中，小羅必須在【休市與市場基準總覽】與【市場變化與位階沉澱】明確輸出「資料不足，暫不判定」。
+其他區塊請僅客觀引述已知海外數據與早晨狀態，收盤後提醒關掉螢幕、享受生活與陪伴家人。
+
+────────────────
+請輸出以下五個標準區塊（繁體中文）：
+☕ 小羅的盤後午茶時光 (交易日曆狀態未知)
+【休市與市場基準總覽】
+【市場變化與位階沉澱】
+【海外市場觀察】
+【早晨觀察驗證】
+【下個交易日值得留意】
+`;
+  } else if (isNonTradingDay) {
+    // 4.2 NON_TRADING_DAY 狀態：休市專用模板，所有沿用數據標明實際交易日，禁止使用「今日收盤數據」
+    prompt = `
+【市場休市與基準日說明】
+報告目標日期：${targetDateStr}
+台股市場狀態：休市 (${marketStatus.reason})
+資料基準說明：以下市場數據沿用最近完成交易日 ${dateStr}，非今日即時行情。
+
+【最近完成交易日 (${dateStr}) 收盤基準數據】
+基準交易日期：${dateStr} (非今日行情，沿用最近完成交易日)
+加權指數收盤：${twiiClose}
+前一交易日收盤：${yesterdayClose}
+漲跌表現：${changeDescription}
+市場位階：${currentPhase} (依 ${dateStr} 季線乖離率判定)
+季線乖離率(Dist60)：${dist60}
+年線乖離率(Dist240)：${dist240}
+季線5日斜率(MA60 Slope)：${ma60Slope}
+5日乖離動能(Dist60 Delta)：${dist60Delta}
+當日成交量狀態：NOT_APPLICABLE (今日台股休市，無交易量)
+
+【海外市場觀測】
+VIX恐慌指數：${vixStatus.displayText} (美股市場, 實際交易日: ${overseasEval.vix.trade_date || 'N/A'}, 狀態: ${overseasEval.vix.status})
+夜盤EWT漲跌：${ewtStatus.displayText} (美股市場, 實際交易日: ${overseasEval.ewt.trade_date || 'N/A'}, 狀態: ${overseasEval.ewt.status})
+海外時段說明：以上為美股獨立交易時間戳，非台股盤後即時行情。
+
+${morningSectionPrompt}
+
+【近 7 日市場軌跡】
+${phaseTrack}
+
+────────────────
+角色設定：
+你是「小羅」，Market Engine 的盤後市場分析師（每日 16:30 執行）。
+今日台股休市，你維持理性、細膩的個性，先交代休市與沿用基準日事實，再給予觀點。
+收盤後請鼓勵讀者關掉螢幕、放鬆心情、陪伴家人，享受生活與寧靜。
+
+────────────────
+請輸出以下五個標準區塊（嚴格使用繁體中文，格式請以指定標題輸出）：
+
+☕ 小羅的盤後午茶時光 (休市特別觀察)
+
+【休市與市場基準總覽】
+說明今日 (${targetDateStr}) 台股休市（原因：${marketStatus.reason}）。明確註明：「以下市場數據沿用最近完成交易日 ${dateStr}，非今日即時行情。」引述 ${dateStr} 之加權收盤 (${twiiClose}) 與市場位階 (${currentPhase})。禁止使用「今日收盤數據」描述前一交易日資料。
+
+【市場變化與位階沉澱】
+說明最近完成交易日 (${dateStr}) 之 Dist60 (${dist60})、Dist240 (${dist240}) 等指標客觀狀態。關於成交量，如實交代今日台股休市無成交量 (NOT_APPLICABLE)，切勿捏造量能。
+
+【海外市場觀察】
+說明 VIX、EWT 各自市場交易日與最新數值 (${vixStatus.displayText}, ${ewtStatus.displayText})，強調美股市場獨立時效，非台股行情。
+
+【早晨觀察驗證】
+（若早晨有正式分析，分類比對為已觀察到、尚未發生或無法確認、與早晨預期不同；若無正式分析或為備援文字，如實說明本日未取得正式早晨分析，無盤前觀察可供對照。嚴禁編造因果關係）
+
+【下個交易日值得留意】
+提出客觀注意事項，維持小羅理性細膩、先交代事實再給觀點的風格，提醒下一個交易日開盤前需觀察之海外與技術變數。收盤後提醒關掉螢幕、享受生活與陪伴家人。
+
+────────────────
+寫作規範與限制：
+* 嚴禁使用「今日收盤」描述 ${dateStr} 之舊資料。
+* 嚴禁捏造行情、成交量或因果關係，絕不給予個股買賣建議或預測明日單日漲跌。
+* 若指標資料不足，必須輸出「資料不足，暫不判定」，嚴禁自行猜測。
+* 不硬性限制字數在 220～320 字，保持精準理性、不冗長。
+* 使用繁體中文。
+`;
+  } else {
+    // 4.3 TRADING_DAY 狀態：正常開市交易日模板
+    prompt = `
+${overseasStatusNotice}【今日台股收盤數據】
+交易日期：${dateStr} (台股正式收盤)
 今日加權收盤：${twiiClose}
 昨日加權收盤：${yesterdayClose}
 今日漲跌表現：${changeDescription} (漲跌點數: ${changePoints}, 漲跌幅: ${changePct}，由系統精確計算)
@@ -1901,12 +2343,12 @@ ${holidayNotice}${overseasStatusNotice}【今日台股收盤數據】
 年線乖離率(Dist240)：${dist240}
 季線5日斜率(MA60 Slope)：${ma60Slope}
 5日乖離動能(Dist60 Delta)：${dist60Delta}
-當日成交量數據：無可靠成交量數據（現有資料來源未收錄台股成交金額，切勿自行生成或猜測量能數字）
+當日成交量數據：資料源暫無收錄 (狀態: UNAVAILABLE，現有資料來源未收錄台股成交金額，切勿自行生成或猜測量能數字)
 
 【海外市場觀測】
-VIX恐慌指數：${vixStatus.displayText}
-夜盤EWT漲跌：${ewtStatus.displayText}
-海外時段說明：以上為美股前一交易時段或結算數據，非台股盤後即時行情，僅供海外風險情緒參考。
+VIX恐慌指數：${vixStatus.displayText} (美股市場, 實際交易日: ${overseasEval.vix.trade_date || 'N/A'}, 狀態: ${overseasEval.vix.status})
+夜盤EWT漲跌：${ewtStatus.displayText} (美股市場, 實際交易日: ${overseasEval.ewt.trade_date || 'N/A'}, 狀態: ${overseasEval.ewt.status})
+海外時段說明：以上為美股獨立交易時段數據，非台股盤後即時行情，僅供海外風險情緒參考。
 
 ${morningSectionPrompt}
 
@@ -1929,10 +2371,10 @@ ${phaseTrack}
 交代今日收盤點數 (${twiiClose})、今日漲跌表現（${changeDescription}，必須直接引用系統精算數值，嚴禁自行猜測）、今日市場位階 (${currentPhase})。
 
 【今日市場變化】
-說明 Dist60 (${dist60})、Dist240 (${dist240})、MA60 Slope (${ma60Slope})、Dist60 Delta (${dist60Delta}) 等技術指標客觀變化。關於成交量，如實交代無可靠成交量數據，切勿捏造量能。
+說明 Dist60 (${dist60})、Dist240 (${dist240})、MA60 Slope (${ma60Slope})、Dist60 Delta (${dist60Delta}) 等技術指標客觀變化。關於成交量，如實交代系統無提供成交量數據 (UNAVAILABLE)，切勿捏造量能。
 
 【海外市場觀察】
-說明 VIX、EWT 最後有效值與狀態，強調為前一海外交易時段，非台股盤後即時行情。
+說明 VIX、EWT 最後有效值與狀態，強調為美股獨立交易時段，非台股盤後即時行情。
 
 【早晨觀察驗證】
 （依上述指引輸出：若早晨有正式分析，分類比對為已觀察到、尚未發生或無法確認、與早晨預期不同；若早晨無正式分析或為備援文字，直接如實說明本日未取得正式早晨分析，無盤前觀察可供對照。嚴禁編造因果關係）
@@ -1947,6 +2389,7 @@ ${phaseTrack}
 * 不硬性限制字數在 220～320 字，依資訊量適度發揮，保持精準理性、不冗長、不以文藝敘事取代市場分析。
 * 使用繁體中文。
 `;
+  }
 
   let aiText = callGeminiAPIUniversal(prompt);
   let isOfficialAi = true;
@@ -1965,9 +2408,112 @@ ${phaseTrack}
         vixText: vixStatus.displayText,
         hasFailed: hasOverseasNonFresh
       },
-      morningInfo
+      morningInfo,
+      {
+        targetDateStr: targetDateStr,
+        marketStatus: marketStatus
+      }
     );
     Logger.log("⚠️ 使用 Kopitiam 特調備援文字產生小羅午茶。");
+  }
+
+  // 1. 寫入 DASHBOARD 的 AI 小羅午茶區域 (B24)
+  dashSheet.getRange("B24").setValue(aiText);
+
+  // 2. 建立報告與指標資料合約 (包含各市場獨立日期、時效狀態與新鮮度)
+  const nowTaipeiTime = new Date();
+  const nowTaipeiDateStr = Utilities.formatDate(nowTaipeiTime, "Asia/Taipei", "yyyy-MM-dd");
+  const reportGeneratedAt = Utilities.formatDate(nowTaipeiTime, "Asia/Taipei", "yyyy-MM-dd'T'HH:mm:ssXXX");
+
+  const metricsContract = {
+    twii: {
+      value: twiiClose,
+      market: 'TW',
+      trade_date: dateStr,
+      fetched_at: reportGeneratedAt,
+      status: isNonTradingDay ? TWSE_DATA_STATUS.STALE : (isTradingDay ? TWSE_DATA_STATUS.FRESH : TWSE_DATA_STATUS.UNAVAILABLE),
+      source: 'RAW_HISTORY'
+    },
+    0050: {
+      value: null,
+      market: 'TW',
+      trade_date: null,
+      fetched_at: null,
+      status: isNonTradingDay ? TWSE_DATA_STATUS.NOT_APPLICABLE : TWSE_DATA_STATUS.UNAVAILABLE,
+      source: 'TWSE'
+    },
+    dist60: {
+      value: dist60,
+      market: 'TW',
+      trade_date: dateStr,
+      fetched_at: reportGeneratedAt,
+      status: isNonTradingDay ? TWSE_DATA_STATUS.STALE : (isTradingDay ? TWSE_DATA_STATUS.FRESH : TWSE_DATA_STATUS.UNAVAILABLE),
+      source: 'RAW_HISTORY'
+    },
+    dist240: {
+      value: dist240,
+      market: 'TW',
+      trade_date: dateStr,
+      fetched_at: reportGeneratedAt,
+      status: isNonTradingDay ? TWSE_DATA_STATUS.STALE : (isTradingDay ? TWSE_DATA_STATUS.FRESH : TWSE_DATA_STATUS.UNAVAILABLE),
+      source: 'RAW_HISTORY'
+    },
+    ma60Slope: {
+      value: ma60Slope,
+      market: 'TW',
+      trade_date: dateStr,
+      fetched_at: reportGeneratedAt,
+      status: isNonTradingDay ? TWSE_DATA_STATUS.STALE : (isTradingDay ? TWSE_DATA_STATUS.FRESH : TWSE_DATA_STATUS.UNAVAILABLE),
+      source: 'RAW_HISTORY'
+    },
+    dist60Delta: {
+      value: dist60Delta,
+      market: 'TW',
+      trade_date: dateStr,
+      fetched_at: reportGeneratedAt,
+      status: isNonTradingDay ? TWSE_DATA_STATUS.STALE : (isTradingDay ? TWSE_DATA_STATUS.FRESH : TWSE_DATA_STATUS.UNAVAILABLE),
+      source: 'RAW_HISTORY'
+    },
+    volume: {
+      value: null,
+      market: 'TW',
+      trade_date: null,
+      fetched_at: null,
+      status: isNonTradingDay ? TWSE_DATA_STATUS.NOT_APPLICABLE : TWSE_DATA_STATUS.UNAVAILABLE,
+      source: 'TWSE'
+    },
+    vix: {
+      value: overseasEval.vix.value,
+      market: 'US',
+      trade_date: overseasEval.vix.trade_date,
+      fetched_at: overseasEval.vix.fetched_at,
+      status: overseasEval.vix.status || (vixStatus.isFreshValid ? TWSE_DATA_STATUS.FRESH : TWSE_DATA_STATUS.STALE),
+      source: 'CBOE (^VIX)'
+    },
+    ewt: {
+      value: overseasEval.ewt.change,
+      market: 'US',
+      trade_date: overseasEval.ewt.trade_date,
+      fetched_at: overseasEval.ewt.fetched_at,
+      status: overseasEval.ewt.status || (ewtStatus.isFreshValid ? TWSE_DATA_STATUS.FRESH : TWSE_DATA_STATUS.STALE),
+      source: 'NYSE Arca (EWT)'
+    }
+  };
+
+  const reportMeta = {
+    report_generated_at: reportGeneratedAt,
+    report_target_date: targetDateStr,
+    last_completed_trading_date: dateStr,
+    report_status: isNonTradingDay ? 'NON_TRADING_DAY_CURRENT' : (isCalendarUnknown ? 'UNKNOWN' : (isOfficialAi ? 'FRESH' : 'FALLBACK')),
+    report_is_current: (targetDateStr === nowTaipeiDateStr),
+    market_session: marketStatus.status,
+    metrics: metricsContract
+  };
+
+  try {
+    PropertiesService.getScriptProperties().setProperty('LATEST_AFTERNOON_REPORT_META', JSON.stringify(reportMeta));
+  } catch (e) {
+    Logger.log('[generateAfternoonNavigation] 儲存 LATEST_AFTERNOON_REPORT_META 失敗: ' + e.message);
   }
 
   // 1. 寫入 DASHBOARD 的 AI 小羅午茶區域 (B24)
@@ -2590,8 +3136,9 @@ function evaluateOverseasMetric_(rawItem, kind, nowDate) {
   const label = isEwt ? 'EWT' : 'VIX';
   const now = (nowDate instanceof Date && !isNaN(nowDate.getTime())) ? nowDate : new Date();
   const todayDateStr = Utilities.formatDate(now, 'Asia/Taipei', 'yyyy-MM-dd');
-  const todayMarket = isMarketOpen(now);
-  const requiredSinceDateStr = todayMarket.isOpen ? todayDateStr : findLastTaiwanTradingDateStr_(now);
+  
+  // ⚡ 核心修復：美股指標依美股獨立交易時段判定時效，嚴禁以台股 target_date 直接判定美股新鮮度
+  const expectedUsDateStr = getExpectedUsMarketTradeDate_(now);
 
   const lastFetchOk = (item.lastFetchOk === true);
   const rawVal = isEwt ? item.change : item.value;
@@ -2614,19 +3161,8 @@ function evaluateOverseasMetric_(rawItem, kind, nowDate) {
   const fetchedAt = (typeof item.fetchedAt === 'string' && item.fetchedAt.trim().length > 0)
     ? item.fetchedAt.trim()
     : null;
-  const fetchedDateMatch = fetchedAt ? fetchedAt.match(/^(\d{4}-\d{2}-\d{2})/) : null;
-  const fetchedDateStr = (fetchedDateMatch && !isNaN(parseIsoDateUtcDays_(fetchedDateMatch[1])))
-    ? fetchedDateMatch[1]
-    : null;
 
-  const isFetchDayValid = Boolean(
-    fetchedDateStr
-    && requiredSinceDateStr
-    && fetchedDateStr >= requiredSinceDateStr
-    && fetchedDateStr <= todayDateStr
-  );
-
-  // 7 天僅為異常資料的最後一道安全上限，並非正常行情有效期限，也不是 VIX / EWT 各自美股預期交易日與休市行事曆之替代方案
+  // 7 天為異常資料的安全上限防護
   let isTradeDateExpired = false;
   if (hasTradeTimestamp) {
     const todayDays = parseIsoDateUtcDays_(todayDateStr);
@@ -2636,10 +3172,14 @@ function evaluateOverseasMetric_(rawItem, kind, nowDate) {
     }
   }
 
+  // 獨立比對美股交易日新鮮度 (若小於美股最新預期結算日則為 STALE)
+  const isUsSessionFresh = Boolean(tradeDate && expectedUsDateStr && tradeDate >= expectedUsDateStr);
+
   let statusCode;
   let isStale;
   let isUsable;
   let statusMessage;
+  let dataStatus = TWSE_DATA_STATUS.UNAVAILABLE;
 
   const formattedVal = hasValue
     ? (isEwt
@@ -2649,34 +3189,44 @@ function evaluateOverseasMetric_(rawItem, kind, nowDate) {
 
   if (!lastFetchOk && hasValue) {
     statusCode = 'FETCH_FAILED_WITH_CACHED';
+    dataStatus = TWSE_DATA_STATUS.STALE;
     isStale = true;
     isUsable = false;
     statusMessage = `本次更新失敗，以下為最後有效資料：${formattedVal}` +
       (tradeDate ? `（最後有效交易日：${tradeDate}）` : '');
   } else if (!lastFetchOk || !hasValue) {
     statusCode = 'FETCH_FAILED_NO_DATA';
+    dataStatus = TWSE_DATA_STATUS.UNAVAILABLE;
     isStale = true;
     isUsable = false;
     statusMessage = '尚無可用資料';
   } else if (!hasTradeTimestamp) {
     statusCode = 'MISSING_TIMESTAMP';
+    dataStatus = TWSE_DATA_STATUS.MISSING;
     isStale = true;
     isUsable = false;
     statusMessage = `${formattedVal}（缺少交易時間戳，非最新有效行情）`;
-  } else if (!isFetchDayValid || isTradeDateExpired) {
+  } else if (isTradeDateExpired || !isUsSessionFresh) {
     statusCode = 'STALE_DATA';
+    dataStatus = TWSE_DATA_STATUS.STALE;
     isStale = true;
     isUsable = false;
-    statusMessage = `本次更新失敗，以下為最後有效資料：${formattedVal}` +
-      (tradeDate ? `（最後有效交易日：${tradeDate}）` : '');
+    statusMessage = `美股最新有效收盤 (${tradeDate})：${formattedVal} (前一美股時段)`;
   } else {
     statusCode = 'FRESH_VALID';
+    dataStatus = TWSE_DATA_STATUS.FRESH;
     isStale = false;
     isUsable = true;
     statusMessage = `${formattedVal} (美股交易日: ${tradeDate})`;
   }
 
   const baseResult = {
+    value: numericVal,
+    market: 'US',
+    trade_date: tradeDate,
+    fetched_at: fetchedAt,
+    status: dataStatus,
+    source: isEwt ? 'NYSE Arca (EWT)' : 'CBOE (^VIX)',
     tradeDate: tradeDate,
     tradeTime: tradeTime,
     exchangeTimezone: exchangeTimezone,
@@ -3132,6 +3682,36 @@ function validateAfternoonMarketData_(realData, targetDate) {
 }
 
 /**
+ * ⚡ 盤後收盤更新失敗統一狀態記錄器 (P1-1 失敗出口防禦契約)
+ * 當行情抓取失敗、驗證未過或寫入異常時，明確記錄 DATA_INCOMPLETE_OR_NOT_UPDATED，
+ * 標記 report_is_current: false，清除 API 快取，嚴防舊報告偽裝為最新收盤。
+ */
+function recordAfternoonUpdateFailure_(status, reason, targetDateStr, lastCompletedDate) {
+  const nowTaipei = new Date();
+  const nowTaipeiDateStr = Utilities.formatDate(nowTaipei, 'Asia/Taipei', 'yyyy-MM-dd');
+  const tDateStr = targetDateStr || nowTaipeiDateStr;
+  const lDateStr = lastCompletedDate || 'UNKNOWN';
+  try {
+    const failedMeta = {
+      report_generated_at: Utilities.formatDate(nowTaipei, 'Asia/Taipei', "yyyy-MM-dd'T'HH:mm:ssXXX"),
+      report_target_date: tDateStr,
+      last_completed_trading_date: lDateStr,
+      report_status: 'DATA_INCOMPLETE_OR_NOT_UPDATED',
+      report_is_current: false,
+      market_session: 'TRADING_DAY',
+      data_status: TWSE_DATA_STATUS.STALE,
+      stale_warning: `⚠️ 盤後收盤更新未完成 [${status}]: ${reason}，目前資料停留在 ${lDateStr}。`
+    };
+    PropertiesService.getScriptProperties().setProperty('LATEST_AFTERNOON_REPORT_META', JSON.stringify(failedMeta));
+  } catch (e) {
+    Logger.log('[recordAfternoonUpdateFailure_] 儲存失敗狀態至 ScriptProperties 異常: ' + e.message);
+  }
+  try {
+    CacheService.getScriptCache().remove("MARKET_ENGINE_DATA_API_CACHE");
+  } catch (e) {}
+}
+
+/**
  * 盤後更新 (每日 16:30 Asia/Taipei - 小羅午茶時光值班)
  * 嚴格遵循：先取得並驗證行情，資料有效才修改試算表；資料失敗或不可信時立即停止更新，零插列、零覆寫。
  * 具備跨工作表寫入前防呆、寫入例外阻斷與寫入後對稱性核對防護 (ANTI-83411)。
@@ -3164,9 +3744,19 @@ function updateAfternoonMarketEngine(options) {
         ? new Date(opt.targetDate.trim() + (opt.targetDate.indexOf('T') === -1 ? 'T00:00:00+08:00' : ''))
         : new Date());
 
-  const status = isMarketOpen(targetDate);
-  if (!status.isOpen) {
-    Logger.log(`[Afternoon Update] 目標日期台股休市 (${status.reason})，略過歷史資料維護，僅生成休市 AI 導航。`);
+  const targetDateStr = Utilities.formatDate(targetDate, "Asia/Taipei", "yyyy-MM-dd");
+
+  const status = getTaiwanMarketCalendarStatus_(targetDate);
+  if (status.status === TWSE_TRADING_CALENDAR_STATUS.UNKNOWN) {
+    Logger.log(`[Afternoon Update] 目標日期台股交易日曆未知 (${status.reason})，依規定停止歷史資料維護，生成未知狀態 AI 導航。`);
+    if (!opt.skipNavigation) {
+      generateAfternoonNavigation({ spreadsheet: ss, targetDate: targetDate, alreadyUpdated: true, holidayStatus: status });
+    }
+    return { success: false, status: 'CALENDAR_UNKNOWN', reason: `台股交易日曆未知 (${status.reason})`, inserted: false };
+  }
+
+  if (status.status === TWSE_TRADING_CALENDAR_STATUS.NON_TRADING_DAY || !status.isOpen) {
+    Logger.log(`[Afternoon Update] 目標日期台股休市 (${status.reason})，略過歷史資料維護，生成休市專用 AI 導航。`);
     if (!opt.skipNavigation) {
       generateAfternoonNavigation({ spreadsheet: ss, targetDate: targetDate, alreadyUpdated: true, holidayStatus: status });
     }
@@ -3181,6 +3771,11 @@ function updateAfternoonMarketEngine(options) {
       : fetchRealMarketData({ ignoreCache: true });
   } catch (err) {
     Logger.log('[Afternoon Update] 行情擷取過程發生例外: ' + err.message);
+    const rawLastCellEarly = rawSheet ? rawSheet.getRange(3, 1).getValue() : '';
+    const rawLastDateEarly = (rawLastCellEarly instanceof Date || (rawLastCellEarly && typeof rawLastCellEarly.getTime === 'function'))
+      ? Utilities.formatDate(rawLastCellEarly, 'Asia/Taipei', 'yyyy-MM-dd')
+      : String(rawLastCellEarly || '').trim();
+    recordAfternoonUpdateFailure_('FETCH_EXCEPTION', '行情擷取過程發生未預期例外: ' + err.message, targetDateStr, rawLastDateEarly);
     return {
       success: false,
       status: 'FETCH_EXCEPTION',
@@ -3193,6 +3788,11 @@ function updateAfternoonMarketEngine(options) {
   const validation = validateAfternoonMarketData_(realData, targetDate);
   if (!validation.isValid) {
     Logger.log(`[Afternoon Update] 行情資料驗證未通過 [${validation.status}]: ${validation.reason}。停止更新，維持原表不變。`);
+    const rawLastCellEarly = rawSheet ? rawSheet.getRange(3, 1).getValue() : '';
+    const rawLastDateEarly = (rawLastCellEarly instanceof Date || (rawLastCellEarly && typeof rawLastCellEarly.getTime === 'function'))
+      ? Utilities.formatDate(rawLastCellEarly, 'Asia/Taipei', 'yyyy-MM-dd')
+      : String(rawLastCellEarly || '').trim();
+    recordAfternoonUpdateFailure_(validation.status, validation.reason, targetDateStr, rawLastDateEarly);
     return {
       success: false,
       status: validation.status,
@@ -3216,6 +3816,7 @@ function updateAfternoonMarketEngine(options) {
   if (rawLastDate === '') {
     const blankMsg = `[CRITICAL] RAW_HISTORY 第 3 列日期存在空白，偵測到中斷殘留空白列，立即停止寫入，嚴禁再次插列或覆寫。`;
     Logger.log(blankMsg);
+    recordAfternoonUpdateFailure_('PRE_WRITE_BLANK_ROW_DETECTED', blankMsg, targetDateStr, rawLastDate);
     return {
       success: false,
       status: 'PRE_WRITE_BLANK_ROW_DETECTED',
@@ -3234,6 +3835,7 @@ function updateAfternoonMarketEngine(options) {
     if (rawLastDate !== histLastDate) {
       const asymmMsg = `[CRITICAL] 雙表頂部基準日期不對稱 (RAW: ${rawLastDate}, HIST: ${histLastDate})，存在中斷未癒狀態，立即停止寫入。`;
       Logger.log(asymmMsg);
+      recordAfternoonUpdateFailure_('PRE_WRITE_ASYMMETRY_DETECTED', asymmMsg, targetDateStr, rawLastDate);
       return {
         success: false,
         status: 'PRE_WRITE_ASYMMETRY_DETECTED',
@@ -3282,6 +3884,7 @@ function updateAfternoonMarketEngine(options) {
       }));
     } catch (e) {}
 
+    recordAfternoonUpdateFailure_('WRITE_ABORTED_MIDWAY', writeErr.message, targetDateStr, rawLastDate);
     return {
       success: false,
       status: 'WRITE_ABORTED_MIDWAY',
@@ -3304,6 +3907,7 @@ function updateAfternoonMarketEngine(options) {
 
   if (verifyRawDate !== todayStr || !isHistAligned || verifyTwii !== actualTwii) {
     Logger.log('[CRITICAL] 寫入後雙表資料或日期核對不一致，停止後續 AI 導航與回測流程。');
+    recordAfternoonUpdateFailure_('POST_WRITE_VERIFICATION_FAILED', `寫入後核對不一致 (RAW: ${verifyRawDate}, HIST Date: ${verifyHistDate})`, targetDateStr, verifyRawDate);
     return {
       success: false,
       status: 'POST_WRITE_VERIFICATION_FAILED',
@@ -5309,7 +5913,10 @@ function getMarketEngineData(skipCache, options) {
   const marketStatusPayload = {
     isOpen: status.isOpen,
     reason: status.reason,
-    badgeText: status.isOpen ? liveHealth.healthStatus : `☕ ${todayDateStr} 休市 (${status.reason})`,
+    status: status.status || (status.isOpen ? TWSE_TRADING_CALENDAR_STATUS.TRADING_DAY : TWSE_TRADING_CALENDAR_STATUS.NON_TRADING_DAY),
+    badgeText: (status.status === TWSE_TRADING_CALENDAR_STATUS.UNKNOWN)
+      ? `⚠️ ${todayDateStr} 日曆狀態未知`
+      : (status.isOpen ? liveHealth.healthStatus : `☕ ${todayDateStr} 休市 (${status.reason})`),
     healthStatus: liveHealth.healthStatus
   };
 
@@ -5491,6 +6098,10 @@ function getMarketEngineData(skipCache, options) {
         {
           isOfficial: !isDefaultOrErrorMorning,
           text: aiM
+        },
+        {
+          targetDateStr: todayDateStr,
+          marketStatus: status
         }
       );
       if (!isReadOnly) {
@@ -5502,6 +6113,46 @@ function getMarketEngineData(skipCache, options) {
     if (aiM && aiM !== '' && aiM !== 'N/A') data.aiMorningStory = aiM;
     if (aiA && aiA !== '' && aiA !== 'N/A') data.aiAfternoonStory = aiA;
     data.aiActiveStory = isMorning ? data.aiMorningStory : data.aiAfternoonStory;
+
+    // ⚡ 報告新鮮度與資料合約掛載 (以 report_target_date 與今日日期核對，舊報告絕不偽裝成最新)
+    let afternoonReportMeta = null;
+    try {
+      const metaJson = PropertiesService.getScriptProperties().getProperty('LATEST_AFTERNOON_REPORT_META');
+      if (metaJson) {
+        afternoonReportMeta = JSON.parse(metaJson);
+      }
+    } catch (e) {}
+
+    // ⚡ P0-1 核心合約校驗：開市日若收盤資料未達今日，嚴禁標示為 FRESH 或 current
+    const isTradingSessionStale = Boolean(status.isOpen && (lastStockDataDate !== todayDateStr));
+    const isReportValidSession = afternoonReportMeta &&
+      (afternoonReportMeta.report_status !== 'DATA_INCOMPLETE_OR_NOT_UPDATED') &&
+      (!isTradingSessionStale || afternoonReportMeta.last_completed_trading_date === todayDateStr);
+
+    const isReportCurrent = Boolean(afternoonReportMeta && afternoonReportMeta.report_target_date === todayDateStr && isReportValidSession);
+    if (afternoonReportMeta) {
+      afternoonReportMeta.report_is_current = isReportCurrent;
+      if (!isReportCurrent) {
+        if (afternoonReportMeta.report_status !== 'DATA_INCOMPLETE_OR_NOT_UPDATED') {
+          afternoonReportMeta.report_status = 'STALE';
+        }
+        afternoonReportMeta.stale_warning = (afternoonReportMeta.report_status === 'DATA_INCOMPLETE_OR_NOT_UPDATED')
+          ? (afternoonReportMeta.stale_warning || `⚠️ 盤後報告未更新：目標交易日 (${todayDateStr}) 尚未完成正式收盤結算。`)
+          : `⚠️ 盤後報告未更新：目前顯示為 ${afternoonReportMeta.report_target_date} 盤後報告 (基準交易日: ${afternoonReportMeta.last_completed_trading_date})，今日 (${todayDateStr}) 尚未完成盤後更新。`;
+      }
+    } else {
+      afternoonReportMeta = {
+        report_generated_at: null,
+        report_target_date: todayDateStr,
+        last_completed_trading_date: lastStockDataDate,
+        report_status: isTradingSessionStale ? 'DATA_INCOMPLETE_OR_NOT_UPDATED' : 'UNAVAILABLE',
+        report_is_current: false,
+        stale_warning: isTradingSessionStale
+          ? `⚠️ 盤後報告未更新：目前資料停留在 ${lastStockDataDate}，目標交易日 (${todayDateStr}) 尚未完成正式收盤結算。`
+          : `⚠️ 尚未取得今日最新盤後報告。`
+      };
+    }
+    data.afternoonReportMeta = afternoonReportMeta;
 
     const sDist60 = dashboardSheet.getRange('D7').getDisplayValue();
     const sDist240 = dashboardSheet.getRange('D8').getDisplayValue();
