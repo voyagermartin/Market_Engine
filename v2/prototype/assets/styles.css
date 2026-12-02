@@ -1099,23 +1099,82 @@ code {
   }
 }
 
-@media (max-width: 600px) {
+@media (max-width: 768px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
-    font-size: 16px;
+    font-size: 18px;
+    line-height: 1.75;
+  }
+
+  code {
+    font-size: 14.5px;
+    padding: 3px 8px;
+  }
+
+  .en-sub {
+    font-size: 13.5px;
+  }
+
+  .prototype-banner {
+    padding: 14px 16px;
   }
 
   .banner-inner {
     flex-direction: column;
     align-items: flex-start;
+    gap: 10px;
+  }
+
+  .banner-pill {
+    font-size: 14px;
+    padding: 6px 13px;
+  }
+
+  .banner-text {
+    font-size: 15.5px;
+    line-height: 1.65;
+    min-width: 0;
   }
 
   .btn-ghost-sm {
     width: 100%;
     text-align: center;
+    font-size: 16px;
+    padding: 12px 16px;
+    min-height: 48px;
+  }
+
+  .app-container {
+    padding: 18px 14px 56px;
   }
 
   .app-header {
     align-items: stretch;
+    gap: 16px;
+  }
+
+  .brand-kicker {
+    font-size: 14px;
+  }
+
+  .brand-title {
+    font-size: 30px;
+  }
+
+  .brand-slogan {
+    font-size: 17.5px;
+    line-height: 1.6;
+  }
+
+  .brand-meta {
+    font-size: 14.5px;
+  }
+
+  .controls-label {
+    font-size: 15px;
   }
 
   .scenario-controls {
@@ -1125,41 +1184,240 @@ code {
   .scenario-pills {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
   }
 
   .scenario-btn {
     width: 100%;
-    padding: 10px 12px;
+    padding: 13px 14px;
+    min-height: 66px;
+  }
+
+  .scenario-btn strong {
+    font-size: 17.5px;
   }
 
   .scenario-btn small {
-    font-size: 12px;
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .stale-banner {
+    font-size: 16.5px;
+    padding: 16px;
+  }
+
+  .card {
+    padding: 18px 16px;
+    gap: 18px;
+  }
+
+  .module-tag {
+    font-size: 14px;
+  }
+
+  .card-title {
+    font-size: 23px;
+  }
+
+  .status-badge {
+    font-size: 14.5px;
+    padding: 6px 13px;
+  }
+
+  .status-badge-sm {
+    font-size: 14px;
+    padding: 5px 11px;
+  }
+
+  .instrument-label {
+    font-size: 17px;
+  }
+
+  .price-value {
+    font-size: 40px;
+  }
+
+  .price-change {
+    font-size: 20px;
+  }
+
+  .meta-inline {
+    font-size: 15.5px;
+    gap: 8px;
+  }
+
+  .chart-legend {
+    font-size: 14.5px;
   }
 
   .metrics-grid,
   .kv-list {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .metric-tile {
+    padding: 16px;
+  }
+
+  .metric-label {
+    font-size: 16px;
+  }
+
+  .metric-value {
+    font-size: 28px;
+  }
+
+  .metric-sub {
+    font-size: 15px;
+  }
+
+  .phase-code-pill {
+    font-size: 14.5px;
+  }
+
+  .phase-name {
+    font-size: 25px;
+  }
+
+  .phase-transition {
+    font-size: 16.5px;
   }
 
   .spectrum-track {
-    gap: 5px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
   }
 
   .spectrum-step {
-    padding: 8px 3px;
+    padding: 11px 6px;
   }
 
   .spectrum-step span {
-    font-size: 14px;
+    font-size: 16.5px;
   }
 
   .spectrum-step small {
-    font-size: 11px;
+    font-size: 14px;
+  }
+
+  .spectrum-note {
+    font-size: 14.5px;
+  }
+
+  .kv-item {
+    font-size: 15.5px;
+    padding: 12px 14px;
+  }
+
+  .kv-item span {
+    font-size: 14px;
+  }
+
+  .stat-label {
+    font-size: 15px;
+  }
+
+  .stat-val {
+    font-size: 22px;
+  }
+
+  .section-subhead {
+    font-size: 16.5px;
+  }
+
+  .btn-link {
+    font-size: 16px;
+  }
+
+  .rule-trigger {
+    font-size: 16.5px;
+    padding: 15px 14px;
+    min-height: 56px;
   }
 
   .rule-body {
-    padding: 12px 14px;
+    font-size: 16px;
+    padding: 14px;
+  }
+
+  .module-tag-sm {
+    font-size: 14.5px;
+  }
+
+  .sub-card-text,
+  .disclosure-box,
+  .opp-note,
+  .opp-precedents,
+  .list-group ul,
+  .pane-desc,
+  .fact-row,
+  .anomalies-box {
+    font-size: 16px;
+    line-height: 1.75;
+  }
+
+  .opp-title {
+    font-size: 21px;
+  }
+
+  .opp-details summary {
+    font-size: 16.5px;
+  }
+
+  .list-group h4 {
+    font-size: 15.5px;
+  }
+
+  .salon-block {
+    padding: 18px 16px;
+  }
+
+  .salon-tag {
+    font-size: 19.5px;
+  }
+
+  .salon-voice {
+    font-size: 14.5px;
+  }
+
+  .salon-text,
+  .salon-quote {
+    font-size: 18px;
+    line-height: 1.85;
+  }
+
+  .pane-head h3 {
+    font-size: 19px;
+  }
+
+  .authority-pill,
+  .aux-pill {
+    font-size: 13.5px;
+  }
+
+  .claim-btn {
+    padding: 14px;
+  }
+
+  .claim-top {
+    font-size: 14px;
+  }
+
+  .claim-text {
+    font-size: 16.5px;
+    line-height: 1.65;
+  }
+
+  .gate-chip {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+
+  .card-footer-lineage,
+  .app-footer {
+    font-size: 14.5px;
   }
 
   .modal {
@@ -1168,5 +1426,9 @@ code {
 
   .modal-panel {
     max-height: 92vh;
+  }
+
+  .json-pre {
+    font-size: 14.5px;
   }
 }
