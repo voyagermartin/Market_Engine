@@ -41,7 +41,7 @@ html, body {
 
 body {
   font-family: "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 16px;
+  font-size: 20px;
   background: radial-gradient(circle at top right, #211a15 0%, var(--bg) 52%);
   color: var(--text);
   line-height: 1.65;
@@ -52,8 +52,8 @@ code {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.88em;
   background: rgba(217, 179, 130, 0.13);
-  padding: 2px 7px;
-  border-radius: 6px;
+  padding: 2px 9px;
+  border-radius: 7.5px;
   color: #eadbc8;
   word-break: break-all;
 }
@@ -79,7 +79,7 @@ code {
   width: 100%;
   background: linear-gradient(90deg, rgba(217, 155, 82, 0.18), rgba(110, 181, 140, 0.1));
   border-bottom: 1px solid rgba(217, 155, 82, 0.35);
-  padding: 12px clamp(14px, 2.2vw, 32px);
+  padding: 15px clamp(17.5px, 2.2vw, 40px);
 }
 
 .prototype-banner.banner-live {
@@ -96,7 +96,7 @@ code {
 .banner-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12.5px;
   flex-wrap: wrap;
 }
 
@@ -104,7 +104,7 @@ code {
   display: inline-flex;
   background: rgba(20, 17, 15, 0.85);
   border: 1px solid var(--border-strong);
-  border-radius: 9px;
+  border-radius: 11.5px;
   padding: 3px;
   gap: 3px;
 }
@@ -113,10 +113,10 @@ code {
   background: transparent;
   color: var(--text-muted);
   border: none;
-  border-radius: 7px;
-  padding: 7px 12px;
-  min-height: 36px;
-  font-size: 13.5px;
+  border-radius: 9px;
+  padding: 9px 15px;
+  min-height: 45px;
+  font-size: 17px;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.15s;
@@ -136,40 +136,40 @@ code {
 }
 
 .registry-bar {
-  margin-top: 22px;
+  margin-top: 27.5px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 16px 20px;
+  padding: 20px 25px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 15px;
 }
 
 .registry-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
   flex-wrap: wrap;
-  font-size: 15px;
+  font-size: 19px;
 }
 
 .registry-guard {
-  font-size: 13.5px;
+  font-size: 17px;
   color: var(--text-muted);
 }
 
 .registry-chips {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .reg-chip {
-  font-size: 13px;
-  padding: 5px 11px;
-  border-radius: 8px;
+  font-size: 16.5px;
+  padding: 6.5px 14px;
+  border-radius: 10px;
   border: 1px solid var(--border);
   background: var(--surface-2);
   color: var(--text-muted);
@@ -191,24 +191,24 @@ code {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 17.5px;
   flex-wrap: wrap;
 }
 
 .banner-pill {
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--brass-soft);
   background: rgba(217, 155, 82, 0.2);
   border: 1px solid rgba(217, 155, 82, 0.45);
-  padding: 5px 12px;
-  border-radius: 999px;
+  padding: 6.5px 15px;
+  border-radius: 1249px;
   white-space: nowrap;
 }
 
 .banner-text {
-  font-size: 14.5px;
+  font-size: 18px;
   color: #f3eadf;
   flex: 1;
   min-width: 240px;
@@ -218,10 +218,10 @@ code {
   background: rgba(28, 22, 18, 0.85);
   color: var(--text);
   border: 1px solid var(--border-strong);
-  border-radius: 9px;
-  padding: 9px 15px;
-  min-height: 42px;
-  font-size: 14px;
+  border-radius: 11.5px;
+  padding: 11.5px 19px;
+  min-height: 52.5px;
+  font-size: 17.5px;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.15s, border-color 0.15s;
@@ -238,32 +238,32 @@ code {
   width: 100%;
   max-width: 100%;
   margin: 0 auto;
-  padding: clamp(18px, 2vw, 30px) clamp(14px, 2.2vw, 32px) 52px;
+  padding: clamp(22.5px, 2vw, 37.5px) clamp(17.5px, 2.2vw, 40px) 65px;
 }
 
 .app-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
-  gap: 20px;
+  gap: 25px;
   flex-wrap: wrap;
-  margin-bottom: 24px;
+  margin-bottom: 30px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--border);
 }
 
 .brand-kicker {
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--brass);
-  margin-bottom: 6px;
+  margin-bottom: 7.5px;
 }
 
 .brand-title {
   margin: 0;
   font-family: "Noto Serif TC", "PMingLiU", Georgia, serif;
-  font-size: clamp(28px, 2.7vw, 40px);
+  font-size: clamp(35px, 2.7vw, 50px);
   font-weight: 700;
   letter-spacing: 0.02em;
   line-height: 1.2;
@@ -273,13 +273,13 @@ code {
 .brand-slogan {
   margin: 8px 0 0;
   font-family: "Noto Serif TC", Georgia, serif;
-  font-size: 16px;
+  font-size: 20px;
   color: var(--brass-soft);
 }
 
 .brand-meta {
   margin: 6px 0 0;
-  font-size: 14px;
+  font-size: 17.5px;
   color: var(--text-dim);
   word-break: break-word;
 }
@@ -288,18 +288,18 @@ code {
 .scenario-controls {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12.5px;
 }
 
 .controls-label {
-  font-size: 13.5px;
+  font-size: 17px;
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .scenario-pills {
   display: flex;
-  gap: 10px;
+  gap: 12.5px;
   flex-wrap: wrap;
 }
 
@@ -307,9 +307,9 @@ code {
   background: var(--surface);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 11px 16px;
-  min-height: 54px;
+  border-radius: 12.5px;
+  padding: 14px 20px;
+  min-height: 67.5px;
   cursor: pointer;
   text-align: left;
   transition: all 0.16s ease;
@@ -333,12 +333,12 @@ code {
 }
 
 .scenario-btn strong {
-  font-size: 15.5px;
+  font-size: 19.5px;
   font-weight: 700;
 }
 
 .scenario-btn small {
-  font-size: 13px;
+  font-size: 16.5px;
   color: var(--text-dim);
 }
 
@@ -351,10 +351,10 @@ code {
   background: var(--rose-bg);
   border: 1px solid rgba(224, 112, 104, 0.5);
   border-radius: var(--radius);
-  padding: 16px 20px;
-  margin-bottom: 20px;
+  padding: 20px 25px;
+  margin-bottom: 25px;
   color: #fde8e6;
-  font-size: 15.5px;
+  font-size: 19.5px;
   line-height: 1.7;
 }
 
@@ -366,17 +366,17 @@ code {
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(16px, 1.6vw, 22px);
+  gap: clamp(20px, 1.6vw, 27.5px);
 }
 
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: clamp(18px, 1.8vw, 26px);
+  padding: clamp(22.5px, 1.8vw, 32.5px);
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 22.5px;
   min-width: 0;
   transition: border-color 0.25s, box-shadow 0.25s;
 }
@@ -400,13 +400,13 @@ code {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: 15px;
   flex-wrap: wrap;
 }
 
 .module-tag {
   display: block;
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 700;
   letter-spacing: 0.05em;
   color: var(--brass);
@@ -416,23 +416,23 @@ code {
 .card-title {
   margin: 0;
   font-family: "Noto Serif TC", Georgia, serif;
-  font-size: clamp(20px, 1.55vw, 24px);
+  font-size: clamp(25px, 1.55vw, 30px);
   font-weight: 700;
 }
 
 /* Status Badges */
 .status-badge, .status-badge-sm {
-  font-size: 13.5px;
+  font-size: 17px;
   font-weight: 700;
-  padding: 5px 13px;
-  border-radius: 999px;
+  padding: 6.5px 16.5px;
+  border-radius: 1249px;
   white-space: nowrap;
   border: 1px solid transparent;
 }
 
 .status-badge-sm {
-  font-size: 13px;
-  padding: 4px 10px;
+  font-size: 16.5px;
+  padding: 4px 12.5px;
 }
 
 .badge-sage { color: #8fd1aa; background: var(--sage-bg); border-color: rgba(110, 181, 140, 0.42); }
@@ -444,33 +444,33 @@ code {
 .overview-top {
   display: grid;
   grid-template-columns: minmax(240px, 1fr) minmax(280px, 1.25fr);
-  gap: 18px;
+  gap: 22.5px;
   align-items: center;
 }
 
 .instrument-label {
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 600;
   color: var(--text-muted);
-  margin-bottom: 6px;
+  margin-bottom: 7.5px;
 }
 
 .price-row {
   display: flex;
   align-items: baseline;
-  gap: 12px;
+  gap: 15px;
   flex-wrap: wrap;
 }
 
 .price-value {
-  font-size: clamp(34px, 3vw, 46px);
+  font-size: clamp(42.5px, 3vw, 57.5px);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
 .price-change {
-  font-size: 18px;
+  font-size: 22.5px;
   font-weight: 700;
 }
 
@@ -479,11 +479,11 @@ code {
 .change-flat { color: var(--text-muted); }
 
 .meta-inline {
-  margin-top: 10px;
+  margin-top: 12.5px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 14px;
+  gap: 7.5px;
+  font-size: 17.5px;
   color: var(--text-muted);
 }
 
@@ -491,29 +491,29 @@ code {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 14px 16px 10px;
+  padding: 17.5px 20px 12.5px;
 }
 
 #ov-chart {
   width: 100%;
-  height: 125px;
+  height: 156.5px;
   display: block;
 }
 
 .chart-legend {
   display: flex;
-  gap: 16px;
+  gap: 20px;
   justify-content: flex-end;
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: 16.5px;
   color: var(--text-muted);
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .dot {
   display: inline-block;
-  width: 10px;
-  height: 10px;
+  width: 12.5px;
+  height: 12.5px;
   border-radius: 50%;
   margin-right: 6px;
 }
@@ -525,58 +525,58 @@ code {
 .metrics-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  gap: 15px;
 }
 
 .metric-tile {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 14px 16px;
+  padding: 17.5px 20px;
   min-width: 0;
 }
 
 .metric-label {
-  font-size: 14px;
+  font-size: 17.5px;
   color: var(--text-muted);
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .metric-value {
-  font-size: clamp(22px, 1.8vw, 26px);
+  font-size: clamp(27.5px, 1.8vw, 32.5px);
   font-weight: 750;
   line-height: 1.2;
 }
 
 .metric-sub {
-  margin-top: 6px;
-  font-size: 13px;
+  margin-top: 7.5px;
+  font-size: 16.5px;
   color: var(--text-dim);
   word-break: break-word;
 }
 
 .percentile-bar {
-  margin-top: 10px;
-  height: 8px;
+  margin-top: 12.5px;
+  height: 10px;
   background: rgba(217, 179, 130, 0.16);
-  border-radius: 999px;
+  border-radius: 1249px;
   overflow: hidden;
 }
 
 .percentile-fill {
   height: 100%;
   background: linear-gradient(90deg, #6eb58c, #d99b52, #e07068);
-  border-radius: 999px;
+  border-radius: 1249px;
   transition: width 0.3s ease;
 }
 
 .card-footer-lineage {
-  font-size: 13.5px;
+  font-size: 17px;
   color: var(--text-dim);
   border-top: 1px solid var(--border);
   padding-top: 12px;
   display: flex;
-  gap: 14px;
+  gap: 17.5px;
   flex-wrap: wrap;
 }
 
@@ -585,41 +585,41 @@ code {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 16px 18px;
+  padding: 20px 22.5px;
 }
 
 .phase-code-pill {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13px;
+  font-size: 16.5px;
   color: var(--brass);
-  margin-bottom: 6px;
+  margin-bottom: 7.5px;
   word-break: break-all;
 }
 
 .phase-name {
   font-family: "Noto Serif TC", Georgia, serif;
-  font-size: clamp(22px, 1.8vw, 27px);
+  font-size: clamp(27.5px, 1.8vw, 34px);
   font-weight: 700;
   line-height: 1.3;
 }
 
 .phase-transition {
-  margin-top: 8px;
-  font-size: 15px;
+  margin-top: 10px;
+  font-size: 19px;
   color: var(--text-muted);
 }
 
 .spectrum-track {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 8px;
+  gap: 10px;
 }
 
 .spectrum-step {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 10px 6px;
+  border-radius: 11.5px;
+  padding: 12.5px 7.5px;
   text-align: center;
   opacity: 0.55;
   transition: all 0.2s;
@@ -627,13 +627,13 @@ code {
 
 .spectrum-step span {
   display: block;
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 750;
 }
 
 .spectrum-step small {
   display: block;
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -646,28 +646,28 @@ code {
 
 .spectrum-note {
   margin: 10px 0 0;
-  font-size: 13px;
+  font-size: 16.5px;
   color: var(--text-dim);
 }
 
 .kv-list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  font-size: 14px;
+  gap: 12.5px;
+  font-size: 17.5px;
 }
 
 .kv-item {
   background: var(--surface-2);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 10px 12px;
+  border-radius: 10px;
+  padding: 12.5px 15px;
   min-width: 0;
 }
 
 .kv-item span {
   display: block;
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--text-dim);
   margin-bottom: 4px;
 }
@@ -676,27 +676,27 @@ code {
 .strategy-summary-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  gap: 15px;
 }
 
 .summary-stat {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 12px 14px;
+  padding: 15px 17.5px;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 7.5px;
   min-width: 0;
 }
 
 .stat-label {
-  font-size: 13.5px;
+  font-size: 17px;
   color: var(--text-muted);
 }
 
 .stat-val {
-  font-size: 20px;
+  font-size: 25px;
   font-weight: 700;
 }
 
@@ -704,7 +704,7 @@ code {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 650;
   color: var(--text-muted);
 }
@@ -713,10 +713,10 @@ code {
   background: none;
   border: none;
   color: var(--brass-soft);
-  font-size: 14.5px;
+  font-size: 18px;
   font-weight: 600;
   cursor: pointer;
-  padding: 6px 4px;
+  padding: 7.5px 4px;
 }
 
 .btn-link:hover {
@@ -726,7 +726,7 @@ code {
 .accordion-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12.5px;
 }
 
 .rule-item {
@@ -741,15 +741,15 @@ code {
   background: none;
   border: none;
   color: var(--text);
-  padding: 14px 16px;
-  min-height: 50px;
+  padding: 17.5px 20px;
+  min-height: 62.5px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
   cursor: pointer;
   text-align: left;
-  font-size: 15.5px;
+  font-size: 19.5px;
   font-weight: 550;
 }
 
@@ -760,12 +760,12 @@ code {
 .rule-left {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12.5px;
 }
 
 .rule-dot {
-  width: 10px;
-  height: 10px;
+  width: 12.5px;
+  height: 12.5px;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -774,8 +774,8 @@ code {
 .rule-fail { background: var(--rose); }
 
 .rule-body {
-  padding: 12px 16px 14px 34px;
-  font-size: 14.5px;
+  padding: 15px 20px 17.5px 42.5px;
+  font-size: 18px;
   color: var(--text-muted);
   border-top: 1px dashed var(--border);
   line-height: 1.65;
@@ -785,37 +785,37 @@ code {
   background: rgba(20, 17, 15, 0.55);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 14px 16px;
+  padding: 17.5px 20px;
 }
 
 .sub-card-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12.5px;
   flex-wrap: wrap;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 
 .module-tag-sm {
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 700;
   color: var(--brass);
 }
 
 .sub-card-text {
   margin: 0;
-  font-size: 14.5px;
+  font-size: 18px;
   color: var(--text-muted);
 }
 
 .disclosure-box {
-  font-size: 14px;
+  font-size: 17.5px;
   color: #efe5d8;
   background: rgba(217, 155, 82, 0.09);
   border-left: 4px solid var(--brass);
-  padding: 12px 14px;
-  border-radius: 0 8px 8px 0;
+  padding: 15px 17.5px;
+  border-radius: 0 10px 10px 0;
 }
 
 /* Opportunity */
@@ -823,36 +823,36 @@ code {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 16px 18px;
+  padding: 20px 22.5px;
 }
 
 .opp-type-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12.5px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 12.5px;
 }
 
 .opp-type-label {
-  font-size: 15px;
+  font-size: 19px;
   color: var(--brass-soft);
 }
 
 .opp-precedents {
-  font-size: 14.5px;
+  font-size: 18px;
   color: var(--text-muted);
 }
 
 .opp-title {
   margin: 0 0 8px;
-  font-size: 19px;
+  font-size: 24px;
 }
 
 .opp-note {
   margin: 0;
-  font-size: 15px;
+  font-size: 19px;
   color: var(--text-muted);
 }
 
@@ -860,55 +860,55 @@ code {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 14px 16px;
+  padding: 17.5px 20px;
 }
 
 .opp-details summary {
   cursor: pointer;
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 650;
   color: var(--brass-soft);
 }
 
 .opp-details-body {
-  margin-top: 14px;
+  margin-top: 17.5px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 17.5px;
 }
 
 .list-group h4 {
   margin: 0 0 8px;
-  font-size: 14px;
+  font-size: 17.5px;
   color: var(--text-muted);
 }
 
 .list-group ul {
   margin: 0;
   padding-left: 20px;
-  font-size: 14.5px;
+  font-size: 18px;
   color: #efe5d8;
 }
 
 .list-group li + li {
-  margin-top: 6px;
+  margin-top: 7.5px;
 }
 
 /* Kopitiam 4-Section Editorial Commentary */
 .kopitiam-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 20px;
 }
 
 .salon-block {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 18px 20px;
+  padding: 22.5px 25px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12.5px;
 }
 
 .salon-block-buffett {
@@ -920,7 +920,7 @@ code {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12.5px;
   flex-wrap: wrap;
   border-bottom: 1px dashed var(--border);
   padding-bottom: 8px;
@@ -928,50 +928,50 @@ code {
 
 .salon-tag {
   font-family: "Noto Serif TC", Georgia, serif;
-  font-size: 17px;
+  font-size: 21.5px;
   font-weight: 700;
   color: var(--brass-soft);
 }
 
 .salon-voice {
-  font-size: 13px;
+  font-size: 16.5px;
   color: var(--text-dim);
 }
 
 .salon-text {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 19.5px;
   line-height: 1.8;
   color: #f4ede3;
 }
 
 .salon-quote {
   font-family: "Noto Serif TC", Georgia, serif;
-  font-size: 16px;
+  font-size: 20px;
   color: #fbf4e9;
 }
 
 /* Decision Intelligence Bottom Verification Split */
 .header-badges {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
 }
 
 .di-split {
   display: grid;
   grid-template-columns: 1fr 1.25fr;
-  gap: 18px;
+  gap: 22.5px;
 }
 
 .di-pane {
   background: var(--surface-2);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  padding: 18px;
+  padding: 22.5px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 17.5px;
   min-width: 0;
 }
 
@@ -979,56 +979,56 @@ code {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 10px;
+  gap: 12.5px;
   flex-wrap: wrap;
 }
 
 .pane-head h3 {
   margin: 0;
-  font-size: 17px;
+  font-size: 21.5px;
 }
 
 .authority-pill {
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   color: #8fd1aa;
   background: var(--sage-bg);
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 4px 12.5px;
+  border-radius: 1249px;
 }
 
 .aux-pill {
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--brass-soft);
   background: var(--brass-bg);
-  padding: 4px 10px;
-  border-radius: 999px;
+  padding: 4px 12.5px;
+  border-radius: 1249px;
 }
 
 .pane-desc {
   margin: 0;
-  font-size: 14px;
+  font-size: 17.5px;
   color: var(--text-muted);
 }
 
 .facts-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12.5px;
 }
 
 .fact-row {
   background: rgba(20, 17, 15, 0.62);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 12px 14px;
+  border-radius: 11.5px;
+  padding: 15px 17.5px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
   flex-wrap: wrap;
-  font-size: 14.5px;
+  font-size: 18px;
 }
 
 .fact-row.fact-highlighted {
@@ -1039,24 +1039,24 @@ code {
 .anomalies-box {
   background: var(--rose-bg);
   border: 1px solid rgba(224, 112, 104, 0.5);
-  border-radius: 9px;
-  padding: 14px 16px;
-  font-size: 14.5px;
+  border-radius: 11.5px;
+  padding: 17.5px 20px;
+  font-size: 18px;
   color: #fde8e6;
 }
 
 .claims-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12.5px;
 }
 
 .claim-btn {
   width: 100%;
   background: rgba(20, 17, 15, 0.62);
   border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 12px 14px;
+  border-radius: 11.5px;
+  padding: 15px 17.5px;
   color: var(--text);
   cursor: pointer;
   text-align: left;
@@ -1072,30 +1072,30 @@ code {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
-  margin-bottom: 6px;
-  font-size: 13px;
+  margin-bottom: 7.5px;
+  font-size: 16.5px;
   color: var(--text-muted);
 }
 
 .claim-text {
-  font-size: 15px;
+  font-size: 19px;
   color: #f5efe6;
 }
 
 .gate-checklist {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   flex-wrap: wrap;
   padding-top: 10px;
   border-top: 1px solid var(--border);
 }
 
 .gate-chip {
-  font-size: 13px;
-  padding: 5px 10px;
-  border-radius: 6px;
+  font-size: 16.5px;
+  padding: 6.5px 12.5px;
+  border-radius: 7.5px;
   background: rgba(110, 181, 140, 0.14);
   color: #9be0b8;
   border: 1px solid rgba(110, 181, 140, 0.3);
@@ -1103,14 +1103,14 @@ code {
 
 /* Footer */
 .app-footer {
-  margin-top: 30px;
+  margin-top: 37.5px;
   padding-top: 18px;
   border-top: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
-  gap: 12px;
+  gap: 15px;
   flex-wrap: wrap;
-  font-size: 13.5px;
+  font-size: 17px;
   color: var(--text-dim);
 }
 
@@ -1122,7 +1122,7 @@ code {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: 25px;
 }
 
 .modal-backdrop {
@@ -1146,25 +1146,25 @@ code {
 }
 
 .modal-header {
-  padding: 16px 20px;
+  padding: 20px 25px;
   border-bottom: 1px solid var(--border);
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 15px;
 }
 
 .modal-header h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 22.5px;
 }
 
 .json-pre {
   margin: 0;
-  padding: 18px 20px;
+  padding: 22.5px 25px;
   overflow: auto;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.6;
   color: #efe5d8;
   background: #100d0b;
@@ -1207,36 +1207,36 @@ code {
   }
 
   body {
-    font-size: 18px;
+    font-size: 22.5px;
     line-height: 1.75;
   }
 
   code {
-    font-size: 14.5px;
-    padding: 3px 8px;
+    font-size: 18px;
+    padding: 3px 10px;
   }
 
   .en-sub {
-    font-size: 13.5px;
+    font-size: 17px;
   }
 
   .prototype-banner {
-    padding: 14px 16px;
+    padding: 17.5px 20px;
   }
 
   .banner-inner {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12.5px;
   }
 
   .banner-pill {
-    font-size: 14px;
-    padding: 6px 13px;
+    font-size: 17.5px;
+    padding: 7.5px 16.5px;
   }
 
   .banner-text {
-    font-size: 15.5px;
+    font-size: 19.5px;
     line-height: 1.65;
     min-width: 0;
   }
@@ -1244,39 +1244,39 @@ code {
   .btn-ghost-sm {
     width: 100%;
     text-align: center;
-    font-size: 16px;
-    padding: 12px 16px;
-    min-height: 48px;
+    font-size: 20px;
+    padding: 15px 20px;
+    min-height: 60px;
   }
 
   .app-container {
-    padding: 18px 14px 56px;
+    padding: 22.5px 17.5px 70px;
   }
 
   .app-header {
     align-items: stretch;
-    gap: 16px;
+    gap: 20px;
   }
 
   .brand-kicker {
-    font-size: 14px;
+    font-size: 17.5px;
   }
 
   .brand-title {
-    font-size: 30px;
+    font-size: 37.5px;
   }
 
   .brand-slogan {
-    font-size: 17.5px;
+    font-size: 22px;
     line-height: 1.6;
   }
 
   .brand-meta {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 
   .controls-label {
-    font-size: 15px;
+    font-size: 19px;
   }
 
   .scenario-controls {
@@ -1286,166 +1286,166 @@ code {
   .scenario-pills {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12.5px;
   }
 
   .scenario-btn {
     width: 100%;
-    padding: 13px 14px;
-    min-height: 66px;
+    padding: 16.5px 17.5px;
+    min-height: 82.5px;
   }
 
   .scenario-btn strong {
-    font-size: 17.5px;
+    font-size: 22px;
   }
 
   .scenario-btn small {
-    font-size: 13.5px;
+    font-size: 17px;
     line-height: 1.4;
   }
 
   .stale-banner {
-    font-size: 16.5px;
-    padding: 16px;
+    font-size: 20.5px;
+    padding: 20px;
   }
 
   .card {
-    padding: 18px 16px;
-    gap: 18px;
+    padding: 22.5px 20px;
+    gap: 22.5px;
   }
 
   .module-tag {
-    font-size: 14px;
+    font-size: 17.5px;
   }
 
   .card-title {
-    font-size: 23px;
+    font-size: 29px;
   }
 
   .status-badge {
-    font-size: 14.5px;
-    padding: 6px 13px;
+    font-size: 18px;
+    padding: 7.5px 16.5px;
   }
 
   .status-badge-sm {
-    font-size: 14px;
-    padding: 5px 11px;
+    font-size: 17.5px;
+    padding: 6.5px 14px;
   }
 
   .instrument-label {
-    font-size: 17px;
+    font-size: 21.5px;
   }
 
   .price-value {
-    font-size: 40px;
+    font-size: 50px;
   }
 
   .price-change {
-    font-size: 20px;
+    font-size: 25px;
   }
 
   .meta-inline {
-    font-size: 15.5px;
-    gap: 8px;
+    font-size: 19.5px;
+    gap: 10px;
   }
 
   .chart-legend {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 
   .metrics-grid,
   .kv-list {
     grid-template-columns: 1fr;
-    gap: 12px;
+    gap: 15px;
   }
 
   .metric-tile {
-    padding: 16px;
+    padding: 20px;
   }
 
   .metric-label {
-    font-size: 16px;
+    font-size: 20px;
   }
 
   .metric-value {
-    font-size: 28px;
+    font-size: 35px;
   }
 
   .metric-sub {
-    font-size: 15px;
+    font-size: 19px;
   }
 
   .phase-code-pill {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 
   .phase-name {
-    font-size: 25px;
+    font-size: 31.5px;
   }
 
   .phase-transition {
-    font-size: 16.5px;
+    font-size: 20.5px;
   }
 
   .spectrum-track {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 10px;
   }
 
   .spectrum-step {
-    padding: 11px 6px;
+    padding: 14px 7.5px;
   }
 
   .spectrum-step span {
-    font-size: 16.5px;
+    font-size: 20.5px;
   }
 
   .spectrum-step small {
-    font-size: 14px;
+    font-size: 17.5px;
   }
 
   .spectrum-note {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 
   .kv-item {
-    font-size: 15.5px;
-    padding: 12px 14px;
+    font-size: 19.5px;
+    padding: 15px 17.5px;
   }
 
   .kv-item span {
-    font-size: 14px;
+    font-size: 17.5px;
   }
 
   .stat-label {
-    font-size: 15px;
+    font-size: 19px;
   }
 
   .stat-val {
-    font-size: 22px;
+    font-size: 27.5px;
   }
 
   .section-subhead {
-    font-size: 16.5px;
+    font-size: 20.5px;
   }
 
   .btn-link {
-    font-size: 16px;
+    font-size: 20px;
   }
 
   .rule-trigger {
-    font-size: 16.5px;
-    padding: 15px 14px;
-    min-height: 56px;
+    font-size: 20.5px;
+    padding: 19px 17.5px;
+    min-height: 70px;
   }
 
   .rule-body {
-    font-size: 16px;
-    padding: 14px;
+    font-size: 20px;
+    padding: 17.5px;
   }
 
   .module-tag-sm {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 
   .sub-card-text,
@@ -1456,74 +1456,74 @@ code {
   .pane-desc,
   .fact-row,
   .anomalies-box {
-    font-size: 16px;
+    font-size: 20px;
     line-height: 1.75;
   }
 
   .opp-title {
-    font-size: 21px;
+    font-size: 26.5px;
   }
 
   .opp-details summary {
-    font-size: 16.5px;
+    font-size: 20.5px;
   }
 
   .list-group h4 {
-    font-size: 15.5px;
-  }
-
-  .salon-block {
-    padding: 18px 16px;
-  }
-
-  .salon-tag {
     font-size: 19.5px;
   }
 
+  .salon-block {
+    padding: 22.5px 20px;
+  }
+
+  .salon-tag {
+    font-size: 24.5px;
+  }
+
   .salon-voice {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 
   .salon-text,
   .salon-quote {
-    font-size: 18px;
+    font-size: 22.5px;
     line-height: 1.85;
   }
 
   .pane-head h3 {
-    font-size: 19px;
+    font-size: 24px;
   }
 
   .authority-pill,
   .aux-pill {
-    font-size: 13.5px;
+    font-size: 17px;
   }
 
   .claim-btn {
-    padding: 14px;
+    padding: 17.5px;
   }
 
   .claim-top {
-    font-size: 14px;
+    font-size: 17.5px;
   }
 
   .claim-text {
-    font-size: 16.5px;
+    font-size: 20.5px;
     line-height: 1.65;
   }
 
   .gate-chip {
-    font-size: 14px;
-    padding: 6px 10px;
+    font-size: 17.5px;
+    padding: 7.5px 12.5px;
   }
 
   .card-footer-lineage,
   .app-footer {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 
   .modal {
-    padding: 10px;
+    padding: 12.5px;
   }
 
   .modal-panel {
@@ -1531,6 +1531,6 @@ code {
   }
 
   .json-pre {
-    font-size: 14.5px;
+    font-size: 18px;
   }
 }
