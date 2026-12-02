@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Market Engine 2.0 — 巴菲特‧索羅斯的 Kopitiam">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#241b15" />
+      <stop offset="100%" stop-color="#130e0b" />
+    </linearGradient>
+    <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0c88c" />
+      <stop offset="55%" stop-color="#d99b52" />
+      <stop offset="100%" stop-color="#b57734" />
+    </linearGradient>
+    <linearGradient id="sageGrad" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#6eb58c" />
+      <stop offset="100%" stop-color="#ecc186" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Espresso Frame -->
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bgGrad)" stroke="url(#brassGrad)" stroke-width="14" />
+  <rect x="38" y="38" width="436" height="436" rx="88" fill="none" stroke="rgba(236, 193, 134, 0.22)" stroke-width="3" />
+
+  <!-- Rising Steam / Long-Term Compounding Horizon Curve -->
+  <path d="M148 188 C178 156, 214 166, 250 134 C284 104, 316 112, 354 88"
+        fill="none" stroke="url(#sageGrad)" stroke-width="16" stroke-linecap="round" />
+  <circle cx="354" cy="88" r="11" fill="#f0c88c" />
+
+  <!-- Subtle Second Steam Wisps -->
+  <path d="M188 196 C206 176, 228 182, 248 162"
+        fill="none" stroke="rgba(236, 193, 134, 0.45)" stroke-width="9" stroke-linecap="round" />
+
+  <!-- Kopitiam Ceramic Cup Body -->
+  <path d="M126 226 H342 V304 C342 362, 294 398, 234 398 C174 398, 126 362, 126 304 Z"
+        fill="url(#brassGrad)" />
+
+  <!-- Warm Espresso Coffee Surface Rim -->
+  <ellipse cx="234" cy="226" rx="108" ry="20" fill="#3a281d" stroke="#f5efe6" stroke-width="6" />
+
+  <!-- Cup Handle -->
+  <path d="M340 250 H366 C394 250, 412 270, 412 296 C412 322, 394 342, 366 342 H334"
+        fill="none" stroke="url(#brassGrad)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Classical Saucer / Research Baseline -->
+  <path d="M104 416 H364" stroke="#f5efe6" stroke-width="16" stroke-linecap="round" />
+  <path d="M148 442 H320" stroke="rgba(217, 155, 82, 0.65)" stroke-width="8" stroke-linecap="round" />
+</svg>

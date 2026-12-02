@@ -20,7 +20,7 @@ Market Engine 2.0 是一套專為長期投資決策設計的**可重複執行、
 
 ## 七大核心模組速覽
 
-- **01 Market Intelligence**：市場資料採集、清洗、時區校正與資料品質檢驗。
+- **01 Market Intelligence**：市場情報與資料產品組裝模組，將經驗證之資料整理為標準化市場情報資料產品（非數值計算權威）。
 - **02 Market Phase Engine**：長短期均線距、波動率與總體指標整合之客觀市場階段判定。
 - **03 Entry Strategy Engine**：客觀進場決策標準（不設定固定投資週期、不管理個人資金）。
 - **04 Opportunity Engine**：市場機會辨識與具備歷史依據之觸發訊號。
@@ -40,6 +40,6 @@ Market Engine 2.0 是一套專為長期投資決策設計的**可重複執行、
 
 ## 當前開發狀態
 
-- **目前階段**：Phase 1 Bootstrap（工作環境與工程治理建立完成）。
-- **當前任務**：準備啟動後續 ABC 架構文件設計（`SYSTEM_ARCHITECTURE.md`）。
-- **詳細操作指南**：請參閱 [HANDBOOK.md](HANDBOOK.md) 與 [ENGINEERING_PROTOCOL.md](docs/operations/ENGINEERING_PROTOCOL.md)。
+- **目前階段**：Phase 2A 架構修訂（`SYSTEM_ARCHITECTURE.md` `Draft 1.1`）與 Phase 2B 資料合約修訂（`DATA_CONTRACT.md` `Draft 1.1`）— 皆為 `In Review`。
+- **當前任務**：等待 Architecture Reviewer 與 PO 審查確認 Phase 2A 與 Phase 2B，未獲授權前不進入 Phase 2C（`ARCHITECTURE_DECISIONS.md`）。
+- **詳細操作指南**：請參閱 [HANDBOOK.md](HANDBOOK.md)、[SYSTEM_ARCHITECTURE.md](docs/architecture/SYSTEM_ARCHITECTURE.md) 與 [DATA_CONTRACT.md](docs/architecture/DATA_CONTRACT.md)。

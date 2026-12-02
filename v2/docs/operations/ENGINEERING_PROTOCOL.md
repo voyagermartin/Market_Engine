@@ -50,8 +50,20 @@ Market Engine 2.0 採用三方權責分工機制，確保工程品質、架構�
 
 ## 4. 文件版本與架構決策紀錄 (ADR)
 
-1. **版本演進記錄**：所有架構與合約文件於文首標記版本號（如 `v0.1.0`）、修訂日期與狀態（Draft / In Review / Approved）。
+1. **版本演進記錄**：所有架構與合約文件於文首標記版本號（如 `Draft 1.0`、`v0.1.0`）、修訂日期與狀態（`Draft` / `In Review` / `Approved`）。
 2. **架構決策紀錄 (ADR)**：重大技術選擇均須於 `v2/docs/architecture/ARCHITECTURE_DECISIONS.md` 獨立記錄 Context、Decision、Consequences 與 Status。
+
+### 4.1 HANDBOOK 版本管理原則（單一主文件原則）
+
+> 核心原則：**「HANDBOOK 是持續維護的活文件，Git Release 是正式版本快照。」**
+
+1. **單一主文件**：每個產品世代只維護一份主要 `HANDBOOK.md`。
+2. **世代獨立維護**：Market Engine 1.0 與 2.0 各自獨立維護，不共用同一份主文件。
+3. **持續更新**：同一世代開發期間，持續更新該世代的 `HANDBOOK.md`。
+4. **禁止平行版本檔**：不建立 `HANDBOOK_v2.0.0.md`、`HANDBOOK_v2.1.0.md` 等多份平行主文件。
+5. **歷史追蹤**：透過 Git Commit 保留文件修改歷史。
+6. **正式快照封存**：正式發布時，使用 Git Tag / Release 封存當時的程式碼與文件狀態。
+7. **跨世代拆分條件**：若未來發生新世代架構重構，才建立新的世代 `HANDBOOK.md`。
 
 ---
 
@@ -90,7 +102,7 @@ Market Engine 2.0 採用三方權責分工機制，確保工程品質、架構�
 1. **GAS 與 Clasp 嚴格隔離**：
    - 專案根目錄嚴禁執行任何 `clasp` 指令。
    - 2.0 絕不讀取或複用根目錄之 `.clasp.json`。
-   - 2.0 絕不連結 1.0 正式運作中之 Apps Script 專案 (`1iaK_...`)。
+   - 2.0 絕不連結 1.0 正式運作中之 Apps Script 專案（嚴禁在 2.0 文件或程式中收錄 1.0 GAS Script ID、Deployment ID 或 Sheet ID）。
    - Prototype 階段不連接正式 GAS。未來如需 GAS，必須在 `v2/` 獨立建立設定與 Google 專案。
 2. **目錄純淨度保護**：
    - 根目錄 `scratch/` 資料夾保留現狀，不刪除、不移動、不改動內容、不加至 `.gitignore`。

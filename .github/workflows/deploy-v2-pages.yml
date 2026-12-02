@@ -1,0 +1,74 @@
+name: Deploy Market Engine (1.0 Root + 2.0 /v2/)
+
+on:
+  push:
+    branches:
+      - v2-development
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Market Engine 1.0 (main - Read-Only)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: _src_v1
+
+      - name: Checkout Market Engine 2.0 (v2-development)
+        uses: actions/checkout@v4
+        with:
+          ref: v2-development
+          path: _src_v2
+
+      - name: Assemble isolated _site (1.0 at / and 2.0 at /v2/)
+        run: |
+          mkdir -p _site/v2
+
+          # 1. Copy 1.0 production static web assets verbatim from main (ZERO modification to 1.0)
+          for f in .nojekyll index.html manifest.json sw.js favicon.png icon.png icon-192.png icon-512.png icon-maskable-192.png icon-maskable-512.png apple-touch-icon.png; do
+            if [ -f "_src_v1/$f" ]; then
+              cp "_src_v1/$f" "_site/$f"
+            fi
+          done
+
+          # 2. Copy 2.0 Kopitiam Dashboard static assets into /v2/ (excluding local dev server serve.js)
+          cp "_src_v2/v2/prototype/index.html" "_site/v2/index.html"
+          cp "_src_v2/v2/prototype/manifest.json" "_site/v2/manifest.json"
+          cp -R "_src_v2/v2/prototype/assets" "_site/v2/assets"
+          cp -R "_src_v2/v2/prototype/icons" "_site/v2/icons"
+          cp -R "_src_v2/v2/prototype/mock-data" "_site/v2/mock-data"
+
+          # 3. Build-time isolation & SEO safety assertions
+          cmp -s "_src_v1/index.html" "_site/index.html"
+          grep -q 'name="robots" content="noindex, nofollow"' "_site/v2/index.html"
+          for icon in favicon.svg favicon.ico icon-192.png icon-512.png apple-touch-icon.png; do
+            test -s "_site/v2/icons/$icon"
+          done
+          test ! -f "_site/v2/serve.js"
+          echo "Build verification passed: 1.0 untouched at /, 2.0 isolated at /v2/ with noindex & icons."
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
