@@ -46,20 +46,25 @@ jobs:
           done
 
           # 2. Copy 2.0 Kopitiam Dashboard static assets into /v2/ (excluding local dev server serve.js)
+          mkdir -p _site/v2/core
           cp "_src_v2/v2/prototype/index.html" "_site/v2/index.html"
           cp "_src_v2/v2/prototype/manifest.json" "_site/v2/manifest.json"
           cp -R "_src_v2/v2/prototype/assets" "_site/v2/assets"
           cp -R "_src_v2/v2/prototype/icons" "_site/v2/icons"
           cp -R "_src_v2/v2/prototype/mock-data" "_site/v2/mock-data"
+          cp -R "_src_v2/v2/prototype/live-data" "_site/v2/live-data"
+          cp "_src_v2/v2/src/core/capabilityRegistry.js" "_site/v2/core/capabilityRegistry.js"
 
           # 3. Build-time isolation & SEO safety assertions
           cmp -s "_src_v1/index.html" "_site/index.html"
           grep -q 'name="robots" content="noindex, nofollow"' "_site/v2/index.html"
+          test -s "_site/v2/core/capabilityRegistry.js"
+          test -s "_site/v2/live-data/twii_live_snapshot.js"
           for icon in favicon.svg favicon.ico icon-192.png icon-512.png apple-touch-icon.png; do
             test -s "_site/v2/icons/$icon"
           done
           test ! -f "_site/v2/serve.js"
-          echo "Build verification passed: 1.0 untouched at /, 2.0 isolated at /v2/ with noindex & icons."
+          echo "Build verification passed: 1.0 untouched at /, 2.0 isolated at /v2/ with LIVE TWII, Capability Registry, noindex & icons."
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

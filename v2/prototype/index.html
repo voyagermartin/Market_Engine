@@ -11,23 +11,29 @@
   <link rel="icon" href="./icons/favicon.ico" sizes="any" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./assets/styles.css?v=20261202m" />
+  <link rel="stylesheet" href="./assets/styles.css?v=20261202p3" />
 </head>
 <body>
-  <!-- Prototype & Anti-Scope Disclosure Top Strip -->
-  <div class="prototype-banner" role="banner">
+  <!-- Mode & Anti-Scope Disclosure Top Strip -->
+  <div id="mode-banner" class="prototype-banner banner-live" role="banner">
     <div class="banner-inner">
-      <span class="banner-pill">示範原型 • 模擬資料 (MOCK DATA)</span>
-      <span class="banner-text">
-        本頁使用示範模擬數據，非即時報價與正式核准門檻。遵循 2.0 不可變更邊界：絕不蒐集個人資料，不含個人持倉、平均成本、資金池、扣款排程或下單功能。
+      <span id="mode-pill" class="banner-pill">LIVE 真實資料 • TWSE 官方行情</span>
+      <span id="mode-text" class="banner-text">
+        目前為真實資料模式（TWII Vertical Slice）：僅顯示已通過品質驗證的真實市場指標，尚未建置之模組已依 Capability Registry 自動隱藏。
       </span>
-      <button id="btn-open-contract" class="btn-ghost-sm" type="button">檢視資料合約 JSON</button>
+      <div class="banner-actions">
+        <div class="mode-switch" role="group" aria-label="資料模式切換">
+          <button id="btn-mode-live" class="mode-btn active" type="button">真實資料 (LIVE)</button>
+          <button id="btn-mode-mock" class="mode-btn" type="button">模擬測試 (MOCK)</button>
+        </div>
+        <button id="btn-open-contract" class="btn-ghost-sm" type="button">檢視資料合約 JSON</button>
+      </div>
     </div>
   </div>
 
   <!-- Full-Width App Shell -->
   <div class="app-container">
-    <!-- Kopitiam Editorial Header & Interactive Scenario Switcher -->
+    <!-- Kopitiam Editorial Header & Interactive Controls -->
     <header class="app-header">
       <div class="brand-block">
         <div class="brand-kicker">MARKET ENGINE 2.0 • 投資決策智慧研究室</div>
@@ -36,7 +42,23 @@
         <p class="brand-meta" id="header-meta">載入中...</p>
       </div>
 
-      <div class="scenario-controls" aria-label="市場情境模擬切換">
+      <!-- Shown in LIVE mode: Fresh vs Simulated Stale Test Toggle -->
+      <div id="live-controls" class="scenario-controls" aria-label="真實資料品質檢驗控制">
+        <div class="controls-label">真實資料檢驗控制（TWII Vertical Slice）</div>
+        <div class="scenario-pills">
+          <button id="btn-live-normal" class="scenario-btn active" type="button">
+            <strong>官方最新收盤</strong>
+            <small>TWSE 實時管線快照</small>
+          </button>
+          <button id="btn-live-stale-sim" class="scenario-btn" type="button">
+            <strong>測試過期警告 (STALE)</strong>
+            <small>驗證 STALE 顯示不隱藏</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shown in MOCK mode: 4 Kopitiam Mock Scenarios -->
+      <div id="mock-controls" class="scenario-controls hidden" aria-label="市場情境模擬切換">
         <div class="controls-label">點選切換模擬市場情境（Mock Scenarios）</div>
         <div class="scenario-pills" id="scenario-switcher" role="tablist"></div>
       </div>
@@ -294,8 +316,17 @@
       </section>
     </main>
 
+    <!-- Live Capability Registry Transparency Panel -->
+    <section id="registry-status-bar" class="registry-bar" aria-label="模組能力狀態註冊表">
+      <div class="registry-head">
+        <strong>模組能力註冊表（Capability Registry）</strong>
+        <span id="registry-signal-guard" class="registry-guard">正式策略訊號：尚未啟用（依賴未完成）</span>
+      </div>
+      <div id="registry-chips" class="registry-chips"></div>
+    </section>
+
     <footer class="app-footer">
-      <div>巴菲特‧索羅斯的 Kopitiam • Market Engine 2.0 本機互動原型（與 1.0 GAS／試算表完全隔離）</div>
+      <div>巴菲特‧索羅斯的 Kopitiam • Market Engine 2.0 本機 Preview（與 1.0 GAS／試算表完全隔離）</div>
       <div>產品邊界保證：無個人資料 • 無券商帳戶 • 無個人持倉損益 • 無自動下單</div>
     </footer>
   </div>
@@ -306,8 +337,8 @@
     <div class="modal-panel">
       <div class="modal-header">
         <div>
-          <span class="module-tag">DATA_CONTRACT.md (Draft 1.1) 模擬快照</span>
-          <h3 id="modal-title">當前情境完整資料合約 JSON</h3>
+          <span class="module-tag">DATA_CONTRACT.md (Draft 1.1) 快照</span>
+          <h3 id="modal-title">當前模式完整資料合約 JSON</h3>
         </div>
         <button id="btn-close-contract" class="btn-ghost-sm" type="button">關閉視窗</button>
       </div>
@@ -315,7 +346,9 @@
     </div>
   </div>
 
-  <script src="./mock-data/scenarios.js"></script>
-  <script src="./assets/app.js"></script>
+  <script src="./core/capabilityRegistry.js?v=20261202p3"></script>
+  <script src="./live-data/twii_live_snapshot.js?v=20261202p3"></script>
+  <script src="./mock-data/scenarios.js?v=20261202p3"></script>
+  <script src="./assets/app.js?v=20261202p3"></script>
 </body>
 </html>

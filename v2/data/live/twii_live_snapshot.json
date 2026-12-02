@@ -1,0 +1,336 @@
+{
+  "data_mode": "LIVE",
+  "generated_at": "2026-12-02T13:36:33Z",
+  "source": {
+    "source_id": "TWSE_MI_5MINS_HIST_OFFICIAL",
+    "provider": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+    "fetched_months": 14,
+    "succeeded_months": 14,
+    "latest_payload_sha256": "e84aca6bd3494a52391f90ae2891c5ddfdb30d6b926bea2ef3a89aff69fd5eb8",
+    "latest_acquisition_time": "2026-12-02T13:36:33Z"
+  },
+  "capability_registry": {
+    "data_mode": "LIVE",
+    "can_emit_formal_signals": false,
+    "modules": {
+      "market_overview": {
+        "name": "01 市場情報總覽 (TWII)",
+        "state": "ACTIVE",
+        "reason": "官方 TWSE 收盤資料已驗證",
+        "visible": true,
+        "showOfficialNumbers": true,
+        "allowFormalSignals": true,
+        "showAlert": false
+      },
+      "quantitative_indicators": {
+        "name": "量化核心指標 (TWII)",
+        "state": "ACTIVE",
+        "reason": "已完成 TWII MA60 / MA240 / Dist60 / Dist240 真實計算（樣本 263 交易日）",
+        "visible": true,
+        "showOfficialNumbers": true,
+        "allowFormalSignals": true,
+        "showAlert": false
+      },
+      "market_phase": {
+        "name": "02 市場階段引擎",
+        "state": "NOT_CONFIGURED",
+        "reason": "正式分級門檻尚未核准（Phase 3 後續接入）",
+        "visible": false,
+        "showOfficialNumbers": false,
+        "allowFormalSignals": false,
+        "showAlert": false
+      },
+      "entry_strategy": {
+        "name": "03 進場策略引擎",
+        "state": "NOT_CONFIGURED",
+        "reason": "依賴市場階段引擎，尚未建置",
+        "visible": false,
+        "showOfficialNumbers": false,
+        "allowFormalSignals": false,
+        "showAlert": false
+      },
+      "opportunity_signals": {
+        "name": "04 機會引擎",
+        "state": "NOT_CONFIGURED",
+        "reason": "歷史機會模型尚未建置",
+        "visible": false,
+        "showOfficialNumbers": false,
+        "allowFormalSignals": false,
+        "showAlert": false
+      },
+      "decision_intelligence": {
+        "name": "06 決策智慧與 AI 評論",
+        "state": "NOT_CONFIGURED",
+        "reason": "Live AI 解釋管線尚未建置",
+        "visible": false,
+        "showOfficialNumbers": false,
+        "allowFormalSignals": false,
+        "showAlert": false
+      }
+    }
+  },
+  "market_overview": {
+    "record_id": "norm_TWII_20261202_v1",
+    "instrument_id": "TWII",
+    "instrument_name": "台灣加權指數（TWSE 官方真實收盤）",
+    "observation_date": "2026-12-02",
+    "as_of_time": "2026-12-02T14:30:00+08:00",
+    "market_observation_time": "2026-12-02T13:30:00+08:00",
+    "close_value": 41252.01,
+    "ohlc": {
+      "open": 42262.38,
+      "high": 42655.36,
+      "low": 40884.15,
+      "close": 41252.01
+    },
+    "daily_change_ratio": -0.006933792071456812,
+    "volume": null,
+    "data_version": "data-v1.0.0",
+    "calc_version": "quant-lib-v0.1.0",
+    "series_points": [
+      {
+        "date": "10-20",
+        "full_date": "2026-10-20",
+        "close": 46292.93,
+        "ma_short": 46113.088500000005,
+        "ma_long": null
+      },
+      {
+        "date": "10-21",
+        "full_date": "2026-10-21",
+        "close": 46887.77,
+        "ma_short": 46166.97066666667,
+        "ma_long": null
+      },
+      {
+        "date": "10-22",
+        "full_date": "2026-10-22",
+        "close": 46041.43,
+        "ma_short": 46207.09133333334,
+        "ma_long": null
+      },
+      {
+        "date": "10-27",
+        "full_date": "2026-10-27",
+        "close": 46096.23,
+        "ma_short": 46281.9725,
+        "ma_long": null
+      },
+      {
+        "date": "10-28",
+        "full_date": "2026-10-28",
+        "close": 47035.58,
+        "ma_short": 46398.57916666667,
+        "ma_long": null
+      },
+      {
+        "date": "10-29",
+        "full_date": "2026-10-29",
+        "close": 46368.33,
+        "ma_short": 46505.82966666667,
+        "ma_long": null
+      },
+      {
+        "date": "10-30",
+        "full_date": "2026-10-30",
+        "close": 45211.83,
+        "ma_short": 46540.697666666674,
+        "ma_long": 38531.68608333333
+      },
+      {
+        "date": "11-02",
+        "full_date": "2026-11-02",
+        "close": 44920.14,
+        "ma_short": 46566.259833333344,
+        "ma_long": 38600.79254166666
+      },
+      {
+        "date": "11-03",
+        "full_date": "2026-11-03",
+        "close": 43307.54,
+        "ma_short": 46565.37450000002,
+        "ma_long": 38664.08829166667
+      },
+      {
+        "date": "11-04",
+        "full_date": "2026-11-04",
+        "close": 42948.91,
+        "ma_short": 46537.66300000002,
+        "ma_long": 38727.55433333334
+      },
+      {
+        "date": "11-05",
+        "full_date": "2026-11-05",
+        "close": 41574.72,
+        "ma_short": 46490.63000000002,
+        "ma_long": 38784.534625
+      },
+      {
+        "date": "11-06",
+        "full_date": "2026-11-06",
+        "close": 39701.64,
+        "ma_short": 46415.22550000002,
+        "ma_long": 38834.74391666667
+      },
+      {
+        "date": "11-09",
+        "full_date": "2026-11-09",
+        "close": 41661.7,
+        "ma_short": 46360.77450000003,
+        "ma_long": 38892.211375
+      },
+      {
+        "date": "11-10",
+        "full_date": "2026-11-10",
+        "close": 42711.92,
+        "ma_short": 46320.627833333354,
+        "ma_long": 38954.40708333334
+      },
+      {
+        "date": "11-11",
+        "full_date": "2026-11-11",
+        "close": 44257.15,
+        "ma_short": 46299.612500000025,
+        "ma_long": 39022.36566666667
+      },
+      {
+        "date": "11-12",
+        "full_date": "2026-11-12",
+        "close": 43091.87,
+        "ma_short": 46250.78566666669,
+        "ma_long": 39085.650291666665
+      },
+      {
+        "date": "11-13",
+        "full_date": "2026-11-13",
+        "close": 43675.12,
+        "ma_short": 46215.18750000002,
+        "ma_long": 39153.47370833333
+      },
+      {
+        "date": "11-16",
+        "full_date": "2026-11-16",
+        "close": 41040.08,
+        "ma_short": 46134.901000000034,
+        "ma_long": 39210.11025
+      },
+      {
+        "date": "11-17",
+        "full_date": "2026-11-17",
+        "close": 40092.11,
+        "ma_short": 46047.95816666669,
+        "ma_long": 39265.67687499999
+      },
+      {
+        "date": "11-18",
+        "full_date": "2026-11-18",
+        "close": 40194.91,
+        "ma_short": 45972.55083333336,
+        "ma_long": 39322.40516666665
+      },
+      {
+        "date": "11-19",
+        "full_date": "2026-11-19",
+        "close": 38426.89,
+        "ma_short": 45864.10333333336,
+        "ma_long": 39368.240708333324
+      },
+      {
+        "date": "11-20",
+        "full_date": "2026-11-20",
+        "close": 36033.29,
+        "ma_short": 45710.92000000003,
+        "ma_long": 39408.233833333325
+      },
+      {
+        "date": "11-23",
+        "full_date": "2026-11-23",
+        "close": 36811.89,
+        "ma_short": 45578.412833333365,
+        "ma_long": 39451.182375
+      },
+      {
+        "date": "11-24",
+        "full_date": "2026-11-24",
+        "close": 40122.35,
+        "ma_short": 45494.29433333336,
+        "ma_long": 39506.22479166666
+      },
+      {
+        "date": "11-25",
+        "full_date": "2026-11-25",
+        "close": 38195.43,
+        "ma_short": 45367.00783333336,
+        "ma_long": 39551.166
+      },
+      {
+        "date": "11-26",
+        "full_date": "2026-11-26",
+        "close": 39151.81,
+        "ma_short": 45253.28433333336,
+        "ma_long": 39599.488
+      },
+      {
+        "date": "11-27",
+        "full_date": "2026-11-27",
+        "close": 39308.08,
+        "ma_short": 45136.22816666669,
+        "ma_long": 39648.16133333334
+      },
+      {
+        "date": "11-30",
+        "full_date": "2026-11-30",
+        "close": 41119.55,
+        "ma_short": 45052.746166666686,
+        "ma_long": 39705.56558333334
+      },
+      {
+        "date": "12-01",
+        "full_date": "2026-12-01",
+        "close": 41540.04,
+        "ma_short": 44962.60150000001,
+        "ma_long": 39763.79795833332
+      },
+      {
+        "date": "12-02",
+        "full_date": "2026-12-02",
+        "close": 41252.01,
+        "ma_short": 44880.723000000005,
+        "ma_long": 39819.87699999999
+      }
+    ]
+  },
+  "data_quality": {
+    "quality_check_id": "dq_TWII_20261202_live",
+    "instrument_id": "TWII",
+    "checked_at": "2026-12-02T13:36:33Z",
+    "status_code": "FRESH_VALID",
+    "latest_valid_observation_time": "2026-12-02T13:30:00+08:00",
+    "staleness_seconds": 29193,
+    "failed_guards": [],
+    "degradation_action": "NONE"
+  },
+  "indicators": {
+    "indicator_snapshot_id": "ind_TWII_20261202_q010",
+    "instrument_id": "TWII",
+    "as_of_time": "2026-12-02T14:30:00+08:00",
+    "system_processing_time": "2026-12-02T13:36:33Z",
+    "calc_version": "quant-lib-v0.1.0",
+    "data_version": "data-v1.0.0",
+    "metrics": {
+      "ma_short_window_days": 60,
+      "ma_long_window_days": 240,
+      "ma_short": 44880.723000000005,
+      "ma_long": 39819.87699999999,
+      "dist_short": -0.08085237396910926,
+      "dist_long": 0.03596527935031063,
+      "historical_percentile": 0.08333333333333333
+    },
+    "window_sample_count": 263,
+    "percentile_sample_count": 204,
+    "is_authoritative": true
+  },
+  "quarantine_summary": {
+    "quarantined_count": 0
+  }
+}

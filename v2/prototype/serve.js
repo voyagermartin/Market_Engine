@@ -4,17 +4,32 @@ const path = require('path');
 
 const PORT = Number(process.env.PORT || 4173);
 const ROOT = __dirname;
+const V2_SRC_CORE = path.resolve(__dirname, '..', 'src', 'core');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml'
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon'
 };
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+
+  // Serve shared Capability Registry directly from v2/src/core/
+  if (urlPath === '/core/capabilityRegistry.js') {
+    const regPath = path.join(V2_SRC_CORE, 'capabilityRegistry.js');
+    fs.readFile(regPath, (err, data) => {
+      if (err) { res.writeHead(404); res.end('Not Found'); return; }
+      res.writeHead(200, { 'Content-Type': MIME['.js'] });
+      res.end(data);
+    });
+    return;
+  }
+
   const safePath = path.normalize(urlPath === '/' ? '/index.html' : urlPath).replace(/^(\.\.[/\\])+/, '');
   const filePath = path.join(ROOT, safePath);
 

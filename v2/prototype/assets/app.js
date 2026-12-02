@@ -1,6 +1,11 @@
 (function () {
   const scenarios = window.ME2_MOCK_SCENARIOS || {};
   const scenarioKeys = Object.keys(scenarios);
+  const liveSnapshotBase = window.ME2_LIVE_SNAPSHOT || null;
+  const registryApi = window.ME2_CAPABILITY_REGISTRY || null;
+
+  let dataMode = liveSnapshotBase ? "LIVE" : "MOCK";
+  let simulateLiveStale = false;
   let activeScenarioId = scenarioKeys[0] || "neutral";
   let expandedRules = new Set();
 
@@ -57,7 +62,13 @@
       return;
     }
     const W = 360, H = 110, padX = 16, padY = 12;
-    const allVals = points.flatMap((p) => [p.close, p.ma_short, p.ma_long]);
+    const allVals = points
+      .flatMap((p) => [p.close, p.ma_short, p.ma_long])
+      .filter((v) => typeof v === "number" && Number.isFinite(v));
+    if (allVals.length === 0) {
+      svg.innerHTML = "";
+      return;
+    }
     const minV = Math.min(...allVals) * 0.992;
     const maxV = Math.max(...allVals) * 1.008;
     const range = maxV - minV || 1;
@@ -65,13 +76,22 @@
     const toX = (i) => padX + (i / (points.length - 1)) * (W - padX * 2);
     const toY = (v) => H - padY - ((v - minV) / range) * (H - padY * 2);
 
-    const buildPath = (key) =>
-      points.map((p, i) => `${i === 0 ? "M" : "L"}${toX(i).toFixed(1)},${toY(p[key]).toFixed(1)}`).join(" ");
+    const buildPath = (key) => {
+      let d = "";
+      points.forEach((p, i) => {
+        if (typeof p[key] === "number" && Number.isFinite(p[key])) {
+          d += `${d === "" ? "M" : "L"}${toX(i).toFixed(1)},${toY(p[key]).toFixed(1)} `;
+        }
+      });
+      return d.trim();
+    };
 
+    const step = points.length > 10 ? Math.ceil(points.length / 8) : 1;
     const dots = points
-      .map(
-        (p, i) =>
-          `<circle cx="${toX(i).toFixed(1)}" cy="${toY(p.close).toFixed(1)}" r="3.4" fill="#ecc186" />`
+      .map((p, i) =>
+        i % step === 0 || i === points.length - 1
+          ? `<circle cx="${toX(i).toFixed(1)}" cy="${toY(p.close).toFixed(1)}" r="3.2" fill="#ecc186" />`
+          : ""
       )
       .join("");
 
@@ -90,7 +110,7 @@
 
     if (targetPanelId) {
       const panel = $(targetPanelId);
-      if (panel) {
+      if (panel && !panel.classList.contains("hidden")) {
         panel.classList.add("highlight-pulse");
         panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
@@ -101,22 +121,187 @@
     }
   }
 
-  function renderAll() {
+  function applyRegistryVisibility(registry) {
+    const m = registry.modules;
+    const map = [
+      ["card-overview", m.market_overview],
+      ["card-phase", m.market_phase],
+      ["card-entry", m.entry_strategy],
+      ["card-opportunity", m.opportunity_signals],
+      ["card-decision", m.decision_intelligence]
+    ];
+
+    map.forEach(([cardId, mod]) => {
+      const el = $(cardId);
+      if (!el) return;
+      if (mod && mod.visible) {
+        el.classList.remove("hidden");
+      } else {
+        el.classList.add("hidden");
+      }
+    });
+
+    // Expand Market Overview to full width when Market Phase is hidden (NOT_CONFIGURED)
+    const ovCard = $("card-overview");
+    if (ovCard) {
+      ovCard.classList.toggle("card-full-live", !(m.market_phase && m.market_phase.visible));
+    }
+
+    // Render transparent Capability Registry status bar
+    $("registry-signal-guard").textContent = registry.can_emit_formal_signals
+      ? "正式策略訊號：允許產出（依賴皆 ACTIVE）"
+      : "正式策略訊號：已阻斷（上游模組尚未全部 ACTIVE 或資料過期）";
+
+    const stateZh = {
+      ACTIVE: "運作中 (ACTIVE)",
+      PARTIAL: "部分可用 (PARTIAL)",
+      STALE: "資料過期 (STALE)",
+      ERROR: "異常錯誤 (ERROR)",
+      CONNECTING: "建置中 (CONNECTING)",
+      NOT_CONFIGURED: "尚未建置・已隱藏"
+    };
+
+    $("registry-chips").innerHTML = Object.values(m)
+      .map(
+        (mod) =>
+          `<span class="reg-chip reg-${mod.state}" title="${mod.reason}"><strong>${mod.name}</strong>：${stateZh[mod.state] || mod.state}</span>`
+      )
+      .join("");
+  }
+
+  function renderLiveMode() {
+    const banner = $("mode-banner");
+    banner.classList.add("banner-live");
+    $("mode-pill").textContent = "LIVE 真實資料 • TWSE 官方行情";
+    $("mode-text").textContent =
+      "目前為真實資料模式（TWII Vertical Slice）：僅顯示已通過品質閘門的真實官方指標，尚未建置之模組已依 Capability Registry 自動隱藏，絕不顯示假數字。";
+
+    $("btn-mode-live").classList.add("active");
+    $("btn-mode-mock").classList.remove("active");
+    $("live-controls").classList.remove("hidden");
+    $("mock-controls").classList.add("hidden");
+    $("btn-live-normal").classList.toggle("active", !simulateLiveStale);
+    $("btn-live-stale-sim").classList.toggle("active", simulateLiveStale);
+
+    // Clone live snapshot so stale test toggle never mutates base data
+    const snap = liveSnapshotBase ? JSON.parse(JSON.stringify(liveSnapshotBase)) : null;
+
+    if (snap && simulateLiveStale) {
+      snap.data_quality.status_code = "STALE_DATA";
+      snap.data_quality.staleness_seconds = 432000;
+      snap.data_quality.failed_guards = ["CLOSING_FRESHNESS_GUARD", "SIMULATED_STALE_TEST"];
+      snap.data_quality.degradation_action = "SUSPEND_STRATEGY_SIGNALS";
+    }
+
+    const registry = registryApi
+      ? registryApi.buildCapabilityRegistry({
+          dataMode: "LIVE",
+          twiiQualityStatus: snap ? snap.data_quality : null,
+          twiiIndicators: snap ? snap.indicators : null
+        })
+      : snap.capability_registry;
+
+    applyRegistryVisibility(registry);
+
+    if (!snap || !snap.market_overview) {
+      $("stale-alert-banner").classList.remove("hidden");
+      $("stale-alert-banner").innerHTML =
+        "<strong>【資料異常 · ERROR】</strong>尚未載入 TWII 官方快照，請先執行 <code>node v2/scripts/run_twii_pipeline.js</code>。";
+      return;
+    }
+
+    const ov = snap.market_overview;
+    const dq = snap.data_quality;
+    const ind = snap.indicators;
+
+    $("header-meta").textContent =
+      `資料模式：LIVE 真實官方資料 ｜ 來源：${snap.source.provider} ｜ 最新交易日：${ov.observation_date} ｜ 套件：${ov.calc_version}`;
+
+    const staleBanner = $("stale-alert-banner");
+    if (dq.status_code !== "FRESH_VALID") {
+      staleBanner.classList.remove("hidden");
+      staleBanner.innerHTML = `
+        <strong>【真實資料品質警示 · ${dq.status_code}】</strong>
+        資料過期或異常（<code>${dq.failed_guards.join(", ")}</code>），目前顯示最後有效官方收盤時間 <code>${dq.latest_valid_observation_time}</code>
+        （延遲 <strong>${dq.staleness_seconds.toLocaleString()} 秒</strong>）。依規範：STALE／ERROR 狀態絕不隱藏，並強制阻斷正式策略訊號。
+      `;
+    } else {
+      staleBanner.classList.add("hidden");
+    }
+
+    const isFresh = dq.status_code === "FRESH_VALID";
+    setBadge(
+      $("quality-badge"),
+      isFresh ? "官方資料有效 · FRESH_VALID" : `資料過期警告 · ${dq.status_code}`,
+      isFresh ? "sage" : "rose"
+    );
+
+    $("ov-instrument").textContent = `${ov.instrument_name} (${ov.instrument_id})`;
+    $("ov-close").textContent = fmtNum(ov.close_value);
+    const chEl = $("ov-change");
+    chEl.textContent = ov.daily_change_ratio === null ? "無資料" : fmtPct(ov.daily_change_ratio);
+    chEl.className = `price-change tabular ${
+      ov.daily_change_ratio === null ? "change-flat" : ov.daily_change_ratio >= 0 ? "change-up" : "change-down"
+    }`;
+    $("ov-asof").textContent = ov.as_of_time;
+    $("ov-volume").textContent = ov.volume === null ? "未收錄 (MI_5MINS_HIST 無量能欄位，絕不猜測)" : ov.volume.toLocaleString();
+    renderChart(ov.series_points);
+
+    $("ind-dist-short").textContent = fmtPct(ind.metrics.dist_short);
+    $("ind-ma-short").textContent = `MA${ind.metrics.ma_short_window_days}：${fmtNum(ind.metrics.ma_short)}`;
+    $("ind-dist-long").textContent = fmtPct(ind.metrics.dist_long);
+    $("ind-ma-long").textContent = `MA${ind.metrics.ma_long_window_days}：${fmtNum(ind.metrics.ma_long)}`;
+    const pctVal = ind.metrics.historical_percentile;
+    $("ind-percentile").textContent = pctVal === null ? "無資料" : `${(pctVal * 100).toFixed(1)}%`;
+    $("ind-percentile-fill").style.width = `${pctVal === null ? 0 : Math.min(100, Math.max(0, pctVal * 100))}%`;
+
+    $("dq-staleness").textContent = `${dq.staleness_seconds.toLocaleString()} 秒`;
+    $("dq-checked-at").textContent = `檢驗時間 (UTC)：${dq.checked_at}`;
+    $("ov-lineage").innerHTML = `
+      <span>官方來源：<code>${snap.source.source_id}</code></span>
+      <span>紀錄 ID：<code>${ov.record_id}</code></span>
+      <span>量化快照：<code>${ind.indicator_snapshot_id}</code></span>
+      <span>真實交易日樣本：<code>${ind.window_sample_count} 日</code></span>
+      <span>SHA-256：<code>${(snap.source.latest_payload_sha256 || "").slice(0, 12)}...</code></span>
+    `;
+
+    $("contract-json-view").textContent = JSON.stringify({ ...snap, capability_registry: registry }, null, 2);
+  }
+
+  function renderMockMode() {
+    const banner = $("mode-banner");
+    banner.classList.remove("banner-live");
+    $("mode-pill").textContent = "MOCK 模擬測試模式 • 非真實行情";
+    $("mode-text").textContent =
+      "目前為模擬測試模式（保留 4 組 Kopitiam 情境供介面與邊界測試），所有數字均為示範資料，非真實報價。";
+
+    $("btn-mode-live").classList.remove("active");
+    $("btn-mode-mock").classList.add("active");
+    $("live-controls").classList.add("hidden");
+    $("mock-controls").classList.remove("hidden");
+
     const sc = scenarios[activeScenarioId];
     if (!sc) return;
 
+    const registry = registryApi
+      ? registryApi.buildCapabilityRegistry({
+          dataMode: "MOCK",
+          twiiQualityStatus: sc.data_quality,
+          twiiIndicators: sc.indicators
+        })
+      : null;
+    if (registry) applyRegistryVisibility(registry);
+
     renderSwitcher();
 
-    // Header meta
     $("header-meta").textContent =
-      `目前情境：${sc.label} ｜ 基準截點：${sc.market_overview.as_of_time} ｜ 純函式套件：${sc.indicators.calc_version} ｜ 資料版本：${sc.market_overview.data_version}`;
+      `資料模式：MOCK 模擬測試 ｜ 情境：${sc.label} ｜ 基準截點：${sc.market_overview.as_of_time} ｜ 套件：${sc.indicators.calc_version}`;
 
-    // Stale Banner
     const staleBanner = $("stale-alert-banner");
     if (sc.data_quality.status_code !== "FRESH_VALID") {
       staleBanner.classList.remove("hidden");
       staleBanner.innerHTML = `
-        <strong>【資料品質降級警示 · ${sc.data_quality.status_code}】</strong>
+        <strong>【模擬降級警示 · ${sc.data_quality.status_code}】</strong>
         上游收盤資料更新異常（<code>${sc.data_quality.failed_guards.join(", ")}</code>），
         目前僅保留最後有效觀測時間 <code>${sc.data_quality.latest_valid_observation_time}</code>（延遲 <strong>${sc.data_quality.staleness_seconds.toLocaleString()} 秒</strong>）。
         依降級規則（<code>${sc.data_quality.degradation_action}</code>），本日所有策略訊號已暫停，絕不拿昨日舊資料冒充本日結論。
@@ -217,11 +402,8 @@
         </div>
       `;
       item.querySelector(".rule-trigger").addEventListener("click", () => {
-        if (expandedRules.has(rule.rule_id)) {
-          expandedRules.delete(rule.rule_id);
-        } else {
-          expandedRules.add(rule.rule_id);
-        }
+        if (expandedRules.has(rule.rule_id)) expandedRules.delete(rule.rule_id);
+        else expandedRules.add(rule.rule_id);
         renderAll();
       });
       rulesList.appendChild(item);
@@ -294,7 +476,6 @@
       )
       .join("");
 
-    // Anomalies
     const anomBox = $("di-anomalies-box");
     if (ai.detected_anomalies && ai.detected_anomalies.length > 0) {
       anomBox.classList.remove("hidden");
@@ -344,14 +525,35 @@
     $("contract-json-view").textContent = JSON.stringify(sc, null, 2);
   }
 
+  function renderAll() {
+    if (dataMode === "LIVE") renderLiveMode();
+    else renderMockMode();
+  }
+
+  // Event bindings
+  $("btn-mode-live").addEventListener("click", () => {
+    dataMode = "LIVE";
+    renderAll();
+  });
+  $("btn-mode-mock").addEventListener("click", () => {
+    dataMode = "MOCK";
+    renderAll();
+  });
+  $("btn-live-normal").addEventListener("click", () => {
+    simulateLiveStale = false;
+    renderAll();
+  });
+  $("btn-live-stale-sim").addEventListener("click", () => {
+    simulateLiveStale = true;
+    renderAll();
+  });
+
   $("btn-toggle-all-rules").addEventListener("click", () => {
     const sc = scenarios[activeScenarioId];
+    if (!sc) return;
     const allExpanded = sc.entry_strategy.evaluated_rule_refs.every((r) => expandedRules.has(r.rule_id));
-    if (allExpanded) {
-      expandedRules.clear();
-    } else {
-      sc.entry_strategy.evaluated_rule_refs.forEach((r) => expandedRules.add(r.rule_id));
-    }
+    if (allExpanded) expandedRules.clear();
+    else sc.entry_strategy.evaluated_rule_refs.forEach((r) => expandedRules.add(r.rule_id));
     renderAll();
   });
 
