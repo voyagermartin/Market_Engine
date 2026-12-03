@@ -88,8 +88,8 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
   - **既有 GitHub Pages 網址（沿用不變）**：`https://voyagermartin.github.io/Market_Engine/v2/`
   - **LIVE 管線實跑結果（349 個真實交易日，`2025-07-01`～`2026-12-03`）**：最新收盤 `42,043.09`、`MA60: 44,817.15`、`MA240: 39,879.24`、`MA_Spread: +12.38%`、`Dist60: -6.19%`、`Dist240: +5.43%`、`MarketPhase: CORRECTION`（修正階段，連續 23 日）、`data_quality: FRESH_VALID`、`risk_regime: INDETERMINATE`（未定案・另案處理）。
   - **測試結果**：`22/22 PASS`（TWII Pipeline 10/10、Market Phase Engine 6/6、E2E 6/6）。
-  - **部署 Commit Hash**：`258f35f5bd6fcf61093fdead206e4460bfab9686`（功能與快照提交）
-  - **線上實測驗證結果**：部署與線上實測進行中（將於本次部署完成後確認 LIVE / STALE / MOCK 與 1.0 保護）。
+  - **部署 Commit Hash**：`258f35f5bd6fcf61093fdead206e4460bfab9686`（功能實作）、`49a55b1bf9f6c965e31f0fcb20bf71f0dcfd80f7`（台股紅漲綠跌樣式調整）
+  - **線上實測驗證結果**：`PASS`（Run `#47134861296` 上線驗證 LIVE / STALE / MOCK 與 1.0 根目錄保護全數通過；尚待 PO 視覺驗收）。
   - **版本聲明**：本模型為持續觀察與檢討之 v0.1 客觀規則，**不宣稱為永久正確或具未來預測保證**；本次僅為 2.0 線上 Preview 更新，尚待 PO 視覺驗收，不影響 Market Engine 1.0。
 
 ---
