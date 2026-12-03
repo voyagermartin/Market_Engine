@@ -42,17 +42,21 @@
         <p class="brand-meta" id="header-meta">載入中...</p>
       </div>
 
-      <!-- Shown in LIVE mode: Fresh vs Simulated Stale Test Toggle -->
+      <!-- Shown in LIVE mode: Dynamic Reload + Simulated Stale Test Toggle -->
       <div id="live-controls" class="scenario-controls" aria-label="真實資料品質檢驗控制">
         <div class="controls-label">真實資料檢驗控制（TWII Vertical Slice）</div>
         <div class="scenario-pills">
           <button id="btn-live-normal" class="scenario-btn active" type="button">
             <strong>官方最新收盤</strong>
-            <small>TWSE 實時管線快照</small>
+            <small>即時讀取 Live Snapshot</small>
           </button>
           <button id="btn-live-stale-sim" class="scenario-btn" type="button">
             <strong>測試過期警告 (STALE)</strong>
             <small>驗證 STALE 顯示不隱藏</small>
+          </button>
+          <button id="btn-live-reload" class="scenario-btn" type="button">
+            <strong>重新讀取快照</strong>
+            <small>即時向 /api/live/twii 拉取</small>
           </button>
         </div>
       </div>
@@ -95,9 +99,9 @@
           <div class="mini-chart-wrap" aria-label="收盤價與長短期均線趨勢圖">
             <svg id="ov-chart" viewBox="0 0 360 110" preserveAspectRatio="none"></svg>
             <div class="chart-legend">
-              <span><i class="dot dot-close"></i>模擬收盤價</span>
-              <span><i class="dot dot-mashort"></i>短期均線 (TBD)</span>
-              <span><i class="dot dot-malong"></i>長期均線 (TBD)</span>
+              <span><i class="dot dot-close"></i>收盤價</span>
+              <span><i class="dot dot-mashort"></i>短期均線 (MA60)</span>
+              <span><i class="dot dot-malong"></i>長期均線 (MA240)</span>
             </div>
           </div>
         </div>
@@ -346,9 +350,8 @@
     </div>
   </div>
 
-  <script src="./core/capabilityRegistry.js?v=20261202p3"></script>
-  <script src="./live-data/twii_live_snapshot.js?v=20261202p3"></script>
-  <script src="./mock-data/scenarios.js?v=20261202p3"></script>
-  <script src="./assets/app.js?v=20261202p3"></script>
+  <script src="./core/capabilityRegistry.js?v=20261203mp01"></script>
+  <script src="./mock-data/scenarios.js?v=20261203mp01"></script>
+  <script src="./assets/app.js?v=20261203mp01"></script>
 </body>
 </html>

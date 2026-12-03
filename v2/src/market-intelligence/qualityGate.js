@@ -6,10 +6,9 @@
  * - Deterministic staleness_seconds calculation per DATA_CONTRACT.md (Draft 1.1).
  */
 
+const { evaluateFreshnessAgainstCalendar } = require('../core/twseCalendar');
+
 const DATA_VERSION = 'data-v1.0.0';
-// Default freshness window: 96 hours (345,600s) covers normal Taiwan weekend + 1-day holiday safely.
-// Formal production SLA threshold remains TBD per DATA_CONTRACT.md.
-const DEFAULT_MAX_STALENESS_SECONDS = 96 * 3600;
 
 function parseRocDateToIso(rocDateStr) {
   if (typeof rocDateStr !== 'string') return null;
@@ -45,7 +44,6 @@ function parseNumber(raw) {
  */
 function runTwiiQualityGate(rawArchive, options = {}) {
   const checkedAt = options.checkedAt || new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
-  const maxStalenessSeconds = options.maxStalenessSeconds ?? DEFAULT_MAX_STALENESS_SECONDS;
 
   const rawObservations = [];
   const normalizedByDate = new Map();
@@ -167,12 +165,23 @@ function runTwiiQualityGate(rawArchive, options = {}) {
     Math.floor((Date.parse(checkedAt) - Date.parse(latest.market_observation_time)) / 1000)
   );
 
-  let statusCode = 'FRESH_VALID';
+  const calendarEval = evaluateFreshnessAgainstCalendar(latest.observation_date, checkedAt, {
+    holidays: options.holidays,
+    closePublishMinutes: options.closePublishMinutes,
+    closeDeadlineMinutes: options.closeDeadlineMinutes
+  });
+
+  const statusCode = calendarEval.status_code;
   let degradationAction = 'NONE';
-  if (stalenessSeconds > maxStalenessSeconds) {
-    statusCode = 'STALE_DATA';
+  if (statusCode === 'STALE_DATA') {
     degradationAction = 'SUSPEND_STRATEGY_SIGNALS';
     failedGuards.push('CLOSING_FRESHNESS_GUARD');
+  } else if (statusCode === 'PENDING_CLOSE_UPDATE') {
+    degradationAction = 'SUSPEND_STRATEGY_SIGNALS';
+    failedGuards.push('PENDING_TODAY_CLOSE_PUBLICATION');
+  } else if (statusCode === 'CALENDAR_COVERAGE_UNKNOWN') {
+    degradationAction = 'SUSPEND_STRATEGY_SIGNALS';
+    failedGuards.push('CALENDAR_OUT_OF_COVERAGE');
   }
 
   if (rawArchive.errors && rawArchive.errors.length > 0) {
@@ -188,6 +197,9 @@ function runTwiiQualityGate(rawArchive, options = {}) {
       instrument_id: 'TWII',
       checked_at: checkedAt,
       status_code: statusCode,
+      expected_trading_date: calendarEval.expected_trading_date,
+      calendar_context: calendarEval.calendar_context,
+      freshness_reason: calendarEval.freshness_reason,
       latest_valid_observation_time: latest.market_observation_time,
       staleness_seconds: stalenessSeconds,
       failed_guards: failedGuards,
@@ -198,7 +210,6 @@ function runTwiiQualityGate(rawArchive, options = {}) {
 
 module.exports = {
   DATA_VERSION,
-  DEFAULT_MAX_STALENESS_SECONDS,
   parseRocDateToIso,
   parseNumber,
   runTwiiQualityGate

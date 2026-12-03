@@ -5,6 +5,7 @@ const path = require('path');
 const PORT = Number(process.env.PORT || 4173);
 const ROOT = __dirname;
 const V2_SRC_CORE = path.resolve(__dirname, '..', 'src', 'core');
+const LIVE_SNAPSHOT_JSON = path.resolve(__dirname, '..', 'data', 'live', 'twii_live_snapshot.json');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -19,12 +20,32 @@ const MIME = {
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
 
+  // Dynamic Live Snapshot endpoint — reads latest pipeline output directly from disk (no-store)
+  if (urlPath === '/api/live/twii') {
+    fs.readFile(LIVE_SNAPSHOT_JSON, 'utf8', (err, data) => {
+      if (err) {
+        res.writeHead(404, {
+          'Content-Type': MIME['.json'],
+          'Cache-Control': 'no-store'
+        });
+        res.end(JSON.stringify({ error: 'SNAPSHOT_NOT_FOUND', message: 'Live TWII snapshot file does not exist.' }));
+        return;
+      }
+      res.writeHead(200, {
+        'Content-Type': MIME['.json'],
+        'Cache-Control': 'no-store'
+      });
+      res.end(data);
+    });
+    return;
+  }
+
   // Serve shared Capability Registry directly from v2/src/core/
   if (urlPath === '/core/capabilityRegistry.js') {
     const regPath = path.join(V2_SRC_CORE, 'capabilityRegistry.js');
     fs.readFile(regPath, (err, data) => {
       if (err) { res.writeHead(404); res.end('Not Found'); return; }
-      res.writeHead(200, { 'Content-Type': MIME['.js'] });
+      res.writeHead(200, { 'Content-Type': MIME['.js'], 'Cache-Control': 'no-store' });
       res.end(data);
     });
     return;

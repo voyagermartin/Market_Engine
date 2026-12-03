@@ -36,7 +36,7 @@ const STATE_BEHAVIOR = Object.freeze({
  * 2. STALE / ERROR are NEVER downgraded to NOT_CONFIGURED.
  * 3. Formal strategy signals are blocked whenever upstream dependencies are not ACTIVE.
  */
-function buildCapabilityRegistry({ dataMode, twiiQualityStatus, twiiIndicators, configuredModules = {} }) {
+function buildCapabilityRegistry({ dataMode, twiiQualityStatus, twiiIndicators, twiiMarketPhase, configuredModules = {} }) {
   const isMock = dataMode === 'MOCK';
 
   if (isMock) {
@@ -63,10 +63,16 @@ function buildCapabilityRegistry({ dataMode, twiiQualityStatus, twiiIndicators, 
   if (twiiQualityStatus) {
     if (twiiQualityStatus.status_code === 'FRESH_VALID') {
       overviewState = CAPABILITY_STATES.ACTIVE;
-      overviewNote = '官方 TWSE 收盤資料已驗證';
-    } else if (twiiQualityStatus.status_code === 'STALE_DATA') {
+      overviewNote = twiiQualityStatus.freshness_reason || '官方 TWSE 收盤資料已驗證';
+    } else if (
+      twiiQualityStatus.status_code === 'STALE_DATA' ||
+      twiiQualityStatus.status_code === 'PENDING_CLOSE_UPDATE' ||
+      twiiQualityStatus.status_code === 'CALENDAR_COVERAGE_UNKNOWN'
+    ) {
       overviewState = CAPABILITY_STATES.STALE;
-      overviewNote = `資料過期（延遲 ${twiiQualityStatus.staleness_seconds} 秒），顯示最後有效收盤資料`;
+      overviewNote =
+        twiiQualityStatus.freshness_reason ||
+        `資料尚未更新（${twiiQualityStatus.status_code}，延遲 ${twiiQualityStatus.staleness_seconds} 秒），顯示最後有效收盤資料`;
     } else {
       overviewState = CAPABILITY_STATES.ERROR;
       overviewNote = `資料品質檢驗異常（${twiiQualityStatus.status_code}）`;
@@ -97,7 +103,30 @@ function buildCapabilityRegistry({ dataMode, twiiQualityStatus, twiiIndicators, 
     }
   }
 
-  const phaseState = configuredModules.market_phase || CAPABILITY_STATES.NOT_CONFIGURED;
+  let phaseState = configuredModules.market_phase || CAPABILITY_STATES.NOT_CONFIGURED;
+  let phaseNote = '正式分級門檻尚未核准（Phase 3 後續接入）';
+
+  if (twiiMarketPhase !== undefined) {
+    if (overviewState === CAPABILITY_STATES.ERROR || indicatorsState === CAPABILITY_STATES.ERROR || !twiiMarketPhase) {
+      phaseState = CAPABILITY_STATES.ERROR;
+      phaseNote = '因上游資料或指標異常，暫停市場階段判定';
+    } else if (
+      overviewState === CAPABILITY_STATES.STALE ||
+      twiiMarketPhase.data_quality_status !== 'FRESH_VALID'
+    ) {
+      phaseState = CAPABILITY_STATES.STALE;
+      phaseNote = `上游資料未更新（${twiiMarketPhase.data_quality_status}），階段降級為 INDETERMINATE`;
+    } else if (twiiMarketPhase.phase_code === 'INDETERMINATE') {
+      phaseState = twiiMarketPhase.threshold_config_version === 'INVALID_CONFIG'
+        ? CAPABILITY_STATES.ERROR
+        : CAPABILITY_STATES.PARTIAL;
+      phaseNote = `無法判定 (INDETERMINATE)：${twiiMarketPhase.indeterminate_reason || '條件不足'}`;
+    } else {
+      phaseState = CAPABILITY_STATES.ACTIVE;
+      phaseNote = `已完成 TWII 市場階段判定：${twiiMarketPhase.phase_code}（${twiiMarketPhase.threshold_config_version}）`;
+    }
+  }
+
   const entryState = configuredModules.entry_strategy || CAPABILITY_STATES.NOT_CONFIGURED;
   const oppState = configuredModules.opportunity_signals || CAPABILITY_STATES.NOT_CONFIGURED;
   const diState = configuredModules.decision_intelligence || CAPABILITY_STATES.NOT_CONFIGURED;
@@ -113,8 +142,8 @@ function buildCapabilityRegistry({ dataMode, twiiQualityStatus, twiiIndicators, 
     modules: {
       market_overview: createEntry('01 市場情報總覽 (TWII)', overviewState, overviewNote),
       quantitative_indicators: createEntry('量化核心指標 (TWII)', indicatorsState, indicatorsNote),
-      market_phase: createEntry('02 市場階段引擎', phaseState, '正式分級門檻尚未核准（Phase 3 後續接入）'),
-      entry_strategy: createEntry('03 進場策略引擎', entryState, '依賴市場階段引擎，尚未建置'),
+      market_phase: createEntry('02 市場階段引擎 (TWII)', phaseState, phaseNote),
+      entry_strategy: createEntry('03 進場策略引擎', entryState, '尚未建置（依賴後續 PO 策略規則）'),
       opportunity_signals: createEntry('04 機會引擎', oppState, '歷史機會模型尚未建置'),
       decision_intelligence: createEntry('06 決策智慧與 AI 評論', diState, 'Live AI 解釋管線尚未建置')
     }

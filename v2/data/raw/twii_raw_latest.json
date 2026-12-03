@@ -1,19 +1,710 @@
 {
   "source_id": "TWSE_MI_5MINS_HIST_OFFICIAL",
-  "fetched_months": 14,
-  "succeeded_months": 14,
+  "fetched_months": 18,
+  "succeeded_months": 18,
   "errors": [],
   "batches": [
+    {
+      "source_id": "TWSE_MI_5MINS_HIST_OFFICIAL",
+      "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20250701&response=json",
+      "date_param": "20250701",
+      "http_status": 200,
+      "data_acquisition_time": "2026-12-03T14:42:55Z",
+      "response_headers_whitelist": {
+        "date": "Thu, 03 Dec 2026 14:43:01 GMT",
+        "content-type": "application/json;charset=UTF-8",
+        "x-request-id": "bebba4f910fa49abf04c14673c190af0"
+      },
+      "payload_sha256": "e55b5fbed1e38d3a08f62a355667fdaf667473519d2e15ccfea97254590732d1",
+      "stat": "OK",
+      "title": "114年07月 發行量加權股價指數歷史資料",
+      "fields": [
+        "日期",
+        "開盤指數",
+        "最高指數",
+        "最低指數",
+        "收盤指數"
+      ],
+      "rows": [
+        [
+          "114/07/01",
+          "22,419.74",
+          "22,730.76",
+          "22,401.58",
+          "22,553.72"
+        ],
+        [
+          "114/07/02",
+          "22,463.55",
+          "22,577.74",
+          "22,396.26",
+          "22,577.74"
+        ],
+        [
+          "114/07/03",
+          "22,707.41",
+          "22,816.20",
+          "22,700.86",
+          "22,712.97"
+        ],
+        [
+          "114/07/04",
+          "22,756.55",
+          "22,842.75",
+          "22,500.97",
+          "22,547.50"
+        ],
+        [
+          "114/07/07",
+          "22,550.14",
+          "22,550.50",
+          "22,294.11",
+          "22,428.72"
+        ],
+        [
+          "114/07/08",
+          "22,375.65",
+          "22,375.65",
+          "22,190.46",
+          "22,362.27"
+        ],
+        [
+          "114/07/09",
+          "22,253.17",
+          "22,527.01",
+          "22,211.10",
+          "22,527.01"
+        ],
+        [
+          "114/07/10",
+          "22,566.51",
+          "22,699.29",
+          "22,513.35",
+          "22,693.25"
+        ],
+        [
+          "114/07/11",
+          "22,602.81",
+          "22,770.01",
+          "22,601.95",
+          "22,751.03"
+        ],
+        [
+          "114/07/14",
+          "22,679.18",
+          "22,735.23",
+          "22,525.66",
+          "22,614.97"
+        ],
+        [
+          "114/07/15",
+          "22,618.43",
+          "22,888.23",
+          "22,588.26",
+          "22,835.94"
+        ],
+        [
+          "114/07/16",
+          "22,967.51",
+          "23,106.43",
+          "22,923.12",
+          "23,042.90"
+        ],
+        [
+          "114/07/17",
+          "23,042.97",
+          "23,159.54",
+          "22,923.37",
+          "23,113.28"
+        ],
+        [
+          "114/07/18",
+          "23,345.72",
+          "23,468.21",
+          "23,276.02",
+          "23,383.13"
+        ],
+        [
+          "114/07/21",
+          "23,314.29",
+          "23,403.83",
+          "23,243.79",
+          "23,340.56"
+        ],
+        [
+          "114/07/22",
+          "23,301.66",
+          "23,486.08",
+          "22,985.90",
+          "22,987.92"
+        ],
+        [
+          "114/07/23",
+          "23,063.57",
+          "23,318.67",
+          "23,063.57",
+          "23,318.67"
+        ],
+        [
+          "114/07/24",
+          "23,373.67",
+          "23,455.09",
+          "23,295.31",
+          "23,373.73"
+        ],
+        [
+          "114/07/25",
+          "23,454.59",
+          "23,485.56",
+          "23,308.45",
+          "23,364.38"
+        ],
+        [
+          "114/07/28",
+          "23,477.10",
+          "23,564.44",
+          "23,350.73",
+          "23,412.98"
+        ],
+        [
+          "114/07/29",
+          "23,414.36",
+          "23,422.17",
+          "23,094.67",
+          "23,201.52"
+        ],
+        [
+          "114/07/30",
+          "23,288.72",
+          "23,461.72",
+          "23,264.64",
+          "23,461.72"
+        ],
+        [
+          "114/07/31",
+          "23,523.59",
+          "23,631.11",
+          "23,454.44",
+          "23,542.52"
+        ]
+      ]
+    },
+    {
+      "source_id": "TWSE_MI_5MINS_HIST_OFFICIAL",
+      "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20250801&response=json",
+      "date_param": "20250801",
+      "http_status": 200,
+      "data_acquisition_time": "2026-12-03T14:42:55Z",
+      "response_headers_whitelist": {
+        "date": "Thu, 03 Dec 2026 14:43:01 GMT",
+        "content-type": "application/json;charset=UTF-8",
+        "x-request-id": "d33e60e8926b4ac0a7a4f9b7a5147145"
+      },
+      "payload_sha256": "0bbeb87eafc4e2736292b97535403a4d78d0b72af483545621ff6a7cb82bdf12",
+      "stat": "OK",
+      "title": "114年08月 發行量加權股價指數歷史資料",
+      "fields": [
+        "日期",
+        "開盤指數",
+        "最高指數",
+        "最低指數",
+        "收盤指數"
+      ],
+      "rows": [
+        [
+          "114/08/01",
+          "23,318.37",
+          "23,484.21",
+          "23,168.27",
+          "23,434.38"
+        ],
+        [
+          "114/08/04",
+          "23,260.18",
+          "23,378.94",
+          "23,151.65",
+          "23,378.94"
+        ],
+        [
+          "114/08/05",
+          "23,498.40",
+          "23,671.84",
+          "23,498.40",
+          "23,660.59"
+        ],
+        [
+          "114/08/06",
+          "23,443.36",
+          "23,557.49",
+          "23,433.53",
+          "23,447.36"
+        ],
+        [
+          "114/08/07",
+          "23,717.35",
+          "24,050.54",
+          "23,717.35",
+          "24,003.77"
+        ],
+        [
+          "114/08/08",
+          "24,026.65",
+          "24,131.46",
+          "23,967.99",
+          "24,021.26"
+        ],
+        [
+          "114/08/11",
+          "23,980.39",
+          "24,249.05",
+          "23,887.25",
+          "24,135.50"
+        ],
+        [
+          "114/08/12",
+          "24,182.84",
+          "24,263.92",
+          "24,065.43",
+          "24,158.36"
+        ],
+        [
+          "114/08/13",
+          "24,232.04",
+          "24,406.94",
+          "24,172.19",
+          "24,370.02"
+        ],
+        [
+          "114/08/14",
+          "24,258.50",
+          "24,389.51",
+          "24,198.88",
+          "24,238.10"
+        ],
+        [
+          "114/08/15",
+          "24,266.23",
+          "24,385.56",
+          "24,164.43",
+          "24,334.48"
+        ],
+        [
+          "114/08/18",
+          "24,272.55",
+          "24,515.65",
+          "24,257.30",
+          "24,482.52"
+        ],
+        [
+          "114/08/19",
+          "24,493.92",
+          "24,551.42",
+          "24,324.29",
+          "24,353.50"
+        ],
+        [
+          "114/08/20",
+          "24,309.27",
+          "24,309.27",
+          "23,620.24",
+          "23,625.44"
+        ],
+        [
+          "114/08/21",
+          "23,739.83",
+          "24,011.50",
+          "23,739.83",
+          "23,962.13"
+        ],
+        [
+          "114/08/22",
+          "24,033.02",
+          "24,071.65",
+          "23,764.47",
+          "23,764.47"
+        ],
+        [
+          "114/08/25",
+          "24,108.81",
+          "24,362.02",
+          "24,108.75",
+          "24,277.38"
+        ],
+        [
+          "114/08/26",
+          "24,237.36",
+          "24,382.42",
+          "24,113.03",
+          "24,305.10"
+        ],
+        [
+          "114/08/27",
+          "24,449.81",
+          "24,539.88",
+          "24,410.08",
+          "24,519.90"
+        ],
+        [
+          "114/08/28",
+          "24,468.12",
+          "24,502.37",
+          "24,236.45",
+          "24,236.45"
+        ],
+        [
+          "114/08/29",
+          "24,438.03",
+          "24,570.15",
+          "24,233.10",
+          "24,233.10"
+        ]
+      ]
+    },
+    {
+      "source_id": "TWSE_MI_5MINS_HIST_OFFICIAL",
+      "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20250901&response=json",
+      "date_param": "20250901",
+      "http_status": 200,
+      "data_acquisition_time": "2026-12-03T14:42:56Z",
+      "response_headers_whitelist": {
+        "date": "Thu, 03 Dec 2026 14:43:02 GMT",
+        "content-type": "application/json;charset=UTF-8",
+        "x-request-id": "b1fde796ea56773548322363f1926608"
+      },
+      "payload_sha256": "05db3e88bc8148429215df26b1bc90c1ff6e517d3bf0455ab49bac9bc366a9b6",
+      "stat": "OK",
+      "title": "114年09月 發行量加權股價指數歷史資料",
+      "fields": [
+        "日期",
+        "開盤指數",
+        "最高指數",
+        "最低指數",
+        "收盤指數"
+      ],
+      "rows": [
+        [
+          "114/09/01",
+          "24,143.37",
+          "24,312.83",
+          "23,885.41",
+          "24,071.73"
+        ],
+        [
+          "114/09/02",
+          "24,113.90",
+          "24,295.03",
+          "23,890.33",
+          "24,016.78"
+        ],
+        [
+          "114/09/03",
+          "24,036.88",
+          "24,103.23",
+          "23,925.49",
+          "24,100.30"
+        ],
+        [
+          "114/09/04",
+          "24,235.27",
+          "24,389.35",
+          "24,168.16",
+          "24,179.85"
+        ],
+        [
+          "114/09/05",
+          "24,244.26",
+          "24,494.58",
+          "24,244.26",
+          "24,494.58"
+        ],
+        [
+          "114/09/08",
+          "24,610.85",
+          "24,729.96",
+          "24,547.38",
+          "24,547.38"
+        ],
+        [
+          "114/09/09",
+          "24,650.46",
+          "24,880.07",
+          "24,650.46",
+          "24,855.18"
+        ],
+        [
+          "114/09/10",
+          "25,032.88",
+          "25,272.23",
+          "25,032.88",
+          "25,192.59"
+        ],
+        [
+          "114/09/11",
+          "25,509.30",
+          "25,541.44",
+          "25,174.13",
+          "25,215.71"
+        ],
+        [
+          "114/09/12",
+          "25,349.70",
+          "25,492.28",
+          "25,349.70",
+          "25,474.64"
+        ],
+        [
+          "114/09/15",
+          "25,494.10",
+          "25,519.94",
+          "25,284.17",
+          "25,357.16"
+        ],
+        [
+          "114/09/16",
+          "25,335.46",
+          "25,664.81",
+          "25,335.46",
+          "25,629.64"
+        ],
+        [
+          "114/09/17",
+          "25,543.91",
+          "25,632.07",
+          "25,422.96",
+          "25,438.25"
+        ],
+        [
+          "114/09/18",
+          "25,543.17",
+          "25,769.36",
+          "25,475.25",
+          "25,769.36"
+        ],
+        [
+          "114/09/19",
+          "25,794.66",
+          "25,864.01",
+          "25,578.37",
+          "25,578.37"
+        ],
+        [
+          "114/09/22",
+          "25,599.60",
+          "25,887.69",
+          "25,599.60",
+          "25,880.60"
+        ],
+        [
+          "114/09/23",
+          "26,121.00",
+          "26,307.30",
+          "26,041.69",
+          "26,247.37"
+        ],
+        [
+          "114/09/24",
+          "26,389.16",
+          "26,394.03",
+          "26,045.47",
+          "26,196.73"
+        ],
+        [
+          "114/09/25",
+          "26,067.97",
+          "26,247.85",
+          "26,023.85",
+          "26,023.85"
+        ],
+        [
+          "114/09/26",
+          "25,998.28",
+          "25,998.28",
+          "25,469.04",
+          "25,580.32"
+        ],
+        [
+          "114/09/30",
+          "25,738.31",
+          "25,975.84",
+          "25,738.31",
+          "25,820.54"
+        ]
+      ]
+    },
+    {
+      "source_id": "TWSE_MI_5MINS_HIST_OFFICIAL",
+      "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20251001&response=json",
+      "date_param": "20251001",
+      "http_status": 200,
+      "data_acquisition_time": "2026-12-03T14:42:56Z",
+      "response_headers_whitelist": {
+        "date": "Thu, 03 Dec 2026 14:43:03 GMT",
+        "content-type": "application/json;charset=UTF-8",
+        "x-request-id": "34f803648bf8dda801178725c4df1d95"
+      },
+      "payload_sha256": "8f17df79e8685a3b8420cc09779f28feef5d3cd9e3215116ca52c990ad006f14",
+      "stat": "OK",
+      "title": "114年10月 發行量加權股價指數歷史資料",
+      "fields": [
+        "日期",
+        "開盤指數",
+        "最高指數",
+        "最低指數",
+        "收盤指數"
+      ],
+      "rows": [
+        [
+          "114/10/01",
+          "26,078.29",
+          "26,325.79",
+          "25,982.91",
+          "25,982.91"
+        ],
+        [
+          "114/10/02",
+          "26,392.31",
+          "26,489.79",
+          "26,330.25",
+          "26,378.39"
+        ],
+        [
+          "114/10/03",
+          "26,435.10",
+          "26,761.06",
+          "26,410.03",
+          "26,761.06"
+        ],
+        [
+          "114/10/07",
+          "27,029.28",
+          "27,301.42",
+          "27,017.08",
+          "27,211.95"
+        ],
+        [
+          "114/10/08",
+          "26,999.82",
+          "27,110.43",
+          "26,883.99",
+          "27,063.68"
+        ],
+        [
+          "114/10/09",
+          "27,301.61",
+          "27,463.12",
+          "27,253.07",
+          "27,301.92"
+        ],
+        [
+          "114/10/13",
+          "26,762.60",
+          "26,965.72",
+          "26,470.44",
+          "26,923.42"
+        ],
+        [
+          "114/10/14",
+          "27,282.10",
+          "27,507.16",
+          "26,764.06",
+          "26,793.15"
+        ],
+        [
+          "114/10/15",
+          "26,911.05",
+          "27,275.71",
+          "26,773.15",
+          "27,275.71"
+        ],
+        [
+          "114/10/16",
+          "27,337.32",
+          "27,732.78",
+          "27,337.32",
+          "27,647.87"
+        ],
+        [
+          "114/10/17",
+          "27,399.91",
+          "27,513.09",
+          "27,302.37",
+          "27,302.37"
+        ],
+        [
+          "114/10/20",
+          "27,480.44",
+          "27,768.27",
+          "27,412.45",
+          "27,688.63"
+        ],
+        [
+          "114/10/21",
+          "27,742.55",
+          "27,969.05",
+          "27,742.55",
+          "27,752.41"
+        ],
+        [
+          "114/10/22",
+          "27,614.11",
+          "27,725.83",
+          "27,490.89",
+          "27,648.91"
+        ],
+        [
+          "114/10/23",
+          "27,457.07",
+          "27,586.85",
+          "27,371.67",
+          "27,532.26"
+        ],
+        [
+          "114/10/27",
+          "28,029.88",
+          "28,196.33",
+          "27,993.63",
+          "27,993.63"
+        ],
+        [
+          "114/10/28",
+          "28,041.01",
+          "28,087.93",
+          "27,885.62",
+          "27,949.11"
+        ],
+        [
+          "114/10/29",
+          "28,157.91",
+          "28,395.31",
+          "28,139.65",
+          "28,294.74"
+        ],
+        [
+          "114/10/30",
+          "28,350.24",
+          "28,527.68",
+          "28,116.60",
+          "28,287.53"
+        ],
+        [
+          "114/10/31",
+          "28,280.47",
+          "28,489.76",
+          "28,233.35",
+          "28,233.35"
+        ]
+      ]
+    },
     {
       "source_id": "TWSE_MI_5MINS_HIST_OFFICIAL",
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20251101&response=json",
       "date_param": "20251101",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:28Z",
+      "data_acquisition_time": "2026-12-03T14:42:57Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:33 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:03 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "37a30e19304b6c7cb5ff4939c882a25e"
+        "x-request-id": "1b32fd556a98dbe8aa3ea514214f02fe"
       },
       "payload_sha256": "c8eaf1c5221819503018cdfba06caf71fca845a75e3a40598d77afb11aea78de",
       "stat": "OK",
@@ -173,11 +864,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20251201&response=json",
       "date_param": "20251201",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:29Z",
+      "data_acquisition_time": "2026-12-03T14:42:58Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:33 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:04 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "decd91dafbb772132a6d92aee2fec943"
+        "x-request-id": "dadf613b2cb57b8d7bec297d97bd18ae"
       },
       "payload_sha256": "92256b4495d1b5adbb546069c1ee41612e4428912ae6ef0f1c0d59936632c133",
       "stat": "OK",
@@ -351,11 +1042,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260101&response=json",
       "date_param": "20260101",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:29Z",
+      "data_acquisition_time": "2026-12-03T14:42:58Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:34 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:04 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "502133401babc54abfc870740782e952"
+        "x-request-id": "0b3a1e724bce3e7c3e5eb42ec8ad3735"
       },
       "payload_sha256": "cbc907affe310993b74ca2fc183c316c195b661886acc8dec8e1ee9ef6971415",
       "stat": "OK",
@@ -522,11 +1213,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260201&response=json",
       "date_param": "20260201",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:29Z",
+      "data_acquisition_time": "2026-12-03T14:42:59Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:34 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:05 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "6f7fa8cb28f577482fb5d8160f6d5fa6"
+        "x-request-id": "8a2339175ab6e84c4435c3d64d41d55b"
       },
       "payload_sha256": "66f10e8da761a212bced644714c6a3dc39de5d7d3daf657560af48e67ffd75c6",
       "stat": "OK",
@@ -630,11 +1321,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260301&response=json",
       "date_param": "20260301",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:30Z",
+      "data_acquisition_time": "2026-12-03T14:43:00Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:35 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:06 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "27671a35da0127ce14c1136316dc8e31"
+        "x-request-id": "e3162b1a9261fc712b627c3d6f797c3c"
       },
       "payload_sha256": "e8926685144b22b65e7450815dda03dbdc9a00b3b03401073596e6596d57bae2",
       "stat": "OK",
@@ -808,11 +1499,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260401&response=json",
       "date_param": "20260401",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:30Z",
+      "data_acquisition_time": "2026-12-03T14:43:01Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:35 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:07 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "9a55b9f748f38e083a4a0e53123002ed"
+        "x-request-id": "bfa5f6600eb94ed21f6e86d326c51d90"
       },
       "payload_sha256": "64d27eaa0fec6c516821910adcdcb515006d959fa1ffaa4ae1da04f61640326f",
       "stat": "OK",
@@ -972,11 +1663,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260501&response=json",
       "date_param": "20260501",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:31Z",
+      "data_acquisition_time": "2026-12-03T14:43:01Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:35 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:08 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "66fe3b162b2ba4f0b268c9c42ebaacb3"
+        "x-request-id": "9a786c42b77c82ba7a4241b3b5d0acc2"
       },
       "payload_sha256": "4393d084483cfa446c09e6692941a1b5d50baeb3d2535504a56b8d7609cd428b",
       "stat": "OK",
@@ -1136,11 +1827,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260601&response=json",
       "date_param": "20260601",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:31Z",
+      "data_acquisition_time": "2026-12-03T14:43:02Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:36 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:08 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "77234248210df80321612ac2d7f554de"
+        "x-request-id": "929590820dde27eafc423f2dcb93cef8"
       },
       "payload_sha256": "5ee35074d3a9ad5bdb235a515978bae8fc3f36e427d4c1bb3cd60303ccbc331c",
       "stat": "OK",
@@ -1307,11 +1998,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260701&response=json",
       "date_param": "20260701",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:31Z",
+      "data_acquisition_time": "2026-12-03T14:43:03Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:36 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:09 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "b664eeafc5175cfa27dfc65b12433f4c"
+        "x-request-id": "7af2a23fc94486c2e69b1ddcff3e2fe4"
       },
       "payload_sha256": "a6fc2d6b2dc31fe7ed26364d12a70e8a3d7af3a3b1d36304b22a0358cfa08a7d",
       "stat": "OK",
@@ -1485,11 +2176,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260801&response=json",
       "date_param": "20260801",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:32Z",
+      "data_acquisition_time": "2026-12-03T14:43:03Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:37 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:09 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "afb133ef55f2bdce47af61c0965aa3ee"
+        "x-request-id": "e4f3bed3909fef6983db4ff7894176c6"
       },
       "payload_sha256": "8e0145841c212715d6e3d32ef4618545cb5da34906c2906243d69ec12edb1ad9",
       "stat": "OK",
@@ -1656,11 +2347,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260901&response=json",
       "date_param": "20260901",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:32Z",
+      "data_acquisition_time": "2026-12-03T14:43:04Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:37 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:10 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "4836937d993d514d5eb27f25c3d8fcbf"
+        "x-request-id": "26c7276f910224c909f51771ce1b8bba"
       },
       "payload_sha256": "b6f8cf1552ff55338934e646ca846b54d1b18c0b82919ca78f440174bb605404",
       "stat": "OK",
@@ -1820,11 +2511,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261001&response=json",
       "date_param": "20261001",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:32Z",
+      "data_acquisition_time": "2026-12-03T14:43:04Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:37 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:10 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "66a0c61dff0b3e7fd0a50af9f0f9cc56"
+        "x-request-id": "a633ba52446e3553c7d93aac0810fd12"
       },
       "payload_sha256": "52f38cde8842e25e33a45b220f09ff814d254363691a740643537cf1f58414c4",
       "stat": "OK",
@@ -1977,11 +2668,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
       "date_param": "20261101",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:33Z",
+      "data_acquisition_time": "2026-12-03T14:43:05Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:38 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:11 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "4e538d2f524e2b9dddb2415afcf985f8"
+        "x-request-id": "a14aa27f4fa02080f3cae2cc87eb5d6a"
       },
       "payload_sha256": "0b22f63a25a7caf81f666145058763f83170927f7ede6a3352958903f7fdd2df",
       "stat": "OK",
@@ -2148,13 +2839,13 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json",
       "date_param": "20261201",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-02T13:36:33Z",
+      "data_acquisition_time": "2026-12-03T14:43:05Z",
       "response_headers_whitelist": {
-        "date": "Wed, 02 Dec 2026 13:36:38 GMT",
+        "date": "Thu, 03 Dec 2026 14:43:11 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "e46d5eaeff0cfb7c944ddc49cec19521"
+        "x-request-id": "643886270b69771b4be00b10cf76d453"
       },
-      "payload_sha256": "e84aca6bd3494a52391f90ae2891c5ddfdb30d6b926bea2ef3a89aff69fd5eb8",
+      "payload_sha256": "f2da8885dd249feaee6345e7deddeb020424adf26eee52015392fb7da9b3633e",
       "stat": "OK",
       "title": "115年12月 發行量加權股價指數歷史資料",
       "fields": [
@@ -2178,6 +2869,13 @@
           "42,655.36",
           "40,884.15",
           "41,252.01"
+        ],
+        [
+          "115/12/03",
+          "41,212.15",
+          "42,212.98",
+          "41,034.21",
+          "42,043.09"
         ]
       ]
     }

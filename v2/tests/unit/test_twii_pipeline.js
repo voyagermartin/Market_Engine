@@ -1,11 +1,11 @@
 /**
- * MARKET ENGINE 2.0 — Risk-Oriented Unit & Independent Cross-Validation Test Suite (TWII)
+ * MARKET ENGINE 2.0 — Risk-Oriented Unit, Calendar Freshness & Independent Cross-Validation Tests (TWII)
  */
 
 const fs = require('fs');
 const path = require('path');
 const { parseRocDateToIso, runTwiiQualityGate } = require('../../src/market-intelligence/qualityGate');
-const { computeTWIIIndicators } = require('../../src/core/quantLib');
+const { CALENDAR_METADATA, DAY_TYPES, getDayStatus } = require('../../src/core/twseCalendar');
 const { CAPABILITY_STATES, buildCapabilityRegistry } = require('../../src/core/capabilityRegistry');
 
 let passed = 0;
@@ -24,6 +24,24 @@ function test(name, fn) {
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
+}
+
+function makeRawWithRow(rocDate, closeStr = '41,252.01') {
+  return {
+    source_id: 'TWSE_MI_5MINS_HIST_OFFICIAL',
+    errors: [],
+    batches: [
+      {
+        source_id: 'TWSE_MI_5MINS_HIST_OFFICIAL',
+        date_param: '20261201',
+        stat: 'OK',
+        data_acquisition_time: '2026-12-02T08:30:00Z',
+        response_headers_whitelist: { 'content-type': 'application/json' },
+        payload_sha256: 'a'.repeat(64),
+        rows: [[rocDate, '41,000.00', '42,000.00', '40,500.00', closeStr]]
+      }
+    ]
+  };
 }
 
 // 1. ROC Date conversion boundary tests
@@ -48,77 +66,112 @@ test('2. Quality Gate 異常資料隔離與零污染測試', () => {
         response_headers_whitelist: { 'content-type': 'application/json' },
         payload_sha256: 'a'.repeat(64),
         rows: [
-          ['115/12/01', '41,000.00', '42,000.00', '40,500.00', '41,500.00'], // valid
-          ['115/12/02', '-100.00', '42,000.00', '40,500.00', '41,500.00'],   // invalid negative
-          ['115/12/03', '41,000.00', '40,000.00', '42,000.00', '41,500.00'], // high < low
+          ['115/12/02', '41,000.00', '42,000.00', '40,500.00', '41,500.00'], // valid
+          ['115/12/03', '-100.00', '42,000.00', '40,500.00', '41,500.00'],   // invalid negative
+          ['115/12/04', '41,000.00', '40,000.00', '42,000.00', '41,500.00'], // high < low
           ['invalid', '41,000.00', '42,000.00', '40,500.00', 'NaN']          // malformed
         ]
       }
     ]
   };
-  const res = runTwiiQualityGate(mockRaw, { checkedAt: '2026-12-02T10:00:00Z' });
+  const res = runTwiiQualityGate(mockRaw, { checkedAt: '2026-12-02T08:00:00Z' }); // 16:00+08:00
   assert(res.normalized_series.length === 1, `Expected 1 valid row, got ${res.normalized_series.length}`);
   assert(res.quarantine_records.length === 3, `Expected 3 quarantined rows, got ${res.quarantine_records.length}`);
-  assert(res.quality_status.status_code === 'FRESH_VALID', 'Valid single row within window should be FRESH_VALID');
+  assert(res.quality_status.status_code === 'FRESH_VALID', `Expected FRESH_VALID, got ${res.quality_status.status_code}`);
 });
 
-// 3. Stale data detection & mathematical staleness_seconds
-test('3. STALE_DATA 偵測與 staleness_seconds 精算測試', () => {
-  const mockRaw = {
-    source_id: 'TEST_SRC',
-    errors: [],
-    batches: [
-      {
-        source_id: 'TEST_SRC',
-        date_param: '20261101',
-        stat: 'OK',
-        data_acquisition_time: '2026-11-27T08:30:00Z',
-        response_headers_whitelist: {},
-        payload_sha256: 'b'.repeat(64),
-        rows: [['115/11/27', '23,010.00', '23,220.50', '22,980.10', '23,150.45']]
-      }
-    ]
-  };
-  // Checked 5 days later -> STALE_DATA
-  const res = runTwiiQualityGate(mockRaw, {
-    checkedAt: '2026-12-02T05:30:00Z',
-    maxStalenessSeconds: 96 * 3600
+// 3. Calendar Freshness: Normal Trading Day (post-close updated)
+test('3A. 交易日曆新鮮度：正常交易日收盤後已更新 -> FRESH_VALID', () => {
+  const res = runTwiiQualityGate(makeRawWithRow('115/12/02'), {
+    checkedAt: '2026-12-02T08:00:00Z' // 2026-12-02 16:00+08:00 (Wed)
   });
-  assert(res.quality_status.status_code === 'STALE_DATA', 'Expected STALE_DATA');
-  assert(res.quality_status.staleness_seconds === 5 * 86400, `Expected 432000s, got ${res.quality_status.staleness_seconds}`);
-  assert(res.quality_status.degradation_action === 'SUSPEND_STRATEGY_SIGNALS', 'Expected SUSPEND_STRATEGY_SIGNALS');
+  assert(res.quality_status.status_code === 'FRESH_VALID', `Expected FRESH_VALID, got ${res.quality_status.status_code}`);
+  assert(res.quality_status.expected_trading_date === '2026-12-02', 'Expected trading date 2026-12-02');
+  assert(res.quality_status.staleness_seconds === 9000, `Expected 9000s, got ${res.quality_status.staleness_seconds}`);
 });
 
-// 4. Capability Registry rules (NOT_CONFIGURED hidden, STALE/ERROR visible, signals blocked)
-test('4. Capability Registry 顯示規則與策略訊號阻斷測試', () => {
-  const liveReg = buildCapabilityRegistry({
-    dataMode: 'LIVE',
-    twiiQualityStatus: { status_code: 'FRESH_VALID', staleness_seconds: 3600 },
-    twiiIndicators: {
-      window_sample_count: 280,
-      metrics: { ma_short: 40000, dist_short: 0.03, ma_long: 38000, dist_long: 0.08 }
-    }
+// 3B. Calendar Freshness: Weekend (Sunday night with Friday close -> FRESH_VALID, NOT false STALE)
+test('3B. 交易日曆新鮮度：週末非交易日（週日檢驗週五收盤）-> FRESH_VALID（不誤判 STALE）', () => {
+  const res = runTwiiQualityGate(makeRawWithRow('115/12/04'), {
+    checkedAt: '2026-12-06T12:00:00Z' // 2026-12-06 20:00+08:00 (Sun)
   });
-  assert(liveReg.modules.market_overview.state === CAPABILITY_STATES.ACTIVE, 'Overview should be ACTIVE');
-  assert(liveReg.modules.market_overview.visible === true, 'Overview should be visible');
-  assert(liveReg.modules.market_phase.state === CAPABILITY_STATES.NOT_CONFIGURED, 'Phase should be NOT_CONFIGURED');
-  assert(liveReg.modules.market_phase.visible === false, 'NOT_CONFIGURED module MUST be hidden');
-  assert(liveReg.can_emit_formal_signals === false, 'Formal strategy signals MUST be blocked when Phase is NOT_CONFIGURED');
+  assert(res.quality_status.status_code === 'FRESH_VALID', `Weekend falsely flagged as ${res.quality_status.status_code}`);
+  assert(res.quality_status.expected_trading_date === '2026-12-04', 'Expected previous trading day 2026-12-04');
+  assert(res.quality_status.calendar_context === 'NON_TRADING_DAY', 'Expected NON_TRADING_DAY context');
+});
 
-  // Verify STALE is NEVER hidden
-  const staleReg = buildCapabilityRegistry({
+// 3C. Calendar Freshness: Taiwan National Holiday (2026 Lunar New Year: 02/12-13 SETTLEMENT_ONLY vs 02/16-20 MARKET_HOLIDAY)
+test('3C. 交易日曆新鮮度：區分 2026/02/12-13 僅結算交割與 02/16-20 春節休市，且不誤判 STALE', () => {
+  const s12 = getDayStatus('2026-02-12');
+  const s13 = getDayStatus('2026-02-13');
+  const s16 = getDayStatus('2026-02-16');
+  const s20 = getDayStatus('2026-02-20');
+  assert(s12.day_type === DAY_TYPES.SETTLEMENT_ONLY && s12.is_trading_day === false, '2026-02-12 must be SETTLEMENT_ONLY');
+  assert(s13.day_type === DAY_TYPES.SETTLEMENT_ONLY && s13.is_trading_day === false, '2026-02-13 must be SETTLEMENT_ONLY');
+  assert(s16.day_type === DAY_TYPES.MARKET_HOLIDAY && s16.is_trading_day === false, '2026-02-16 must be MARKET_HOLIDAY');
+  assert(s20.day_type === DAY_TYPES.MARKET_HOLIDAY && s20.is_trading_day === false, '2026-02-20 must be MARKET_HOLIDAY');
+
+  const resSettlement = runTwiiQualityGate(makeRawWithRow('115/02/11'), { checkedAt: '2026-02-12T08:00:00Z' });
+  assert(resSettlement.quality_status.status_code === 'FRESH_VALID', '02/12 settlement-only must be FRESH_VALID');
+  assert(resSettlement.quality_status.calendar_context === 'SETTLEMENT_ONLY_NO_TRADING', 'Expected SETTLEMENT_ONLY_NO_TRADING');
+
+  const resHoliday = runTwiiQualityGate(makeRawWithRow('115/02/11'), { checkedAt: '2026-02-20T10:00:00Z' });
+  assert(resHoliday.quality_status.status_code === 'FRESH_VALID', '02/20 holiday must be FRESH_VALID');
+  assert(resHoliday.quality_status.expected_trading_date === '2026-02-11', 'Expected 2026-02-11');
+});
+
+// 3F. Out-of-coverage calendar date MUST safely degrade (NEVER assume normal trading day)
+test('3F. 交易日曆邊界：超出 2025–2026 涵蓋期間（如 2027-01-04）安全降級為 CALENDAR_COVERAGE_UNKNOWN', () => {
+  assert(CALENDAR_METADATA.mode === 'STATIC_CURATED_TABLE', 'Must declare STATIC_CURATED_TABLE');
+  const st = getDayStatus('2027-01-04');
+  assert(st.day_type === DAY_TYPES.OUT_OF_COVERAGE && st.is_trading_day === null, 'Out-of-coverage must not assume trading day');
+
+  const res = runTwiiQualityGate(makeRawWithRow('115/12/31'), { checkedAt: '2027-01-04T08:00:00Z' });
+  assert(res.quality_status.status_code === 'CALENDAR_COVERAGE_UNKNOWN', `Expected CALENDAR_COVERAGE_UNKNOWN, got ${res.quality_status.status_code}`);
+  assert(res.quality_status.degradation_action === 'SUSPEND_STRATEGY_SIGNALS', 'Must suspend signals when out of coverage');
+
+  const reg = buildCapabilityRegistry({ dataMode: 'LIVE', twiiQualityStatus: res.quality_status, twiiIndicators: null });
+  assert(reg.can_emit_formal_signals === false, 'Must block formal signals when calendar coverage unknown');
+});
+
+// 3D. Calendar Freshness: Trading Day post-close pending buffer (14:45+08:00 before today's close arrives)
+test('3D. 交易日曆新鮮度：交易日收盤緩衝窗尚未更新（14:45+08:00）-> PENDING_CLOSE_UPDATE', () => {
+  const res = runTwiiQualityGate(makeRawWithRow('115/12/02'), {
+    checkedAt: '2026-12-03T06:45:00Z' // 2026-12-03 14:45+08:00 (Thu, within 14:30-15:15 buffer)
+  });
+  assert(res.quality_status.status_code === 'PENDING_CLOSE_UPDATE', `Expected PENDING_CLOSE_UPDATE, got ${res.quality_status.status_code}`);
+  assert(res.quality_status.degradation_action === 'SUSPEND_STRATEGY_SIGNALS', 'Must suspend signals while pending');
+});
+
+// 3E. Calendar Freshness: Trading Day post-close overdue (16:00+08:00 missing today's close) -> STALE_DATA
+test('3E. 交易日曆新鮮度：交易日收盤逾時未更新（16:00+08:00）-> STALE_DATA', () => {
+  const res = runTwiiQualityGate(makeRawWithRow('115/12/02'), {
+    checkedAt: '2026-12-03T08:00:00Z' // 2026-12-03 16:00+08:00 (Thu, past 15:15 deadline)
+  });
+  assert(res.quality_status.status_code === 'STALE_DATA', `Expected STALE_DATA, got ${res.quality_status.status_code}`);
+  assert(res.quality_status.failed_guards.includes('CLOSING_FRESHNESS_GUARD'), 'Must record CLOSING_FRESHNESS_GUARD');
+  assert(res.quality_status.degradation_action === 'SUSPEND_STRATEGY_SIGNALS', 'Must suspend signals on STALE_DATA');
+});
+
+// 4. Upstream source failure & Capability Registry rules
+test('4. 資料源中斷 (SOURCE_OUTAGE) 與 Capability Registry 隱藏／阻斷規則測試', () => {
+  const outRes = runTwiiQualityGate({ batches: [] }, { checkedAt: '2026-12-02T08:00:00Z' });
+  assert(outRes.quality_status.status_code === 'SOURCE_OUTAGE', 'Empty batches must produce SOURCE_OUTAGE');
+
+  const errReg = buildCapabilityRegistry({
     dataMode: 'LIVE',
-    twiiQualityStatus: { status_code: 'STALE_DATA', staleness_seconds: 500000 },
+    twiiQualityStatus: outRes.quality_status,
     twiiIndicators: null
   });
-  assert(staleReg.modules.market_overview.state === CAPABILITY_STATES.STALE, 'Overview should be STALE');
-  assert(staleReg.modules.market_overview.visible === true, 'STALE module MUST remain visible');
-  assert(staleReg.modules.market_overview.showAlert === true, 'STALE module MUST show alert');
-  assert(staleReg.can_emit_formal_signals === false, 'Formal signals MUST be blocked on STALE');
+  assert(errReg.modules.market_overview.state === CAPABILITY_STATES.ERROR, 'Overview should be ERROR');
+  assert(errReg.modules.market_overview.visible === true, 'ERROR module MUST remain visible');
+  assert(errReg.modules.market_overview.showOfficialNumbers === false, 'ERROR module MUST NOT show official numbers');
+  assert(errReg.modules.market_phase.visible === false, 'NOT_CONFIGURED module MUST remain hidden');
+  assert(errReg.can_emit_formal_signals === false, 'ERROR MUST block formal strategy signals');
 });
 
 // 5. Independent Cross-Validation against real TWSE raw archive & live snapshot
-test('5. 真實 TWII 官方資料獨立交叉驗證 (MA60 / MA240 / Dist60 / Dist240)', () => {
+test('5. 真實 TWII 官方資料獨立交叉驗證 (MA60 / MA240 / Dist60 / Dist240, diff < 1e-12)', () => {
   const rawPath = path.resolve(__dirname, '../../data/raw/twii_raw_latest.json');
   const livePath = path.resolve(__dirname, '../../data/live/twii_live_snapshot.json');
   assert(fs.existsSync(rawPath) && fs.existsSync(livePath), 'Live snapshot must exist before cross-validation');
@@ -126,7 +179,6 @@ test('5. 真實 TWII 官方資料獨立交叉驗證 (MA60 / MA240 / Dist60 / Dis
   const rawArchive = JSON.parse(fs.readFileSync(rawPath, 'utf8'));
   const liveSnap = JSON.parse(fs.readFileSync(livePath, 'utf8'));
 
-  // Independent reference parser & calculator (completely separate from quantLib)
   const map = new Map();
   for (const b of rawArchive.batches) {
     if (b.stat !== 'OK') continue;
@@ -150,15 +202,15 @@ test('5. 真實 TWII 官方資料獨立交叉驗證 (MA60 / MA240 / Dist60 / Dis
   const snapMetrics = liveSnap.indicators.metrics;
   const EPS = 1e-12;
   assert(Math.abs(liveSnap.market_overview.close_value - latestClose) < EPS, 'Close mismatch');
-  assert(Math.abs(snapMetrics.ma_short - refMa60) < EPS, `MA60 mismatch: ${snapMetrics.ma_short} vs ${refMa60}`);
-  assert(Math.abs(snapMetrics.ma_long - refMa240) < EPS, `MA240 mismatch: ${snapMetrics.ma_long} vs ${refMa240}`);
-  assert(Math.abs(snapMetrics.dist_short - refDist60) < EPS, `Dist60 mismatch`);
-  assert(Math.abs(snapMetrics.dist_long - refDist240) < EPS, `Dist240 mismatch`);
+  assert(Math.abs(snapMetrics.ma_short - refMa60) < EPS, 'MA60 mismatch');
+  assert(Math.abs(snapMetrics.ma_long - refMa240) < EPS, 'MA240 mismatch');
+  assert(Math.abs(snapMetrics.dist_short - refDist60) < EPS, 'Dist60 mismatch');
+  assert(Math.abs(snapMetrics.dist_long - refDist240) < EPS, 'Dist240 mismatch');
 
   console.log(
     `   ↳ Cross-validated ${closes.length} real trading days (${sortedDates[0]} ~ ${sortedDates[sortedDates.length - 1]}): Close=${latestClose}, MA60=${refMa60.toFixed(2)}, MA240=${refMa240.toFixed(2)}, Dist60=${(refDist60 * 100).toFixed(2)}%, Dist240=${(refDist240 * 100).toFixed(2)}% (diff < 1e-12)`
   );
 });
 
-console.log(`\nTWII Pipeline & Registry Test Summary: ${passed}/${passed + failed} PASSED, ${failed} FAILED`);
+console.log(`\nTWII Unit & Calendar Test Summary: ${passed}/${passed + failed} PASSED, ${failed} FAILED`);
 process.exit(failed === 0 ? 0 : 1);

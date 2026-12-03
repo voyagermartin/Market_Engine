@@ -8,6 +8,7 @@ const path = require('path');
 const { fetchTwiiRawHistory } = require('../src/market-intelligence/twseAcquisition');
 const { runTwiiQualityGate } = require('../src/market-intelligence/qualityGate');
 const { computeTWIIIndicators } = require('../src/core/quantLib');
+const { loadThresholdConfig, evaluateMarketPhase } = require('../src/market-phase/marketPhaseEngine');
 const { buildCapabilityRegistry } = require('../src/core/capabilityRegistry');
 
 const V2_ROOT = path.resolve(__dirname, '..');
@@ -16,8 +17,8 @@ const LIVE_DIR = path.join(V2_ROOT, 'data', 'live');
 const PROTO_LIVE_DIR = path.join(V2_ROOT, 'prototype', 'live-data');
 
 async function runPipeline() {
-  console.log('[TWII Pipeline] Step 1: Fetching official TWSE MI_5MINS_HIST (14 months)...');
-  const rawArchive = await fetchTwiiRawHistory({ monthsBack: 14, delayMs: 350 });
+  console.log('[TWII Pipeline] Step 1: Fetching official TWSE MI_5MINS_HIST (18 months)...');
+  const rawArchive = await fetchTwiiRawHistory({ monthsBack: 18, delayMs: 350 });
   console.log(`[TWII Pipeline] Fetched ${rawArchive.succeeded_months}/${rawArchive.fetched_months} months (errors=${rawArchive.errors.length}).`);
 
   fs.mkdirSync(RAW_DIR, { recursive: true });
@@ -39,11 +40,24 @@ async function runPipeline() {
       ? computeTWIIIndicators(qg.normalized_series, { shortWindow: 60, longWindow: 240 })
       : null;
 
+  console.log('[TWII Pipeline] Step 3B: Evaluating Market Phase Engine v0.1 (A+ Symmetric Complete)...');
+  const thresholdConfig = loadThresholdConfig();
+  const marketPhase = evaluateMarketPhase({
+    normalizedSeries: qg.normalized_series,
+    qualityStatus: qg.quality_status,
+    latestIndicators: indicators,
+    thresholdConfig
+  });
+  console.log(
+    `[TWII Pipeline] Market Phase: ${marketPhase.phase_code} (${marketPhase.phase_label}), changed=${marketPhase.phase_changed}, config=${marketPhase.threshold_config_version}, days_in_phase=${marketPhase.days_in_current_phase}`
+  );
+
   console.log('[TWII Pipeline] Step 4: Evaluating Capability Registry...');
   const capabilityRegistry = buildCapabilityRegistry({
     dataMode: 'LIVE',
     twiiQualityStatus: qg.quality_status,
-    twiiIndicators: indicators
+    twiiIndicators: indicators,
+    twiiMarketPhase: marketPhase
   });
 
   const latestNorm =
@@ -81,6 +95,7 @@ async function runPipeline() {
         }
       : null,
     data_quality: qg.quality_status,
+    market_phase: marketPhase,
     indicators: indicators
       ? {
           indicator_snapshot_id: indicators.indicator_snapshot_id,
@@ -103,6 +118,9 @@ async function runPipeline() {
   const liveJsonPath = path.join(LIVE_DIR, 'twii_live_snapshot.json');
   fs.writeFileSync(liveJsonPath, JSON.stringify(liveSnapshot, null, 2), 'utf8');
 
+  const protoJsonPath = path.join(PROTO_LIVE_DIR, 'twii_live_snapshot.json');
+  fs.writeFileSync(protoJsonPath, JSON.stringify(liveSnapshot, null, 2), 'utf8');
+
   const protoJsPath = path.join(PROTO_LIVE_DIR, 'twii_live_snapshot.js');
   fs.writeFileSync(
     protoJsPath,
@@ -119,6 +137,7 @@ async function runPipeline() {
   console.log('Dist240     :', indicators?.metrics?.dist_long != null ? (indicators.metrics.dist_long * 100).toFixed(2) + '%' : 'null');
   console.log('Percentile  :', indicators?.metrics?.historical_percentile != null ? (indicators.metrics.historical_percentile * 100).toFixed(1) + '%' : 'null');
   console.log('Quality     :', qg.quality_status.status_code, `(staleness=${qg.quality_status.staleness_seconds}s)`);
+  console.log('MarketPhase :', marketPhase.phase_code, `(${marketPhase.phase_label}) | config=${marketPhase.threshold_config_version} | risk_regime=${marketPhase.risk_regime} (${marketPhase.risk_regime_mapping_status})`);
   console.log('Saved to    :', liveJsonPath);
 }
 

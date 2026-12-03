@@ -1,15 +1,80 @@
 (function () {
+  const EXPECTED_DATA_VERSION = "data-v1.0.0";
+  const EXPECTED_CALC_VERSION = "quant-lib-v0.1.0";
+
   const scenarios = window.ME2_MOCK_SCENARIOS || {};
   const scenarioKeys = Object.keys(scenarios);
-  const liveSnapshotBase = window.ME2_LIVE_SNAPSHOT || null;
   const registryApi = window.ME2_CAPABILITY_REGISTRY || null;
 
-  let dataMode = liveSnapshotBase ? "LIVE" : "MOCK";
+  let dataMode = "LIVE";
+  let liveSnapshotBase = null;
+  let liveLoadError = null;
   let simulateLiveStale = false;
   let activeScenarioId = scenarioKeys[0] || "neutral";
   let expandedRules = new Set();
 
   const $ = (id) => document.getElementById(id);
+
+  function validateLiveSnapshot(snap) {
+    if (!snap || typeof snap !== "object") {
+      return { ok: false, reason: "SNAPSHOT_EMPTY_OR_INVALID_JSON" };
+    }
+    if (snap.data_mode !== "LIVE") {
+      return { ok: false, reason: `INVALID_DATA_MODE (${snap.data_mode})` };
+    }
+    if (!snap.data_quality || typeof snap.data_quality.status_code !== "string") {
+      return { ok: false, reason: "MISSING_DATA_QUALITY_STATUS" };
+    }
+    if (!snap.market_overview || typeof snap.market_overview.close_value !== "number" || !Number.isFinite(snap.market_overview.close_value) || snap.market_overview.close_value <= 0) {
+      return { ok: false, reason: "INVALID_OR_MISSING_CLOSE_VALUE" };
+    }
+    if (snap.market_overview.data_version !== EXPECTED_DATA_VERSION) {
+      return { ok: false, reason: `DATA_VERSION_MISMATCH (got ${snap.market_overview.data_version}, expected ${EXPECTED_DATA_VERSION})` };
+    }
+    if (!snap.indicators || snap.indicators.calc_version !== EXPECTED_CALC_VERSION) {
+      return { ok: false, reason: `CALC_VERSION_MISMATCH (got ${snap.indicators?.calc_version}, expected ${EXPECTED_CALC_VERSION})` };
+    }
+    return { ok: true, reason: null };
+  }
+
+  async function fetchLiveSnapshot() {
+    const isLocalServer = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+    const endpoint = isLocalServer
+      ? `./api/live/twii?t=${Date.now()}`
+      : `./live-data/twii_live_snapshot.json?t=${Date.now()}`;
+    try {
+      const res = await fetch(endpoint, { cache: "no-store" });
+      if (!res.ok) {
+        liveSnapshotBase = null;
+        liveLoadError = `無法讀取即時快照（HTTP ${res.status} — SNAPSHOT_NOT_FOUND）`;
+        renderAll();
+        return;
+      }
+      let parsed;
+      try {
+        parsed = await res.json();
+      } catch (parseErr) {
+        liveSnapshotBase = null;
+        liveLoadError = `即時快照 JSON 損毀無法解析（${parseErr.message}）`;
+        renderAll();
+        return;
+      }
+      const check = validateLiveSnapshot(parsed);
+      if (!check.ok) {
+        liveSnapshotBase = null;
+        liveLoadError = `即時快照合約／版本驗證失敗：${check.reason}`;
+        renderAll();
+        return;
+      }
+      liveSnapshotBase = parsed;
+      liveLoadError = null;
+      renderAll();
+    } catch (netErr) {
+      liveSnapshotBase = null;
+      liveLoadError = `無法連線至本地快照端點（${netErr.message}）`;
+      renderAll();
+    }
+  }
 
   function fmtPct(ratio) {
     if (ratio === null || ratio === undefined) return "無資料";
@@ -191,22 +256,61 @@
       snap.data_quality.staleness_seconds = 432000;
       snap.data_quality.failed_guards = ["CLOSING_FRESHNESS_GUARD", "SIMULATED_STALE_TEST"];
       snap.data_quality.degradation_action = "SUSPEND_STRATEGY_SIGNALS";
+      if (snap.market_phase) {
+        snap.market_phase.data_quality_status = "STALE_DATA";
+        snap.market_phase.phase_code = "INDETERMINATE";
+        snap.market_phase.phase_label = "無法判定";
+        snap.market_phase.indeterminate_reason = "UPSTREAM_DATA_QUALITY_STALE_DATA";
+        snap.market_phase.pending_transition = null;
+      }
     }
 
     const registry = registryApi
       ? registryApi.buildCapabilityRegistry({
           dataMode: "LIVE",
           twiiQualityStatus: snap ? snap.data_quality : null,
-          twiiIndicators: snap ? snap.indicators : null
+          twiiIndicators: snap ? snap.indicators : null,
+          twiiMarketPhase: snap && snap.market_phase !== undefined ? snap.market_phase : undefined
         })
       : snap.capability_registry;
 
     applyRegistryVisibility(registry);
 
-    if (!snap || !snap.market_overview) {
+    if (liveLoadError || !snap || !snap.market_overview) {
+      const errMsg = liveLoadError || "尚未載入有效的 TWII 官方快照，請先執行 node v2/scripts/run_twii_pipeline.js。";
+      const errRegistry = registryApi
+        ? registryApi.buildCapabilityRegistry({
+            dataMode: "LIVE",
+            twiiQualityStatus: { status_code: "SOURCE_OUTAGE", staleness_seconds: null },
+            twiiIndicators: null
+          })
+        : null;
+      if (errRegistry) applyRegistryVisibility(errRegistry);
+
+      $("header-meta").textContent = "資料模式：LIVE 真實官方資料 ｜ 狀態：資料異常（ERROR）— 絕不回退假數字";
       $("stale-alert-banner").classList.remove("hidden");
-      $("stale-alert-banner").innerHTML =
-        "<strong>【資料異常 · ERROR】</strong>尚未載入 TWII 官方快照，請先執行 <code>node v2/scripts/run_twii_pipeline.js</code>。";
+      $("stale-alert-banner").innerHTML = `
+        <strong>【真實資料異常 · ERROR】</strong>${errMsg}
+        <br />依 2.0 工程規範：系統嚴禁回退使用模擬數字或假數值，正式策略訊號已全面阻斷。
+      `;
+      setBadge($("quality-badge"), "資料異常 · ERROR", "rose");
+      $("ov-instrument").textContent = "台灣加權指數 (TWII) — 資料異常";
+      $("ov-close").textContent = "—";
+      $("ov-change").textContent = "—";
+      $("ov-change").className = "price-change tabular change-flat";
+      $("ov-asof").textContent = "無法取得";
+      $("ov-volume").textContent = "—";
+      $("ov-chart").innerHTML = "";
+      $("ind-dist-short").textContent = "—";
+      $("ind-ma-short").textContent = "MA60：—";
+      $("ind-dist-long").textContent = "—";
+      $("ind-ma-long").textContent = "MA240：—";
+      $("ind-percentile").textContent = "—";
+      $("ind-percentile-fill").style.width = "0%";
+      $("dq-staleness").textContent = "—";
+      $("dq-checked-at").textContent = "檢驗失敗";
+      $("ov-lineage").innerHTML = `<span>錯誤狀態：<code>${errMsg}</code></span>`;
+      $("contract-json-view").textContent = JSON.stringify({ data_mode: "LIVE", error: errMsg, capability_registry: errRegistry }, null, 2);
       return;
     }
 
@@ -264,6 +368,80 @@
       <span>真實交易日樣本：<code>${ind.window_sample_count} 日</code></span>
       <span>SHA-256：<code>${(snap.source.latest_payload_sha256 || "").slice(0, 12)}...</code></span>
     `;
+
+    // 2. Market Phase Engine v0.1 (LIVE)
+    if (snap.market_phase) {
+      const ph = snap.market_phase;
+      const isIndet = ph.phase_code === "INDETERMINATE";
+      const phaseTone =
+        ph.phase_code === "BULL"
+          ? "sage"
+          : ph.phase_code === "RECOVERY"
+          ? "sage"
+          : ph.phase_code === "CORRECTION"
+          ? "amber"
+          : "rose";
+
+      setBadge(
+        $("phase-risk-badge"),
+        isIndet ? "無法判定 · INDETERMINATE" : "risk_regime 未定案 · INDETERMINATE",
+        isIndet ? "rose" : "amber"
+      );
+
+      $("phase-code").textContent = ph.phase_code;
+      $("phase-label").textContent = `${ph.phase_label}（TWII 市場階段 v0.1）`;
+
+      const prevText = ph.previous_phase_code
+        ? `${ph.previous_phase_label || ph.previous_phase_code} (${ph.previous_phase_code})`
+        : "首次判定 (null)";
+      const changeText = ph.phase_changed
+        ? "今日發生轉換"
+        : `維持不變（連續 ${ph.days_in_current_phase || 1} 交易日）`;
+      const pendingText = ph.pending_transition
+        ? ` ｜ 待確認轉換：${ph.pending_transition.candidate_phase} (${ph.pending_transition.consecutive_days}/${ph.pending_transition.required_days} 日)`
+        : "";
+      $("phase-transition").textContent = `前一階段：${prevText} ➔ 今日：${ph.phase_label}（${changeText}）${pendingText}`;
+
+      const livePhases = [
+        { code: "BEAR", label: "空頭趨勢" },
+        { code: "CORRECTION", label: "修正階段" },
+        { code: "RECOVERY", label: "復甦階段" },
+        { code: "BULL", label: "多頭趨勢" },
+        { code: "INDETERMINATE", label: "無法判定" }
+      ];
+      $("phase-spectrum-track").innerHTML = livePhases
+        .map(
+          (item) =>
+            `<div class="spectrum-step${item.code === ph.phase_code ? " active" : ""}" data-phase="${item.code}"><span>${item.code}</span><small>${item.label}</small></div>`
+        )
+        .join("");
+
+      const specNote = document.querySelector("#card-phase .spectrum-note");
+      if (specNote) {
+        specNote.textContent = `PO 核准規則：A+ 對稱完整版（±1.0% 遲滯 / K=3 確認 / K_exit=3），版本 ${ph.threshold_config_version}。`;
+      }
+
+      const sm = ph.supporting_metrics || {};
+      const recentTransHtml =
+        Array.isArray(ph.recent_transitions) && ph.recent_transitions.length > 0
+          ? ph.recent_transitions
+              .slice(-3)
+              .reverse()
+              .map((t) => `${t.date}: ${t.from_phase}→${t.to_phase}`)
+              .join("；")
+          : "觀察區間內尚無轉換";
+
+      $("phase-meta-list").innerHTML = `
+        <div class="kv-item"><span>觀測日期 (observation_date)</span><code>${ph.observation_date || "—"}</code></div>
+        <div class="kv-item"><span>階段規則版本 (threshold_config)</span><code>${ph.threshold_config_version}</code></div>
+        <div class="kv-item"><span>階段事件代碼 (phase_event_id)</span><code>${ph.phase_event_id}</code></div>
+        <div class="kv-item"><span>上游指標快照 (source_indicator_id)</span><code>${ph.source_indicator_id || "—"}</code></div>
+        <div class="kv-item"><span>判定依據指標 (TWII)</span><code>MA_Spread ${fmtPct(sm.ma_spread)} ｜ Dist60 ${fmtPct(sm.dist_short)} ｜ Dist240 ${fmtPct(sm.dist_long)}</code></div>
+        <div class="kv-item"><span>資料品質狀態 (data_quality)</span><code>${ph.data_quality_status}${ph.indeterminate_reason ? ` (${ph.indeterminate_reason})` : ""}</code></div>
+        <div class="kv-item"><span>最近轉換紀錄</span><code>${recentTransHtml}</code></div>
+        <div class="kv-item"><span>risk_regime 契約揭露</span><code>${ph.risk_regime}（未定案・另案處理，絕不捏造）</code></div>
+      `;
+    }
 
     $("contract-json-view").textContent = JSON.stringify({ ...snap, capability_registry: registry }, null, 2);
   }
@@ -357,10 +535,17 @@
     $("phase-label").textContent = ph.phase_label;
     $("phase-transition").textContent = `位階轉折脈絡：${ph.previous_phase_label} ➔ ${ph.phase_label}`;
 
-    document.querySelectorAll("#phase-spectrum-track .spectrum-step").forEach((step) => {
-      const tier = Number(step.dataset.tier);
-      step.classList.toggle("active", tier === ph.phase_index);
-    });
+    $("phase-spectrum-track").innerHTML = `
+      <div class="spectrum-step${ph.phase_index === 1 ? " active" : ""}" data-tier="1"><span>T1</span><small>極度恐慌</small></div>
+      <div class="spectrum-step${ph.phase_index === 2 ? " active" : ""}" data-tier="2"><span>T2</span><small>恐慌</small></div>
+      <div class="spectrum-step${ph.phase_index === 3 ? " active" : ""}" data-tier="3"><span>T3</span><small>中性</small></div>
+      <div class="spectrum-step${ph.phase_index === 4 ? " active" : ""}" data-tier="4"><span>T4</span><small>過熱</small></div>
+      <div class="spectrum-step${ph.phase_index === 5 ? " active" : ""}" data-tier="5"><span>T5</span><small>狂熱</small></div>
+    `;
+    const mockSpecNote = document.querySelector("#card-phase .spectrum-note");
+    if (mockSpecNote) {
+      mockSpecNote.textContent = "註：T1～T5 為 MOCK 模擬示範階段，非真實市場階段輸出。";
+    }
 
     $("phase-meta-list").innerHTML = `
       <div class="kv-item"><span>階段事件代碼 (phase_event_id)</span><code>${ph.phase_event_id}</code></div>
@@ -547,6 +732,13 @@
     simulateLiveStale = true;
     renderAll();
   });
+  const reloadBtn = $("btn-live-reload");
+  if (reloadBtn) {
+    reloadBtn.addEventListener("click", () => {
+      simulateLiveStale = false;
+      fetchLiveSnapshot();
+    });
+  }
 
   $("btn-toggle-all-rules").addEventListener("click", () => {
     const sc = scenarios[activeScenarioId];
@@ -566,5 +758,9 @@
     if (e.key === "Escape") closeModal();
   });
 
-  renderAll();
+  // Expose testable hooks for JSDOM E2E verification
+  window.__ME2_TEST__ = { fetchLiveSnapshot, validateLiveSnapshot };
+
+  // Dynamic initial fetch of live snapshot (never hardcoded!)
+  fetchLiveSnapshot();
 })();

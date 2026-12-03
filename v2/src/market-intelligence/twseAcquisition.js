@@ -51,7 +51,8 @@ async function fetchTwseMonth(dateParam) {
     headers: {
       'User-Agent': 'MarketEngineV2/0.1 (Taiwan Equity Research)',
       'Accept': 'application/json'
-    }
+    },
+    signal: AbortSignal.timeout(10000)
   });
   const acquiredAt = new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const rawText = await res.text();

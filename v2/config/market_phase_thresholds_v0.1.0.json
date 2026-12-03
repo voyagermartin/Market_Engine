@@ -1,0 +1,25 @@
+{
+  "threshold_config_version": "phase-a-plus-sym-v0.1.0",
+  "approved_by": "Product Owner",
+  "approved_date": "2026-12-03",
+  "model_family": "A_PLUS_SYMMETRIC_COMPLETE",
+  "instrument_id": "TWII",
+  "hysteresis_buffer": 0.01,
+  "confirmation_days": 3,
+  "indeterminate_exit_days": 3,
+  "short_ma_window_days": 60,
+  "long_ma_window_days": 240,
+  "min_warmup_days": 240,
+  "allowed_phase_codes": [
+    "BULL",
+    "RECOVERY",
+    "CORRECTION",
+    "BEAR",
+    "INDETERMINATE"
+  ],
+  "risk_regime_policy": {
+    "mapping_defined": false,
+    "placeholder_enum_value": "INDETERMINATE",
+    "disclosure": "risk_regime 正式映射規則尚未定案（PO 指示另案處理），依 DATA_CONTRACT.md §2.4 保留欄位並固定輸出 INDETERMINATE，絕不捏造風險等級。"
+  }
+}
