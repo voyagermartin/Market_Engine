@@ -474,8 +474,9 @@ code {
   font-weight: 700;
 }
 
-.change-up { color: #8fd1aa; }
-.change-down { color: #f18d86; }
+/* Taiwan market convention: red up, green down */
+.change-up { color: #f18d86; }
+.change-down { color: #8fd1aa; }
 .change-flat { color: var(--text-muted); }
 
 .meta-inline {
