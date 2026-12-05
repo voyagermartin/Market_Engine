@@ -93,6 +93,29 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
   - **最新資料刷新紀錄（`2026-12-05`）**：已執行既有 `run_twii_pipeline.js` 更新至 `2026-12-04` 官方收盤（350 交易日、收盤 `40,963.46`、漲跌 `-2.57%`、`MA60: 44,724.02`、`MA240: 39,933.34`、`Dist60: -8.41%`、`Dist240: +2.58%`、`MarketPhase: CORRECTION` 連續 24 日、Commit `8fce857`）。
   - **版本聲明**：本模型為持續觀察與檢討之 v0.1 客觀規則，**不宣稱為永久正確或具未來預測保證**；本次僅為 2.0 線上 Preview 更新，尚待 PO 視覺驗收，不影響 Market Engine 1.0。
 
+### 2.3 TWII Data Operations Repair（部署修復・新鮮度防呆・每日自動更新）
+
+- **12/03 停滯根因**：GitHub Pages 僅發布靜態 JSON，既有 `deploy-v2-pages.yml` 不執行 `run_twii_pipeline.js`，且 Repo 原無每日排程，資料更新完全依賴人工執行與推送；另靜態快照內 `FRESH_VALID` 為產出時狀態，前端原未依當下日期重算過期。
+- **GitHub Pages 部署失敗根因與修復（Phase A）**：
+  - Run `#47506475427`（`8fce857`）與 `#47506618395`（`0f1db46`）於單 Job 同秒 `upload-pages-artifact` 後立即 `deploy-pages` 觸發 GitHub 錯誤 `Deployment failed, try again later.`。
+  - 修復（Commit `9705ac9`）：將 `.github/workflows/deploy-v2-pages.yml` 拆分為最小權限 `build`（`contents: read`）+ `deploy`（`pages: write`、`id-token: write`）雙 Job、加入 15 秒暫時性失敗重試、新增 `workflow_call` 介面供資料更新管線複用，並打包 `core/twseCalendar.js`。Run `#47507084453` 一次通過，線上即時更新為 `2026-12-04`（`40,963.46`，`-2.57%`，`CORRECTION` 連續 24 日）。
+- **Data Freshness Guard（Phase B）**：
+  - 於 `v2/src/core/twseCalendar.js` 實作 `evaluateClientFreshness()` 並接入 `v2/prototype/assets/app.js`，以 `Asia/Taipei` 即時區分 `FRESH` / `PENDING_CLOSE` / `STALE` / `UNKNOWN` / `ERROR`，與快照產出態 `snapshot_quality_code` 明確分離。
+  - 前端顯式呈現「應有交易日、實際觀測日、最後成功更新、即時新鮮度」；當 `STALE` / `UNKNOWN` / `ERROR` 時顯示警示、保留原始數值供診斷、將 Market Phase 降級為 `INDETERMINATE`、阻斷正式訊號且絕不回退 MOCK。
+  - 日曆來源與限制：`twseCalendar.js` 為靜態維護表（`2025-01-01`～`2026-12-31`，已補齊 2025–2026 實證無交易平日），超出涵蓋期或日曆模組缺失一律降級 `UNKNOWN`（絕不默認 `FRESH`）。
+- **每日自動更新流程與安全保護（Phase C）**：
+  - 新增獨立 Workflow `.github/workflows/refresh-twii-data.yml`（排程 `0 8 * * 1-5` UTC = 台北週一至週五 `16:00`，並支援 `workflow_dispatch` 手動觸發），與 `deploy-v2-pages.yml` 職責分離。
+  - 流程：`refresh-twii`（`contents: write`）執行 `run_twii_pipeline.js --skip-if-unchanged` → 全套測試 → 僅提交 4 個官方快照檔並推送 `v2-development` → 若有更新透過 `workflow_call` 呼叫既有 `deploy-v2-pages.yml`（僅 `pages: write` + `id-token: write`，無需 PAT）→ `verify-online` 驗證線上 HTTP 200 與觀測日一致。
+  - 失敗與安全保護：`run_twii_pipeline.js` 內建 `validateCandidateSnapshot()` Pre-Write Safety Gate，遇非官方源、樣本 `< 240`、品質非 `FRESH_VALID` 或日期倒退即 `ABORT` 並保留舊有效快照；週末／假日無新交易日則 `SKIP_UNCHANGED` 安全結束不產生無意義提交。
+- **測試與線上驗證（Phase D，`2026-12-05`）**：
+  - 既有測試：**`22/22 PASS`**（TWII Pipeline `10/10`、Market Phase Engine `6/6`、E2E `6/6`）。
+  - 新增測試：**`16/16 PASS`**（Freshness Guard `10/10`、Pipeline Safety `6/6`），另實跑週末 `--skip-if-unchanged` 確認 `SKIP_UNCHANGED` 不修改檔案。
+  - 既有網址：`https://voyagermartin.github.io/Market_Engine/v2/`（1.0 根目錄未受影響）。
+- **已知限制與後續觀察事項**：
+  1. **GitHub Actions 排程分支限制**：GitHub Actions 的 `on.schedule`（cron）僅於預設分支（目前為 `main`）自動觸發；在 `v2-development` 尚未核准合併或將排程放上 `main` 前，`refresh-twii-data.yml` 需透過 `workflow_dispatch` 手動觸發，待 PO 後續核准再啟用全自動每日 cron。
+  2. **靜態日曆年度維護**：`twseCalendar.js` 涵蓋至 `2026-12-31`，2027 年前須更新年度開休市表；未來臨時颱風休市仍須人工補登。
+  3. **`actions/deploy-pages` 偶發重試觀察**：已加入雙 Job 與 15 秒重試，後續持續觀察部署成功率。
+
 ---
 
 ## 3. 產品邊界速查指引
@@ -117,6 +140,7 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
 | 2026-12-02 | **Phase 3 Milestone 1 (TWII Vertical Slice)** | **Stability Acceptance: PASS**。完成 TWII 官方擷取、交易日曆新鮮度、Capability Registry、動態 Snapshot 讀取與安全降級（Unit 10/10 PASS、E2E 6/6 PASS）。 | PO / Architecture Reviewer |
 | 2026-12-03 | **Policy Update (Google-First Data Strategy)** | 整合「Google-First Data Strategy」資料來源評估順序與治理紀律至本手冊第 2.1 節（明定已驗收之 TWII TWSE 管線不受影響）。 | Product Owner |
 | 2026-12-03 | **Phase 3 Milestone 2 (Market Phase Engine v0.1)** | 實作 TWII Market Phase Engine v0.1（A+ 對稱完整版、`±1.0%`、`K=3`、`K_exit=3`、`risk_regime` 契約缺口揭露），接入 Live Snapshot、Capability Registry 與 Dashboard Preview（22/22 測試全過，待 PO Preview 驗收）。 | PO Scope & Params Approved / Pending Preview Acceptance |
+| 2026-12-05 | **TWII Data Operations Repair (Phase A–E)** | 修復 GitHub Pages 部署（雙 Job＋重試，12/04 上線）、實作前端 Data Freshness Guard、新增每日自動更新 `refresh-twii-data.yml` 與 Pre-Write Safety Gate（既有 22/22 + 新增 16/16 PASS）。 | PO Authorized / Pending Final Acceptance |
 
 ---
 

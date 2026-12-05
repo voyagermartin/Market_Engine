@@ -1,0 +1,136 @@
+name: Daily TWII Data Refresh (Market Engine 2.0)
+
+on:
+  schedule:
+    # Mon-Fri 08:00 UTC = 16:00 Asia/Taipei (after TWSE 14:30-15:15 close publication window)
+    - cron: "0 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: "Force rewrite snapshot even if observation_date is unchanged"
+        required: false
+        default: false
+        type: boolean
+
+# Strict least-privilege default; write permissions granted ONLY to specific jobs
+permissions:
+  contents: read
+
+concurrency:
+  group: "twii-data-refresh"
+  cancel-in-progress: false
+
+jobs:
+  refresh-twii:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      updated: ${{ steps.commit_check.outputs.updated }}
+      obs_date: ${{ steps.commit_check.outputs.obs_date }}
+      close_value: ${{ steps.commit_check.outputs.close_value }}
+    steps:
+      - name: Checkout Market Engine 2.0 (v2-development)
+        uses: actions/checkout@v4
+        with:
+          ref: v2-development
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install jsdom for E2E & Freshness Guard tests
+        run: npm install --no-save jsdom
+
+      - name: Run official TWII Pipeline with Data Safety Gate
+        run: |
+          if [ "${{ inputs.force_refresh }}" = "true" ]; then
+            node v2/scripts/run_twii_pipeline.js
+          else
+            node v2/scripts/run_twii_pipeline.js --skip-if-unchanged
+          fi
+
+      - name: Run full verification suite (22 existing + 16 new guards)
+        run: |
+          node v2/tests/unit/test_twii_pipeline.js
+          node v2/tests/unit/test_market_phase_engine.js
+          node v2/tests/integration/test_twii_e2e.js
+          node v2/tests/unit/test_freshness_guard.js
+          node v2/tests/unit/test_pipeline_safety.js
+
+      - name: Check snapshot diff and commit ONLY official TWII data files
+        id: commit_check
+        run: |
+          OBS_DATE=$(node -e "const s=require('./v2/data/live/twii_live_snapshot.json'); console.log(s.market_overview.observation_date);")
+          CLOSE_VAL=$(node -e "const s=require('./v2/data/live/twii_live_snapshot.json'); console.log(s.market_overview.close_value);")
+          echo "obs_date=$OBS_DATE" >> "$GITHUB_OUTPUT"
+          echo "close_value=$CLOSE_VAL" >> "$GITHUB_OUTPUT"
+
+          if git diff --quiet -- v2/data/raw/twii_raw_latest.json v2/data/live/twii_live_snapshot.json v2/prototype/live-data/twii_live_snapshot.json v2/prototype/live-data/twii_live_snapshot.js; then
+            echo "No snapshot changes (weekend, holiday, or already up-to-date at $OBS_DATE). Skipping commit and deploy."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          # Stage ONLY the 4 official TWII snapshot files (NEVER git add . or -A)
+          git add \
+            v2/data/raw/twii_raw_latest.json \
+            v2/data/live/twii_live_snapshot.json \
+            v2/prototype/live-data/twii_live_snapshot.json \
+            v2/prototype/live-data/twii_live_snapshot.js
+
+          git commit -m "data(v2): auto-refresh TWII snapshot and Market Phase through $OBS_DATE"
+          git push origin v2-development
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+
+  # Reuses the EXACT existing deploy-v2-pages.yml via workflow_call (no PAT needed; bypasses GITHUB_TOKEN push restriction)
+  deploy-pages:
+    needs: refresh-twii
+    if: needs.refresh-twii.outputs.updated == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy-v2-pages.yml
+
+  verify-online:
+    needs: [refresh-twii, deploy-pages]
+    if: needs.refresh-twii.outputs.updated == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Verify live GitHub Pages JSON and Dashboard match refreshed date
+        env:
+          EXPECTED_DATE: ${{ needs.refresh-twii.outputs.obs_date }}
+          EXPECTED_CLOSE: ${{ needs.refresh-twii.outputs.close_value }}
+        run: |
+          sleep 15
+          node -e "
+            (async () => {
+              const base = 'https://voyagermartin.github.io/Market_Engine/v2/';
+              const [rHtml, rJson] = await Promise.all([
+                fetch(base + '?nocache=' + Date.now()),
+                fetch(base + 'live-data/twii_live_snapshot.json?nocache=' + Date.now())
+              ]);
+              if (rHtml.status !== 200 || rJson.status !== 200) {
+                throw new Error('Unexpected HTTP status: html=' + rHtml.status + ', json=' + rJson.status);
+              }
+              const j = await rJson.json();
+              const gotDate = j.market_overview.observation_date;
+              const gotClose = String(j.market_overview.close_value);
+              if (gotDate !== process.env.EXPECTED_DATE) {
+                throw new Error('Date mismatch: online=' + gotDate + ', expected=' + process.env.EXPECTED_DATE);
+              }
+              if (gotClose !== process.env.EXPECTED_CLOSE) {
+                throw new Error('Close mismatch: online=' + gotClose + ', expected=' + process.env.EXPECTED_CLOSE);
+              }
+              console.log('ONLINE VERIFIED:', gotDate, 'Close=' + gotClose, 'Phase=' + j.market_phase.phase_code);
+            })();
+          "

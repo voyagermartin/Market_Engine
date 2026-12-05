@@ -5,6 +5,7 @@
   const scenarios = window.ME2_MOCK_SCENARIOS || {};
   const scenarioKeys = Object.keys(scenarios);
   const registryApi = window.ME2_CAPABILITY_REGISTRY || null;
+  const calendarApi = window.ME2_TWSE_CALENDAR || null;
 
   let dataMode = "LIVE";
   let liveSnapshotBase = null;
@@ -248,14 +249,65 @@
     $("btn-live-normal").classList.toggle("active", !simulateLiveStale);
     $("btn-live-stale-sim").classList.toggle("active", simulateLiveStale);
 
-    // Clone live snapshot so stale test toggle never mutates base data
+    // Clone live snapshot so stale test toggle / runtime freshness guard never mutates base data
     const snap = liveSnapshotBase ? JSON.parse(JSON.stringify(liveSnapshotBase)) : null;
 
+    // Phase B: Independent Client-Side Data Freshness Guard (Asia/Taipei + TWSE Calendar)
+    // NEVER blindly trust snapshot-time FRESH_VALID as live freshness.
+    let liveFreshness = null;
+    if (snap) {
+      const nowIso = window.__ME2_TEST_NOW_ISO__ || new Date().toISOString();
+      if (calendarApi && typeof calendarApi.evaluateClientFreshness === "function") {
+        liveFreshness = calendarApi.evaluateClientFreshness(snap, nowIso);
+      } else {
+        // Calendar unavailable -> NEVER default to FRESH
+        liveFreshness = {
+          live_freshness_status: "UNKNOWN",
+          effective_quality_code: "CALENDAR_COVERAGE_UNKNOWN",
+          snapshot_quality_code: snap.data_quality ? snap.data_quality.status_code : "UNKNOWN",
+          expected_trading_date: null,
+          actual_observation_date: snap.market_overview ? snap.market_overview.observation_date : null,
+          last_updated_at: snap.generated_at || null,
+          checked_at: nowIso,
+          staleness_seconds: snap.data_quality ? snap.data_quality.staleness_seconds : null,
+          calendar_context: "CALENDAR_MODULE_UNAVAILABLE",
+          freshness_reason: "前端交易日曆模組未載入，無法可靠判定應有交易日，安全降級為 UNKNOWN（絕不默認 FRESH）",
+          block_formal_signals: true
+        };
+      }
+
+      // Apply runtime freshness evaluation over snapshot-time quality
+      snap.data_quality.snapshot_quality_code = liveFreshness.snapshot_quality_code;
+      snap.data_quality.live_freshness_status = liveFreshness.live_freshness_status;
+      snap.data_quality.status_code = liveFreshness.effective_quality_code;
+      snap.data_quality.expected_trading_date = liveFreshness.expected_trading_date;
+      snap.data_quality.checked_at = liveFreshness.checked_at;
+      if (liveFreshness.staleness_seconds !== null) {
+        snap.data_quality.staleness_seconds = liveFreshness.staleness_seconds;
+      }
+      snap.data_quality.freshness_reason = liveFreshness.freshness_reason;
+      if (liveFreshness.live_freshness_status !== "FRESH") {
+        const guards = Array.isArray(snap.data_quality.failed_guards) ? snap.data_quality.failed_guards : [];
+        if (!guards.includes("CLIENT_FRESHNESS_GUARD")) guards.push("CLIENT_FRESHNESS_GUARD");
+        snap.data_quality.failed_guards = guards;
+        snap.data_quality.degradation_action = "SUSPEND_STRATEGY_SIGNALS";
+        if (snap.market_phase) {
+          snap.market_phase.data_quality_status = liveFreshness.effective_quality_code;
+          snap.market_phase.phase_code = "INDETERMINATE";
+          snap.market_phase.phase_label = "無法判定";
+          snap.market_phase.indeterminate_reason = `CLIENT_FRESHNESS_${liveFreshness.live_freshness_status}`;
+          snap.market_phase.pending_transition = null;
+        }
+      }
+    }
+
     if (snap && simulateLiveStale) {
+      snap.data_quality.live_freshness_status = "STALE";
       snap.data_quality.status_code = "STALE_DATA";
       snap.data_quality.staleness_seconds = 432000;
       snap.data_quality.failed_guards = ["CLOSING_FRESHNESS_GUARD", "SIMULATED_STALE_TEST"];
       snap.data_quality.degradation_action = "SUSPEND_STRATEGY_SIGNALS";
+      snap.data_quality.freshness_reason = "手動觸發過期警告模擬測試 (SIMULATED_STALE_TEST)";
       if (snap.market_phase) {
         snap.market_phase.data_quality_status = "STALE_DATA";
         snap.market_phase.phase_code = "INDETERMINATE";
@@ -322,12 +374,14 @@
       `資料模式：LIVE 真實官方資料 ｜ 來源：${snap.source.provider} ｜ 最新交易日：${ov.observation_date} ｜ 套件：${ov.calc_version}`;
 
     const staleBanner = $("stale-alert-banner");
+    const liveFreshTag = dq.live_freshness_status || (dq.status_code === "FRESH_VALID" ? "FRESH" : "STALE");
     if (dq.status_code !== "FRESH_VALID") {
       staleBanner.classList.remove("hidden");
       staleBanner.innerHTML = `
-        <strong>【真實資料品質警示 · ${dq.status_code}】</strong>
-        資料過期或異常（<code>${dq.failed_guards.join(", ")}</code>），目前顯示最後有效官方收盤時間 <code>${dq.latest_valid_observation_time}</code>
-        （延遲 <strong>${dq.staleness_seconds.toLocaleString()} 秒</strong>）。依規範：STALE／ERROR 狀態絕不隱藏，並強制阻斷正式策略訊號。
+        <strong>【即時資料新鮮度警示 · ${liveFreshTag} (${dq.status_code})】</strong>
+        ${dq.freshness_reason || "資料尚未更新至最新應有交易日"}。
+        最近應有交易日：<code>${dq.expected_trading_date || "無法判定"}</code> ｜ 實際資料觀測日：<code>${ov.observation_date}</code> ｜ 最後更新：<code>${snap.generated_at || "—"}</code>。
+        <br />依規範：保留原始數值供診斷並明確標示過期／未知狀態，正式階段降級為 <code>INDETERMINATE</code>，全面阻斷正式策略訊號，絕不回退 MOCK。
       `;
     } else {
       staleBanner.classList.add("hidden");
@@ -336,7 +390,7 @@
     const isFresh = dq.status_code === "FRESH_VALID";
     setBadge(
       $("quality-badge"),
-      isFresh ? "官方資料有效 · FRESH_VALID" : `資料過期警告 · ${dq.status_code}`,
+      isFresh ? `即時新鮮 · ${liveFreshTag} (FRESH_VALID)` : `新鮮度警示 · ${liveFreshTag} (${dq.status_code})`,
       isFresh ? "sage" : "rose"
     );
 
@@ -363,7 +417,10 @@
     $("dq-checked-at").textContent = `檢驗時間 (UTC)：${dq.checked_at}`;
     $("ov-lineage").innerHTML = `
       <span>官方來源：<code>${snap.source.source_id}</code></span>
-      <span>紀錄 ID：<code>${ov.record_id}</code></span>
+      <span>應有交易日：<code>${dq.expected_trading_date || "未知"}</code></span>
+      <span>實際觀測日：<code>${ov.observation_date}</code></span>
+      <span>最後成功更新：<code>${snap.generated_at || "—"}</code></span>
+      <span>即時新鮮度：<code>${liveFreshTag}</code>（快照產出態：<code>${dq.snapshot_quality_code || dq.status_code}</code>）</span>
       <span>量化快照：<code>${ind.indicator_snapshot_id}</code></span>
       <span>真實交易日樣本：<code>${ind.window_sample_count} 日</code></span>
       <span>SHA-256：<code>${(snap.source.latest_payload_sha256 || "").slice(0, 12)}...</code></span>

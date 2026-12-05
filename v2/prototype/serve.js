@@ -40,9 +40,10 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Serve shared Capability Registry directly from v2/src/core/
-  if (urlPath === '/core/capabilityRegistry.js') {
-    const regPath = path.join(V2_SRC_CORE, 'capabilityRegistry.js');
+  // Serve shared Core modules directly from v2/src/core/
+  if (urlPath === '/core/capabilityRegistry.js' || urlPath === '/core/twseCalendar.js') {
+    const coreFile = path.basename(urlPath);
+    const regPath = path.join(V2_SRC_CORE, coreFile);
     fs.readFile(regPath, (err, data) => {
       if (err) { res.writeHead(404); res.end('Not Found'); return; }
       res.writeHead(200, { 'Content-Type': MIME['.js'], 'Cache-Control': 'no-store' });

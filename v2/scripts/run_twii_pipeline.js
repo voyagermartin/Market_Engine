@@ -1,6 +1,11 @@
 /**
- * MARKET ENGINE 2.0 — Phase 3 Vertical Slice 1: Real TWII Pipeline Runner
- * Flow: TWSE Official API -> Raw Data -> Quality Gate -> Normalized Data -> Quant Indicators -> Live Snapshot
+ * MARKET ENGINE 2.0 — Phase 3 Vertical Slice 1 & 2: Real TWII + Market Phase Pipeline Runner
+ * Flow: TWSE Official API -> Raw Data -> Quality Gate -> Normalized Data -> Quant Indicators -> Market Phase v0.1 -> Safety Gate -> Live Snapshot
+ *
+ * Safety Rules (Phase C4):
+ * - NEVER overwrite existing valid snapshot on outage, malformed data, quality gate failure, or date regression.
+ * - With --skip-if-unchanged: if latest observation_date & close match existing snapshot (e.g. weekend/holiday/re-run),
+ *   preserve existing snapshot and exit 0 cleanly with NO_NEW_TRADING_DAY.
  */
 
 const fs = require('fs');
@@ -16,17 +21,60 @@ const RAW_DIR = path.join(V2_ROOT, 'data', 'raw');
 const LIVE_DIR = path.join(V2_ROOT, 'data', 'live');
 const PROTO_LIVE_DIR = path.join(V2_ROOT, 'prototype', 'live-data');
 
-async function runPipeline() {
+/**
+ * Pure safety validator comparing candidate pipeline output against existing valid snapshot.
+ * Returns { action: 'WRITE' | 'SKIP_UNCHANGED' | 'ABORT', reason: string }.
+ */
+function validateCandidateSnapshot({ existingSnapshot, candidateSnapshot, rawArchive, normalizedCount, skipIfUnchanged = false }) {
+  if (!rawArchive || rawArchive.source_id !== 'TWSE_MI_5MINS_HIST_OFFICIAL') {
+    return { action: 'ABORT', reason: 'NON_OFFICIAL_SOURCE_REJECTED' };
+  }
+  if (!candidateSnapshot || !candidateSnapshot.market_overview || !candidateSnapshot.indicators || !candidateSnapshot.market_phase) {
+    return { action: 'ABORT', reason: 'INCOMPLETE_CANDIDATE_SNAPSHOT' };
+  }
+  if (typeof normalizedCount !== 'number' || normalizedCount < 240) {
+    return { action: 'ABORT', reason: `INSUFFICIENT_VALID_ROWS (${normalizedCount} < 240)` };
+  }
+  const newClose = candidateSnapshot.market_overview.close_value;
+  const newDate = candidateSnapshot.market_overview.observation_date;
+  if (typeof newClose !== 'number' || !Number.isFinite(newClose) || newClose <= 0 || typeof newDate !== 'string') {
+    return { action: 'ABORT', reason: 'INVALID_CLOSE_OR_DATE' };
+  }
+  const dqCode = candidateSnapshot.data_quality && candidateSnapshot.data_quality.status_code;
+  if (dqCode !== 'FRESH_VALID') {
+    return { action: 'ABORT', reason: `QUALITY_GATE_NOT_FRESH (${dqCode})` };
+  }
+
+  if (existingSnapshot && existingSnapshot.market_overview && typeof existingSnapshot.market_overview.observation_date === 'string') {
+    const oldDate = existingSnapshot.market_overview.observation_date;
+    const oldClose = existingSnapshot.market_overview.close_value;
+    if (newDate < oldDate) {
+      return { action: 'ABORT', reason: `DATE_REGRESSION_BLOCKED (${newDate} < ${oldDate})` };
+    }
+    if (skipIfUnchanged && newDate === oldDate && newClose === oldClose) {
+      return { action: 'SKIP_UNCHANGED', reason: `NO_NEW_TRADING_DAY (still ${newDate}, close=${newClose})` };
+    }
+  }
+
+  return { action: 'WRITE', reason: 'VALID_OFFICIAL_UPDATE' };
+}
+
+async function runPipeline(cliArgs = process.argv.slice(2)) {
+  const skipIfUnchanged = cliArgs.includes('--skip-if-unchanged');
+
+  const liveJsonPath = path.join(LIVE_DIR, 'twii_live_snapshot.json');
+  let existingSnapshot = null;
+  if (fs.existsSync(liveJsonPath)) {
+    try {
+      existingSnapshot = JSON.parse(fs.readFileSync(liveJsonPath, 'utf8'));
+    } catch {
+      existingSnapshot = null;
+    }
+  }
+
   console.log('[TWII Pipeline] Step 1: Fetching official TWSE MI_5MINS_HIST (18 months)...');
   const rawArchive = await fetchTwiiRawHistory({ monthsBack: 18, delayMs: 350 });
   console.log(`[TWII Pipeline] Fetched ${rawArchive.succeeded_months}/${rawArchive.fetched_months} months (errors=${rawArchive.errors.length}).`);
-
-  fs.mkdirSync(RAW_DIR, { recursive: true });
-  fs.mkdirSync(LIVE_DIR, { recursive: true });
-  fs.mkdirSync(PROTO_LIVE_DIR, { recursive: true });
-
-  const rawOutPath = path.join(RAW_DIR, 'twii_raw_latest.json');
-  fs.writeFileSync(rawOutPath, JSON.stringify(rawArchive, null, 2), 'utf8');
 
   console.log('[TWII Pipeline] Step 2: Running Quality Gate & Normalization...');
   const qg = runTwiiQualityGate(rawArchive);
@@ -115,7 +163,32 @@ async function runPipeline() {
     }
   };
 
-  const liveJsonPath = path.join(LIVE_DIR, 'twii_live_snapshot.json');
+  console.log('[TWII Pipeline] Step 5: Running Pre-Write Data Safety Gate...');
+  const safety = validateCandidateSnapshot({
+    existingSnapshot,
+    candidateSnapshot: liveSnapshot,
+    rawArchive,
+    normalizedCount: qg.normalized_series.length,
+    skipIfUnchanged
+  });
+
+  if (safety.action === 'ABORT') {
+    console.error(`[TWII Pipeline] SAFETY ABORT: ${safety.reason} — existing valid snapshot preserved.`);
+    process.exit(1);
+  }
+
+  if (safety.action === 'SKIP_UNCHANGED') {
+    console.log(`[TWII Pipeline] SKIP_UNCHANGED: ${safety.reason} — no files modified.`);
+    return;
+  }
+
+  fs.mkdirSync(RAW_DIR, { recursive: true });
+  fs.mkdirSync(LIVE_DIR, { recursive: true });
+  fs.mkdirSync(PROTO_LIVE_DIR, { recursive: true });
+
+  const rawOutPath = path.join(RAW_DIR, 'twii_raw_latest.json');
+  fs.writeFileSync(rawOutPath, JSON.stringify(rawArchive, null, 2), 'utf8');
+
   fs.writeFileSync(liveJsonPath, JSON.stringify(liveSnapshot, null, 2), 'utf8');
 
   const protoJsonPath = path.join(PROTO_LIVE_DIR, 'twii_live_snapshot.json');
@@ -141,7 +214,14 @@ async function runPipeline() {
   console.log('Saved to    :', liveJsonPath);
 }
 
-runPipeline().catch((err) => {
-  console.error('[TWII Pipeline] FATAL:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  runPipeline().catch((err) => {
+    console.error('[TWII Pipeline] FATAL:', err);
+    process.exit(1);
+  });
+}
+
+module.exports = {
+  validateCandidateSnapshot,
+  runPipeline
+};

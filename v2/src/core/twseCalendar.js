@@ -11,12 +11,12 @@
 
 const CALENDAR_METADATA = Object.freeze({
   mode: 'STATIC_CURATED_TABLE',
-  source: '臺灣證券交易所官方公告《114年及115年集中交易市場開休市日期表》(TWSE Official Market Holiday Schedule)',
+  source: '臺灣證券交易所官方公告《114年及115年集中交易市場開休市日期表》及 TWSE MI_5MINS_HIST 實證休市日校對',
   coverage_start: '2025-01-01',
   coverage_end: '2026-12-31',
-  last_updated: '2026-12-02',
+  last_updated: '2026-12-05',
   capability_boundary:
-    '目前為靜態維護之 2025–2026 年官方休市表，尚未自動同步官方行事曆 API，亦不自動涵蓋臨時颱風休市；超出 2025-01-01 至 2026-12-31 之日期一律安全降級為 CALENDAR_COVERAGE_UNKNOWN。'
+    '目前為靜態維護之 2025–2026 年官方休市表（已補齊 2025–2026 實證無交易平日），尚未自動同步官方行事曆 API，亦不自動涵蓋未來臨時颱風休市；超出 2025-01-01 至 2026-12-31 之日期一律安全降級為 CALENDAR_COVERAGE_UNKNOWN（絕不默認 FRESH）。'
 });
 
 const DAY_TYPES = Object.freeze({
@@ -43,8 +43,11 @@ const TWSE_NON_TRADING_ENTRIES = Object.freeze([
   { date: '2025-04-04', type: DAY_TYPES.MARKET_HOLIDAY,  label: '民族掃墓節',             source: 'TWSE 114年開休市表' },
   { date: '2025-05-01', type: DAY_TYPES.MARKET_HOLIDAY,  label: '勞動節',                 source: 'TWSE 114年開休市表' },
   { date: '2025-05-30', type: DAY_TYPES.MARKET_HOLIDAY,  label: '端午節補假',             source: 'TWSE 114年開休市表' },
+  { date: '2025-09-29', type: DAY_TYPES.MARKET_HOLIDAY,  label: '教師節補假（實證無交易）', source: 'TWSE 114年修訂／MI_5MINS_HIST 實證' },
   { date: '2025-10-06', type: DAY_TYPES.MARKET_HOLIDAY,  label: '中秋節',                 source: 'TWSE 114年開休市表' },
   { date: '2025-10-10', type: DAY_TYPES.MARKET_HOLIDAY,  label: '國慶日',                 source: 'TWSE 114年開休市表' },
+  { date: '2025-10-24', type: DAY_TYPES.MARKET_HOLIDAY,  label: '臺灣光復節補假（實證無交易）', source: 'TWSE 114年修訂／MI_5MINS_HIST 實證' },
+  { date: '2025-12-25', type: DAY_TYPES.MARKET_HOLIDAY,  label: '行憲紀念日（實證無交易）', source: 'TWSE 114年修訂／MI_5MINS_HIST 實證' },
 
   // === 2026 (民國 115 年) — 來源：TWSE 115年集中交易市場開休市日期表 ===
   { date: '2026-01-01', type: DAY_TYPES.MARKET_HOLIDAY,  label: '中華民國開國紀念日',     source: 'TWSE 115年開休市表' },
@@ -60,8 +63,12 @@ const TWSE_NON_TRADING_ENTRIES = Object.freeze([
   { date: '2026-04-06', type: DAY_TYPES.MARKET_HOLIDAY,  label: '民族掃墓節補假',         source: 'TWSE 115年開休市表' },
   { date: '2026-05-01', type: DAY_TYPES.MARKET_HOLIDAY,  label: '勞動節',                 source: 'TWSE 115年開休市表' },
   { date: '2026-06-19', type: DAY_TYPES.MARKET_HOLIDAY,  label: '端午節',                 source: 'TWSE 115年開休市表' },
+  { date: '2026-07-10', type: DAY_TYPES.MARKET_HOLIDAY,  label: '臨時休市日（實證無交易）', source: 'TWSE MI_5MINS_HIST 實證' },
   { date: '2026-09-25', type: DAY_TYPES.MARKET_HOLIDAY,  label: '中秋節',                 source: 'TWSE 115年開休市表' },
-  { date: '2026-10-09', type: DAY_TYPES.MARKET_HOLIDAY,  label: '國慶日補假',             source: 'TWSE 115年開休市表' }
+  { date: '2026-09-28', type: DAY_TYPES.MARKET_HOLIDAY,  label: '教師節（實證無交易）',     source: 'TWSE 115年修訂／MI_5MINS_HIST 實證' },
+  { date: '2026-10-09', type: DAY_TYPES.MARKET_HOLIDAY,  label: '國慶日補假',             source: 'TWSE 115年開休市表' },
+  { date: '2026-10-23', type: DAY_TYPES.MARKET_HOLIDAY,  label: '臺灣光復節補假（實證無交易）', source: 'TWSE 115年修訂／MI_5MINS_HIST 實證' },
+  { date: '2026-10-26', type: DAY_TYPES.MARKET_HOLIDAY,  label: '休市日（實證無交易）',     source: 'TWSE MI_5MINS_HIST 實證' }
 ]);
 
 const ENTRY_BY_DATE = new Map(TWSE_NON_TRADING_ENTRIES.map((e) => [e.date, e]));
@@ -244,7 +251,87 @@ function evaluateFreshnessAgainstCalendar(latestObsDate, checkedAtIso, options =
   };
 }
 
-module.exports = {
+/**
+ * Independent Client/Runtime Data Freshness Guard (Phase B).
+ * Re-evaluates snapshot freshness against current Asia/Taipei time and TWSE trading calendar.
+ * NEVER trusts snapshot-time data_quality.status_code as live freshness.
+ */
+function evaluateClientFreshness(snapshot, nowIso = new Date().toISOString(), options = {}) {
+  const checkedAt = typeof nowIso === 'string' ? nowIso.replace(/\.\d{3}Z$/, 'Z') : new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
+
+  if (!snapshot || typeof snapshot !== 'object' || !snapshot.market_overview || typeof snapshot.market_overview.observation_date !== 'string') {
+    return {
+      live_freshness_status: 'ERROR',
+      effective_quality_code: 'SOURCE_OUTAGE',
+      snapshot_quality_code: snapshot && snapshot.data_quality ? snapshot.data_quality.status_code : 'MISSING',
+      expected_trading_date: null,
+      actual_observation_date: null,
+      last_updated_at: snapshot ? snapshot.generated_at || null : null,
+      checked_at: checkedAt,
+      staleness_seconds: null,
+      calendar_context: 'SNAPSHOT_MISSING_OR_INVALID',
+      freshness_reason: '快照缺失或觀測日期欄位無效，無法判斷資料新鮮度',
+      block_formal_signals: true
+    };
+  }
+
+  const obsDate = snapshot.market_overview.observation_date;
+  const snapQualityCode = (snapshot.data_quality && snapshot.data_quality.status_code) || 'UNKNOWN';
+  const lastUpdatedAt = snapshot.generated_at || (snapshot.source && snapshot.source.latest_acquisition_time) || null;
+  const obsTimeIso = snapshot.market_overview.market_observation_time || `${obsDate}T13:30:00+08:00`;
+
+  const obsMs = Date.parse(obsTimeIso);
+  const nowMs = Date.parse(checkedAt);
+  const stalenessSeconds = (!Number.isNaN(obsMs) && !Number.isNaN(nowMs))
+    ? Math.max(0, Math.floor((nowMs - obsMs) / 1000))
+    : null;
+
+  if (snapQualityCode === 'SOURCE_OUTAGE' || snapQualityCode === 'MISSING' || snapQualityCode === 'REJECTED_LOOKAHEAD') {
+    return {
+      live_freshness_status: 'ERROR',
+      effective_quality_code: snapQualityCode,
+      snapshot_quality_code: snapQualityCode,
+      expected_trading_date: null,
+      actual_observation_date: obsDate,
+      last_updated_at: lastUpdatedAt,
+      checked_at: checkedAt,
+      staleness_seconds: stalenessSeconds,
+      calendar_context: 'UPSTREAM_SNAPSHOT_ERROR',
+      freshness_reason: `原始快照品質狀態為異常 (${snapQualityCode})`,
+      block_formal_signals: true
+    };
+  }
+
+  const calEval = evaluateFreshnessAgainstCalendar(obsDate, checkedAt, options);
+
+  // If snapshot itself was already marked STALE_DATA, never upgrade it to FRESH
+  let effectiveCode = calEval.status_code;
+  if (snapQualityCode === 'STALE_DATA' && effectiveCode === 'FRESH_VALID') {
+    effectiveCode = 'STALE_DATA';
+  }
+
+  let liveStatus = 'ERROR';
+  if (effectiveCode === 'FRESH_VALID') liveStatus = 'FRESH';
+  else if (effectiveCode === 'PENDING_CLOSE_UPDATE') liveStatus = 'PENDING_CLOSE';
+  else if (effectiveCode === 'STALE_DATA') liveStatus = 'STALE';
+  else if (effectiveCode === 'CALENDAR_COVERAGE_UNKNOWN') liveStatus = 'UNKNOWN';
+
+  return {
+    live_freshness_status: liveStatus,
+    effective_quality_code: effectiveCode,
+    snapshot_quality_code: snapQualityCode,
+    expected_trading_date: calEval.expected_trading_date,
+    actual_observation_date: obsDate,
+    last_updated_at: lastUpdatedAt,
+    checked_at: checkedAt,
+    staleness_seconds: stalenessSeconds,
+    calendar_context: calEval.calendar_context,
+    freshness_reason: calEval.freshness_reason,
+    block_formal_signals: liveStatus !== 'FRESH'
+  };
+}
+
+const TWSE_CALENDAR_EXPORTS = {
   CALENDAR_METADATA,
   DAY_TYPES,
   TWSE_NON_TRADING_ENTRIES,
@@ -254,5 +341,13 @@ module.exports = {
   toTaipeiParts,
   isTradingDay,
   getPreviousTradingDay,
-  evaluateFreshnessAgainstCalendar
+  evaluateFreshnessAgainstCalendar,
+  evaluateClientFreshness
 };
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = TWSE_CALENDAR_EXPORTS;
+}
+if (typeof window !== 'undefined') {
+  window.ME2_TWSE_CALENDAR = TWSE_CALENDAR_EXPORTS;
+}

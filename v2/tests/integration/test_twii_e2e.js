@@ -6,10 +6,16 @@
 
 const fs = require('fs');
 const path = require('path');
-const { JSDOM } = require('C:/Users/voyag/.gemini/antigravity/brain/fdb62778-5864-4992-b249-1f8c99e914e5/scratch/mermaid_check/node_modules/jsdom');
+let JSDOM;
+try {
+  ({ JSDOM } = require('jsdom'));
+} catch {
+  ({ JSDOM } = require('C:/Users/voyag/.gemini/antigravity/brain/fdb62778-5864-4992-b249-1f8c99e914e5/scratch/mermaid_check/node_modules/jsdom'));
+}
 
 const V2_ROOT = path.resolve(__dirname, '../..');
 const html = fs.readFileSync(path.join(V2_ROOT, 'prototype/index.html'), 'utf8');
+const calJs = fs.readFileSync(path.join(V2_ROOT, 'src/core/twseCalendar.js'), 'utf8');
 const regJs = fs.readFileSync(path.join(V2_ROOT, 'src/core/capabilityRegistry.js'), 'utf8');
 const mockJs = fs.readFileSync(path.join(V2_ROOT, 'prototype/mock-data/scenarios.js'), 'utf8');
 const appJs = fs.readFileSync(path.join(V2_ROOT, 'prototype/assets/app.js'), 'utf8');
@@ -42,6 +48,8 @@ function bootDashboard(mockFetchImpl) {
   const errors = [];
   window.addEventListener('error', (e) => errors.push(e.message));
 
+  window.__ME2_TEST_NOW_ISO__ = `${liveSnapObj.market_overview.observation_date}T08:00:00Z`;
+  window.eval(calJs);
   window.eval(regJs);
   window.eval(mockJs);
   window.eval(appJs);
