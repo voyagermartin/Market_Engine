@@ -1,0 +1,31 @@
+name: Schedule Bridge — Market Engine 2.0 Daily TWII Refresh
+
+# Minimal default-branch schedule bridge ONLY.
+# Contains ZERO Market Engine 2.0 business code and makes ZERO changes to Market Engine 1.0.
+# All TWII data acquisition, quality gates, Market Phase computation, and /v2/ Pages deployment
+# execute strictly from @v2-development via reusable workflow_call.
+
+on:
+  schedule:
+    # Mon-Fri 08:00 UTC = 16:00 Asia/Taipei (after TWSE close publication window)
+    - cron: "0 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: "Force rewrite snapshot & re-deploy /v2/ even if observation_date is unchanged"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  trigger-v2-twii-refresh:
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: voyagermartin/Market_Engine/.github/workflows/refresh-twii-data.yml@v2-development
+    with:
+      force_refresh: ${{ inputs.force_refresh || false }}
