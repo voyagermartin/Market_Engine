@@ -112,8 +112,12 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
   - 新增測試：**`16/16 PASS`**（Freshness Guard `10/10`、Pipeline Safety `6/6`），另實跑週末 `--skip-if-unchanged` 確認 `SKIP_UNCHANGED` 不修改檔案。
   - 既有網址：`https://voyagermartin.github.io/Market_Engine/v2/`（1.0 根目錄未受影響）。
 - **已知限制與後續觀察事項**：
-  1. **GitHub Actions 排程分支限制**：GitHub Actions 的 `on.schedule`（cron）僅於預設分支（目前為 `main`）自動觸發；在 `v2-development` 尚未核准合併或將排程放上 `main` 前，`refresh-twii-data.yml` 需透過 `workflow_dispatch` 手動觸發，待 PO 後續核准再啟用全自動每日 cron。
-  2. **靜態日曆年度維護**：`twseCalendar.js` 涵蓋至 `2026-12-31`，2027 年前須更新年度開休市表；未來臨時颱風休市仍須人工補登。
+  1. **排程橋接架構（Scheduled Trigger Bridge，2026-12-05 PO 核准）**：
+     - 為解決 GitHub Actions `on.schedule` 僅由預設分支 `main` 自動觸發之平台限制，採三層原生態 `workflow_call`（免 PAT、零 1.0 改動）：
+       - `main`：僅新增 31 行極簡排程橋接 `.github/workflows/schedule-v2-twii-refresh.yml`（週一至週五 UTC `08:00` = 台北 `16:00` + `workflow_dispatch`），直接呼叫 `voyagermartin/Market_Engine/.github/workflows/refresh-twii-data.yml@v2-development`（PR 分支 `ci/main-v2-schedule-bridge`，Commit `51694c2f99ea0b6c93c314f36571196b697438ba`，依 `main` Ruleset 須經 PO 核准 PR 合併）。
+       - `v2-development`：`.github/workflows/refresh-twii-data.yml`（Commit `b609f09`）開放 `workflow_call`，執行資料擷取、安全閘門、全套測試、僅提交 4 個快照檔，並於有更新時透過 `workflow_call` 呼叫 `@v2-development` 的 `deploy-v2-pages.yml` 與線上驗證。
+     - **手動測試與正式 Cron 驗證區分**：PO 合併 PR 後可先以 `workflow_dispatch` 驗證跨分支觸發與無新資料安全結束；正式 cron 自動觸發須於次一個台股交易日收盤後（**`2026-12-07` 週一 UTC `08:00` / 台北 `16:00` 後**）確認 GitHub Actions 出現 `event: schedule` 執行紀錄方算完成驗證。
+  2. **靜態日曆年度維護**：`twseCalendar.js` 涵蓋 `2025-01-01`～`2026-12-31`，2027 年前須更新年度開休市表；未來臨時颱風休市仍須人工補登。
   3. **`actions/deploy-pages` 偶發重試觀察**：已加入雙 Job 與 15 秒重試，後續持續觀察部署成功率。
 
 ---
