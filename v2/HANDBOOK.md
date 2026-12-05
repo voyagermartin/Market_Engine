@@ -90,6 +90,7 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
   - **測試結果**：`22/22 PASS`（TWII Pipeline 10/10、Market Phase Engine 6/6、E2E 6/6）。
   - **部署 Commit Hash**：`258f35f5bd6fcf61093fdead206e4460bfab9686`（功能實作）、`49a55b1bf9f6c965e31f0fcb20bf71f0dcfd80f7`（台股紅漲綠跌樣式調整）
   - **線上實測驗證結果**：`PASS`（Run `#47134861296` 上線驗證 LIVE / STALE / MOCK 與 1.0 根目錄保護全數通過；尚待 PO 視覺驗收）。
+  - **最新資料刷新紀錄（`2026-12-05`）**：已執行既有 `run_twii_pipeline.js` 更新至 `2026-12-04` 官方收盤（350 交易日、收盤 `40,963.46`、漲跌 `-2.57%`、`MA60: 44,724.02`、`MA240: 39,933.34`、`Dist60: -8.41%`、`Dist240: +2.58%`、`MarketPhase: CORRECTION` 連續 24 日、Commit `8fce857`）。
   - **版本聲明**：本模型為持續觀察與檢討之 v0.1 客觀規則，**不宣稱為永久正確或具未來預測保證**；本次僅為 2.0 線上 Preview 更新，尚待 PO 視覺驗收，不影響 Market Engine 1.0。
 
 ---
