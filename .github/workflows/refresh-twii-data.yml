@@ -2,9 +2,16 @@ name: Daily TWII Data Refresh (Market Engine 2.0)
 
 on:
   schedule:
-    # Mon-Fri 08:00 UTC = 16:00 Asia/Taipei (after TWSE 14:30-15:15 close publication window)
+    # Mon-Fri 08:00 UTC = 16:00 Asia/Taipei (triggered via main bridge .github/workflows/schedule-v2-twii-refresh.yml)
     - cron: "0 8 * * 1-5"
   workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: "Force rewrite snapshot even if observation_date is unchanged"
+        required: false
+        default: false
+        type: boolean
+  workflow_call:
     inputs:
       force_refresh:
         description: "Force rewrite snapshot even if observation_date is unchanged"
@@ -88,7 +95,7 @@ jobs:
           git push origin v2-development
           echo "updated=true" >> "$GITHUB_OUTPUT"
 
-  # Reuses the EXACT existing deploy-v2-pages.yml via workflow_call (no PAT needed; bypasses GITHUB_TOKEN push restriction)
+  # Reuses the EXACT existing deploy-v2-pages.yml on @v2-development via workflow_call (no PAT needed)
   deploy-pages:
     needs: refresh-twii
     if: needs.refresh-twii.outputs.updated == 'true'
@@ -96,7 +103,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: ./.github/workflows/deploy-v2-pages.yml
+    uses: voyagermartin/Market_Engine/.github/workflows/deploy-v2-pages.yml@v2-development
 
   verify-online:
     needs: [refresh-twii, deploy-pages]
