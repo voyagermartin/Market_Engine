@@ -5,22 +5,22 @@ on:
     branches:
       - v2-development
   workflow_dispatch:
+  workflow_call:
 
+# Least-privilege default at workflow level; each job declares only what it needs
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: "pages"
   cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
       - name: Checkout Market Engine 1.0 (main - Read-Only)
         uses: actions/checkout@v4
@@ -54,17 +54,21 @@ jobs:
           cp -R "_src_v2/v2/prototype/mock-data" "_site/v2/mock-data"
           cp -R "_src_v2/v2/prototype/live-data" "_site/v2/live-data"
           cp "_src_v2/v2/src/core/capabilityRegistry.js" "_site/v2/core/capabilityRegistry.js"
+          if [ -f "_src_v2/v2/src/core/twseCalendar.js" ]; then
+            cp "_src_v2/v2/src/core/twseCalendar.js" "_site/v2/core/twseCalendar.js"
+          fi
 
           # 3. Build-time isolation & SEO safety assertions
           cmp -s "_src_v1/index.html" "_site/index.html"
           grep -q 'name="robots" content="noindex, nofollow"' "_site/v2/index.html"
           test -s "_site/v2/core/capabilityRegistry.js"
           test -s "_site/v2/live-data/twii_live_snapshot.js"
+          test -s "_site/v2/live-data/twii_live_snapshot.json"
           for icon in favicon.svg favicon.ico icon-192.png icon-512.png apple-touch-icon.png; do
             test -s "_site/v2/icons/$icon"
           done
           test ! -f "_site/v2/serve.js"
-          echo "Build verification passed: 1.0 untouched at /, 2.0 isolated at /v2/ with LIVE TWII, Capability Registry, noindex & icons."
+          echo "Build verification passed: 1.0 untouched at /, 2.0 isolated at /v2/ with LIVE TWII JSON, Capability Registry, noindex & icons."
 
       - name: Setup Pages
         uses: actions/configure-pages@v5
@@ -74,6 +78,29 @@ jobs:
         with:
           path: _site
 
-      - name: Deploy to GitHub Pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages (Attempt 1)
         id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retry on transient Pages failure
+        if: steps.deployment.outcome == 'failure'
+        run: |
+          echo "Attempt 1 failed transiently; waiting 15s for GitHub Pages backend before retry..."
+          sleep 15
+
+      - name: Deploy to GitHub Pages (Attempt 2)
+        id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
