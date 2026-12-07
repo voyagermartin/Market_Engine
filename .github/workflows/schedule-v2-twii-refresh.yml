@@ -7,8 +7,11 @@ name: Schedule Bridge — Market Engine 2.0 Daily TWII Refresh
 
 on:
   schedule:
-    # Mon-Fri 08:00 UTC = 16:00 Asia/Taipei (after TWSE close publication window)
-    - cron: "0 8 * * 1-5"
+    # Off-peak dual slots to mitigate GitHub Actions top-of-hour (:00) cron drops.
+    # Slot 1: Mon-Fri 08:17 UTC = 16:17 Asia/Taipei (after TWSE close publication window)
+    - cron: "17 8 * * 1-5"
+    # Slot 2 (Backup): Mon-Fri 09:43 UTC = 17:43 Asia/Taipei (--skip-if-unchanged ensures zero-commit no-op when Slot 1 succeeds)
+    - cron: "43 9 * * 1-5"
   workflow_dispatch:
     inputs:
       force_refresh:
