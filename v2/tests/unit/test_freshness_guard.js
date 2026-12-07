@@ -141,11 +141,23 @@ function makeSnap(obsDate, snapQuality = 'FRESH_VALID') {
 
   // FG-10: Dashboard DOM test with real calendar on stale date (2026-12-07 16:00+08:00 with 12/04 snap) -> STALE + INDETERMINATE + preserves numbers
   await test('FG-10. 前端於 12/07 16:00 讀取 12/04 快照 -> 即時標示 STALE、保留原始收盤供診斷、階段降級 INDETERMINATE', async () => {
+    const staleSnapFixture = JSON.parse(JSON.stringify(liveSnap));
+    staleSnapFixture.market_overview.observation_date = '2026-12-04';
+    staleSnapFixture.market_overview.as_of_time = '2026-12-04T14:30:00+08:00';
+    staleSnapFixture.market_overview.market_observation_time = '2026-12-04T13:30:00+08:00';
+    staleSnapFixture.market_overview.close_value = 40963.46;
+    if (staleSnapFixture.data_quality) {
+      staleSnapFixture.data_quality.status_code = 'FRESH_VALID';
+    }
+    if (staleSnapFixture.market_phase) {
+      staleSnapFixture.market_phase.observation_date = '2026-12-04';
+      staleSnapFixture.market_phase.phase_code = 'CORRECTION';
+    }
     const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'http://127.0.0.1:4173/' });
     const { window } = dom;
     window.Element.prototype.scrollIntoView = () => {};
     window.__ME2_TEST_NOW_ISO__ = '2026-12-07T08:00:00Z';
-    window.fetch = async () => ({ ok: true, status: 200, json: async () => liveSnap });
+    window.fetch = async () => ({ ok: true, status: 200, json: async () => staleSnapFixture });
     window.eval(calJs);
     window.eval(regJs);
     window.eval(mockJs);
