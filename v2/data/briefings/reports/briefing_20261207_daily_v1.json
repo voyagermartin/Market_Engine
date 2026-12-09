@@ -1,0 +1,217 @@
+{
+  "id": "briefing_20261207_daily_v1",
+  "report_date": "2026-12-07",
+  "report_title": "AI 每日研究簡報｜台股重挫 5.07% 跌破年線，維持定期定額紀律、等待跨市場資料驗證機會",
+  "report_type": "DAILY_BRIEFING",
+  "report_version": "briefing-v1.0.0",
+  "executive_conclusion": "台灣加權指數於 2026-12-07 收跌 5.07% 至 38,886.28 點，同步跌破 60 日與 240 日均線，市場位階維持 CORRECTION（修正階段，連續第 25 個交易日）。因 TSM 與 0050 官方即時資料管線於 Phase 1 尚未串接，目前無法確認是否達 TSM 跌幅 >= 4.00% 之機會觸發門檻，故今日不啟動機會型佈局評估，維持長期定期定額紀律。",
+  "report_body": "## Section 1 — 今日結論與市場行動觀察\n台灣加權指數於 2026-12-07 收跌 5.07% 至 38,886.28 點，同步跌破 60 日與 240 日均線，市場位階維持 CORRECTION（修正階段，連續第 25 個交易日）。因 TSM 與 0050 官方即時資料管線於 Phase 1 尚未串接，目前無法確認是否達 TSM 跌幅 >= 4.00% 之機會觸發門檻，故今日不啟動機會型佈局評估，維持長期定期定額紀律。\n- 市場環境判斷：台股處於明確修正階段（CORRECTION），短中期趨勢顯著承壓，且已跌破年線支撐。\n- 0050 市場狀態：權值結構高度連動台股大盤，推測同步處於修正壓力區，但 0050 官方最新收盤價尚未接入管線，暫以資料缺漏標示。\n- 今日機會判斷：無法判斷（TSM 與 0050 官方行情尚未串接，暫停機會型佈局評估，不得視為一般未觸發）。\n- 今日最重要觀察：定期定額，是命運；機會型佈局，是機會。大盤單日重挫屬修正期常見波動，維持長期定期定額執行，待跨市場官方資料管線補齊並確認 TSM 跌幅門檻後再評估分批低接。\n\n## Section 2 — 0050 長期定期定額與機會型佈局\n### A. 定期定額（DCA）\n長期定期定額紀律：持續執行，絕不因市場波動而停止。\n不論大盤處於多頭、修正或跌破年線，定期定額均按既定週期持續執行，不因短期跌幅或市場情緒暫停或延後。\n### B. 機會型佈局（Opportunity Deployment）\n無法判斷（TSM 前一美股交易日收盤跌幅缺失、TSM 交易日期無法確認、0050 參考收盤價缺失），暫停機會型佈局評估，不得視為一般未觸發或補造價位。\n\n## Section 3 — 市場環境分析\n- **台灣加權指數（TWII）**（FRESH）｜已知事實：2026-12-07 官方收盤 38,886.28 點，單日變動 -5.07%；MA60 為 44,583.35（Dist60 = -12.78%），MA240 為 39,977.43（Dist240 = -2.73%）；Market Phase Engine v0.1 判定為 CORRECTION（連續 25 日）。｜AI 研究推論：收盤價已低於年線 2.73% 且季線負乖離擴大至 -12.78%，顯示市場情緒明顯轉弱，短線進入情緒宣洩與技術面尋底區間。｜對 0050 影響：0050 追蹤台灣 50 指數，與加權指數高度正相關，預期承受同步修正壓力；長期投資人可持續透過定期定額在較低位階累積單位數，不建議因短期反彈追高。\n- **美國股市（S&P 500 / Nasdaq）**（UNAVAILABLE）｜已知事實：目前 Market Engine 2.0 尚未串接美股大盤官方資料管線，無可驗證之 2026-12-04 / 12-07 收盤數值。｜AI 研究推論：在缺乏可追溯美股收盤事實前，不進行美股方向推論，亦不自行引用未經驗證之二手報價。｜對 0050 影響：美股科技權值波動常領先影響台股外資動向，待後續 Vertical Slice 接入後再納入綜合判讀。\n- **台積電 ADR（TSM）**（UNAVAILABLE）｜已知事實：目前尚未串接前一美股交易日 TSM 收盤漲跌幅資料，無法驗證是否達到 >= 4.00% 跌幅觸發門檻。｜AI 研究推論：因核心觸發因子缺漏，依投資政策嚴格標示資料不足，不得推測 TSM 漲跌幅或假裝觸發。｜對 0050 影響：TSM 為 0050 機會型佈局之唯一啟動閘門；資料未齊備前，今日不啟動 0050 階梯觀察價評估。\n- **波動率指數（VIX）**（UNAVAILABLE）｜已知事實：VIX 尚未納入 Market Engine 2.0 正式資料管線，無最新官方收盤值。｜AI 研究推論：無法從 VIX 量化評估全球避險情緒是否已達極端恐慌水位。｜對 0050 影響：缺乏恐慌溫度佐證時，對 0050 短線底部判斷應保持保留，以紀律化條件為準。\n- **iShares MSCI Taiwan ETF（EWT）**（UNAVAILABLE）｜已知事實：EWT 尚未接入正式資料管線，無法取得外資隔夜台股曝險定價。｜AI 研究推論：暫不推論外資隔夜對台灣權值股之風險偏好變化。｜對 0050 影響：EWT 與 0050 成分高度重疊，缺資料期間僅以 TWSE 正式收盤作為台灣市場基準證據。\n- **美元兌新台幣匯率（USD/TWD）**（UNAVAILABLE）｜已知事實：匯率資料管線尚未串接，無最新官方收盤匯價。｜AI 研究推論：無法驗證本波修正是否伴隨顯著外資匯出與台幣貶值壓力。｜對 0050 影響：匯率資金流向屬中短期波動輔助因子，不改變 0050 長期定期定額紀律。\n\n## Section 4 — 風險與反向證據\n- 支持目前判斷：TWII 單日下跌 5.07% 且收盤 38,886.28 低於 MA240（39,977.43），確認修正壓力持續深化。；Dist60 擴大至 -12.78%，短中期均線空頭排列風險上升，符合保守觀察立場。\n- 反向證據：季線負乖離已達 -12.78%，歷史上大幅負乖離常伴隨短線技術性反彈，過度悲觀可能錯估反彈力道。；MA60（44,583.35）目前仍高於 MA240（39,977.43），長期均線結構尚未完全轉為 BEAR（仍需連續確認條件）。\n- 市場風險：若後續交易日大盤持續位於年線下方且均線轉為死亡交叉，市場位階可能由 CORRECTION 轉入 BEAR。；單日劇烈波動期間，市場情緒容易放大雜訊，導致投資人偏離既定紀律。\n- 資料不足之處：TSM 前一美股交易日收盤跌幅尚未串接，無法驗證 0050 機會型佈局 4.00% 觸發條件。；0050 前一台股交易日官方收盤價、美股大盤、VIX、EWT、USD/TWD 均尚未串接（Phase 1 誠實揭露，不補造數值）。\n- 持續觀察變數：TWII 後續能否站回 MA240（39,977.43）之上，或觸發 Market Phase 轉為 BEAR 之 K=3 連續確認條件。；後續串接 TSM 與 0050 官方資料後，觀察 TSM 單日跌幅是否觸及 >= 4.00% 紀律門檻。\n\n## Section 5 — 今日不建議做的事\n- 不追高：切勿因盤中或隔日技術性反彈而情緒化追價。\n- 未達 TSM >= 4.00% 觸發條件或關鍵資料未齊備時，不啟動機會型佈局評估。\n- 不因市場恐慌而停止定期定額（即便單日重挫 -5.07%，長期定期定額仍持續執行）。\n- 不因單日行情劇烈波動而臨時修改既定投資紀律，亦不採用未經驗證之非官方價格替代正式收盤價。\n\n## Section 6 — 資料來源與新鮮度\n- 報告產生時間：2026-12-07T16:30:00Z\n- 報告市場觀察日期：2026-12-07\n- Engine 最後更新時間：2026-12-07T16:11:36Z\n- 資料新鮮度狀態：INCOMPLETE",
+  "report_sections": {
+    "section_1_conclusion": {
+      "summary": "台灣加權指數於 2026-12-07 收跌 5.07% 至 38,886.28 點，同步跌破 60 日與 240 日均線，市場位階維持 CORRECTION（修正階段，連續第 25 個交易日）。因 TSM 與 0050 官方即時資料管線於 Phase 1 尚未串接，目前無法確認是否達 TSM 跌幅 >= 4.00% 之機會觸發門檻，故今日不啟動機會型佈局評估，維持長期定期定額紀律。",
+      "market_environment_judgment": "台股處於明確修正階段（CORRECTION），短中期趨勢顯著承壓，且已跌破年線支撐。",
+      "etf_0050_status": "權值結構高度連動台股大盤，推測同步處於修正壓力區，但 0050 官方最新收盤價尚未接入管線，暫以資料缺漏標示。",
+      "opportunity_judgment": "無法判斷（TSM 與 0050 官方行情尚未串接，暫停機會型佈局評估，不得視為一般未觸發）。",
+      "key_takeaway": "定期定額，是命運；機會型佈局，是機會。大盤單日重挫屬修正期常見波動，維持長期定期定額執行，待跨市場官方資料管線補齊並確認 TSM 跌幅門檻後再評估分批低接。"
+    },
+    "section_2_dca_and_opportunity": {
+      "dca": {
+        "discipline_statement": "長期定期定額紀律：持續執行，絕不因市場波動而停止。",
+        "status": "ACTIVE_UNCONDITIONAL",
+        "execution_note": "不論大盤處於多頭、修正或跌破年線，定期定額均按既定週期持續執行，不因短期跌幅或市場情緒暫停或延後。"
+      },
+      "opportunity": {
+        "data_complete": false,
+        "trigger_status": "UNDETERMINED",
+        "triggered": false,
+        "tsm_prev_close_change_pct": null,
+        "tsm_trade_date": null,
+        "tsm_threshold_drop_pct": 4,
+        "etf_0050_ref_close": null,
+        "etf_0050_trade_date": null,
+        "status_message": "無法判斷（TSM 前一美股交易日收盤跌幅缺失、TSM 交易日期無法確認、0050 參考收盤價缺失），暫停機會型佈局評估，不得視為一般未觸發或補造價位。",
+        "ladder_prices": [],
+        "user_avg_cost_reference": {
+          "price": 89.47,
+          "as_of_date": "2026-11-25",
+          "note": "歷史平均成本參考（非即時持倉資訊）"
+        }
+      }
+    },
+    "section_3_market_analysis": {
+      "factors": [
+        {
+          "id": "twii",
+          "name": "台灣加權指數（TWII）",
+          "data_status": "FRESH",
+          "trade_date": "2026-12-07",
+          "source": "TWSE 官方公開行情 (MI_5MINS_HIST)",
+          "known_facts": "2026-12-07 官方收盤 38,886.28 點，單日變動 -5.07%；MA60 為 44,583.35（Dist60 = -12.78%），MA240 為 39,977.43（Dist240 = -2.73%）；Market Phase Engine v0.1 判定為 CORRECTION（連續 25 日）。",
+          "ai_inference": "收盤價已低於年線 2.73% 且季線負乖離擴大至 -12.78%，顯示市場情緒明顯轉弱，短線進入情緒宣洩與技術面尋底區間。",
+          "impact_on_0050": "0050 追蹤台灣 50 指數，與加權指數高度正相關，預期承受同步修正壓力；長期投資人可持續透過定期定額在較低位階累積單位數，不建議因短期反彈追高。"
+        },
+        {
+          "id": "us_equities",
+          "name": "美國股市（S&P 500 / Nasdaq）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "Phase 1 尚未串接官方管線",
+          "known_facts": "目前 Market Engine 2.0 尚未串接美股大盤官方資料管線，無可驗證之 2026-12-04 / 12-07 收盤數值。",
+          "ai_inference": "在缺乏可追溯美股收盤事實前，不進行美股方向推論，亦不自行引用未經驗證之二手報價。",
+          "impact_on_0050": "美股科技權值波動常領先影響台股外資動向，待後續 Vertical Slice 接入後再納入綜合判讀。"
+        },
+        {
+          "id": "tsm",
+          "name": "台積電 ADR（TSM）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "Phase 1 尚未串接官方管線",
+          "known_facts": "目前尚未串接前一美股交易日 TSM 收盤漲跌幅資料，無法驗證是否達到 >= 4.00% 跌幅觸發門檻。",
+          "ai_inference": "因核心觸發因子缺漏，依投資政策嚴格標示資料不足，不得推測 TSM 漲跌幅或假裝觸發。",
+          "impact_on_0050": "TSM 為 0050 機會型佈局之唯一啟動閘門；資料未齊備前，今日不啟動 0050 階梯觀察價評估。"
+        },
+        {
+          "id": "vix",
+          "name": "波動率指數（VIX）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "預定下階段 Vertical Slice（尚未串接）",
+          "known_facts": "VIX 尚未納入 Market Engine 2.0 正式資料管線，無最新官方收盤值。",
+          "ai_inference": "無法從 VIX 量化評估全球避險情緒是否已達極端恐慌水位。",
+          "impact_on_0050": "缺乏恐慌溫度佐證時，對 0050 短線底部判斷應保持保留，以紀律化條件為準。"
+        },
+        {
+          "id": "ewt",
+          "name": "iShares MSCI Taiwan ETF（EWT）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "Phase 1 尚未串接官方管線",
+          "known_facts": "EWT 尚未接入正式資料管線，無法取得外資隔夜台股曝險定價。",
+          "ai_inference": "暫不推論外資隔夜對台灣權值股之風險偏好變化。",
+          "impact_on_0050": "EWT 與 0050 成分高度重疊，缺資料期間僅以 TWSE 正式收盤作為台灣市場基準證據。"
+        },
+        {
+          "id": "usdtwd",
+          "name": "美元兌新台幣匯率（USD/TWD）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "Phase 1 尚未串接官方管線",
+          "known_facts": "匯率資料管線尚未串接，無最新官方收盤匯價。",
+          "ai_inference": "無法驗證本波修正是否伴隨顯著外資匯出與台幣貶值壓力。",
+          "impact_on_0050": "匯率資金流向屬中短期波動輔助因子，不改變 0050 長期定期定額紀律。"
+        }
+      ]
+    },
+    "section_4_risks_and_counter_evidence": {
+      "supporting_evidence": [
+        "TWII 單日下跌 5.07% 且收盤 38,886.28 低於 MA240（39,977.43），確認修正壓力持續深化。",
+        "Dist60 擴大至 -12.78%，短中期均線空頭排列風險上升，符合保守觀察立場。"
+      ],
+      "counter_evidence": [
+        "季線負乖離已達 -12.78%，歷史上大幅負乖離常伴隨短線技術性反彈，過度悲觀可能錯估反彈力道。",
+        "MA60（44,583.35）目前仍高於 MA240（39,977.43），長期均線結構尚未完全轉為 BEAR（仍需連續確認條件）。"
+      ],
+      "market_risks": [
+        "若後續交易日大盤持續位於年線下方且均線轉為死亡交叉，市場位階可能由 CORRECTION 轉入 BEAR。",
+        "單日劇烈波動期間，市場情緒容易放大雜訊，導致投資人偏離既定紀律。"
+      ],
+      "data_gaps": [
+        "TSM 前一美股交易日收盤跌幅尚未串接，無法驗證 0050 機會型佈局 4.00% 觸發條件。",
+        "0050 前一台股交易日官方收盤價、美股大盤、VIX、EWT、USD/TWD 均尚未串接（Phase 1 誠實揭露，不補造數值）。"
+      ],
+      "watch_variables": [
+        "TWII 後續能否站回 MA240（39,977.43）之上，或觸發 Market Phase 轉為 BEAR 之 K=3 連續確認條件。",
+        "後續串接 TSM 與 0050 官方資料後，觀察 TSM 單日跌幅是否觸及 >= 4.00% 紀律門檻。"
+      ]
+    },
+    "section_5_not_recommended_today": {
+      "items": [
+        "不追高：切勿因盤中或隔日技術性反彈而情緒化追價。",
+        "未達 TSM >= 4.00% 觸發條件或關鍵資料未齊備時，不啟動機會型佈局評估。",
+        "不因市場恐慌而停止定期定額（即便單日重挫 -5.07%，長期定期定額仍持續執行）。",
+        "不因單日行情劇烈波動而臨時修改既定投資紀律，亦不採用未經驗證之非官方價格替代正式收盤價。"
+      ]
+    },
+    "section_6_sources_and_freshness": {
+      "generated_at": "2026-12-07T16:30:00Z",
+      "market_observation_date": "2026-12-07",
+      "engine_last_updated_at": "2026-12-07T16:11:36Z",
+      "engine_data_status": "INCOMPLETE",
+      "gaps_or_delays": [
+        "TWII 已更新至 2026-12-07 官方收盤（FRESH），但 TSM / 0050 / 美股 / VIX / EWT / USD-TWD 尚未串接官方管線（UNAVAILABLE），整體跨市場證據狀態標示為 INCOMPLETE。"
+      ],
+      "sources": [
+        {
+          "asset": "TWII（台灣加權指數）",
+          "provider": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+          "actual_trade_date": "2026-12-07",
+          "status": "FRESH",
+          "note": "351 個有效交易日，SHA-256 驗證通過"
+        },
+        {
+          "asset": "0050（元大台灣50）",
+          "provider": "尚未串接（待後續資料管線）",
+          "actual_trade_date": null,
+          "status": "UNAVAILABLE",
+          "note": "Phase 1 不補造收盤價；機會型階梯價位維持鎖定"
+        },
+        {
+          "asset": "TSM（台積電 ADR）",
+          "provider": "尚未串接（待後續資料管線）",
+          "actual_trade_date": null,
+          "status": "UNAVAILABLE",
+          "note": "無法驗證 >= 4.00% 觸發門檻"
+        },
+        {
+          "asset": "US Equities / VIX / EWT / USD-TWD",
+          "provider": "尚未串接（待後續 Vertical Slice）",
+          "actual_trade_date": null,
+          "status": "UNAVAILABLE",
+          "note": "誠實揭露缺漏，不推估數值"
+        }
+      ]
+    }
+  },
+  "market_observation_date": "2026-12-07",
+  "generated_at": "2026-12-07T16:30:00Z",
+  "source_metadata": [
+    {
+      "asset": "TWII（台灣加權指數）",
+      "provider": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+      "actual_trade_date": "2026-12-07",
+      "status": "FRESH",
+      "note": "351 個有效交易日，SHA-256 驗證通過"
+    },
+    {
+      "asset": "0050（元大台灣50）",
+      "provider": "尚未串接（待後續資料管線）",
+      "actual_trade_date": null,
+      "status": "UNAVAILABLE",
+      "note": "Phase 1 不補造收盤價；機會型階梯價位維持鎖定"
+    },
+    {
+      "asset": "TSM（台積電 ADR）",
+      "provider": "尚未串接（待後續資料管線）",
+      "actual_trade_date": null,
+      "status": "UNAVAILABLE",
+      "note": "無法驗證 >= 4.00% 觸發門檻"
+    },
+    {
+      "asset": "US Equities / VIX / EWT / USD-TWD",
+      "provider": "尚未串接（待後續 Vertical Slice）",
+      "actual_trade_date": null,
+      "status": "UNAVAILABLE",
+      "note": "誠實揭露缺漏，不推估數值"
+    }
+  ],
+  "engine_data_status": "INCOMPLETE",
+  "engine_last_updated_at": "2026-12-07T16:11:36Z",
+  "report_status": "PUBLISHED",
+  "created_at": "2026-12-09T13:32:18.769Z",
+  "updated_at": "2026-12-09T13:32:18.769Z",
+  "policy_compliance": {
+    "passed": true,
+    "policy_version": "me2-policy-v1.1.0",
+    "checked_at": "2026-12-09T13:32:18.769Z"
+  }
+}

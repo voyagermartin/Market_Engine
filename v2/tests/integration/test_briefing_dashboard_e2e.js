@@ -1,0 +1,257 @@
+/**
+ * MARKET ENGINE 2.0 — AI Daily Briefing Dashboard, API & Freshness E2E Tests (§7B & §7D)
+ * Verifies:
+ * - Decision-First continuous reading layout (all 6 fixed sections visible, zero accordions/tabs hiding content)
+ * - Real HTTP API (/api/briefings, /api/briefings/latest, /api/briefings/:id, POST /api/briefings policy 422 guard)
+ * - Historical report switching (2026-12-07 <-> 2026-12-04)
+ * - All 4 Freshness states: FRESH, STALE, INCOMPLETE, UNAVAILABLE
+ * - Triggered 0050 NT$0.05 ladder rendering vs. locked non-triggered state
+ */
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+let JSDOM;
+try {
+  ({ JSDOM } = require('jsdom'));
+} catch {
+  ({ JSDOM } = require('C:/Users/voyag/.gemini/antigravity/brain/fdb62778-5864-4992-b249-1f8c99e914e5/scratch/mermaid_check/node_modules/jsdom'));
+}
+
+const { createServer } = require('../../prototype/serve');
+const { BriefingStore } = require('../../src/briefing/briefingStore');
+const { evaluate0050Opportunity } = require('../../src/briefing/briefingSchema');
+const { createReport20261207, createReport20261204 } = require('../../scripts/seed_briefing_reports');
+
+const V2_ROOT = path.resolve(__dirname, '../..');
+const html = fs.readFileSync(path.join(V2_ROOT, 'prototype/index.html'), 'utf8');
+const calJs = fs.readFileSync(path.join(V2_ROOT, 'src/core/twseCalendar.js'), 'utf8');
+const regJs = fs.readFileSync(path.join(V2_ROOT, 'src/core/capabilityRegistry.js'), 'utf8');
+const bSchemaJs = fs.readFileSync(path.join(V2_ROOT, 'src/briefing/briefingSchema.js'), 'utf8');
+const bPolicyJs = fs.readFileSync(path.join(V2_ROOT, 'src/briefing/policyGuard.js'), 'utf8');
+const mockJs = fs.readFileSync(path.join(V2_ROOT, 'prototype/mock-data/scenarios.js'), 'utf8');
+const appJs = fs.readFileSync(path.join(V2_ROOT, 'prototype/assets/app.js'), 'utf8');
+
+let passed = 0;
+let failed = 0;
+
+async function runCase(name, fn) {
+  try {
+    await fn();
+    passed++;
+    console.log(`[PASS] ${name}`);
+  } catch (err) {
+    failed++;
+    console.error(`[FAIL] ${name}: ${err.message}`);
+  }
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+(async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'me2-briefing-e2e-'));
+  const testStore = new BriefingStore({ dataDir: tmpDir });
+  testStore.saveReport(createReport20261204());
+  testStore.saveReport(createReport20261207());
+
+  const server = createServer(testStore);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+
+  try {
+    // BE-1: HTTP API read & policy rejection on POST
+    await runCase('BE-1. Briefing REST API 支援最新／歷史讀取，且 POST 違規報告回傳 HTTP 422', async () => {
+      const listRes = await fetch(`${baseUrl}/api/briefings`);
+      assert(listRes.status === 200, `Expected 200, got ${listRes.status}`);
+      const listJson = await listRes.json();
+      assert(listJson.count === 2 && listJson.reports[0].id === 'briefing_20261207_daily_v1', 'List order correct');
+
+      const latestRes = await fetch(`${baseUrl}/api/briefings/latest`);
+      assert(latestRes.status === 200, 'Latest 200');
+      const latestJson = await latestRes.json();
+      assert(latestJson.report_date === '2026-12-07', 'Latest date 2026-12-07');
+
+      const histRes = await fetch(`${baseUrl}/api/briefings/briefing_20261204_daily_v1`);
+      assert(histRes.status === 200, 'Historical 200');
+      const histJson = await histRes.json();
+      assert(histJson.report_date === '2026-12-04', 'Historical date 2026-12-04');
+
+      // POST violating report (sell advice) -> HTTP 422
+      const badReport = createReport20261207();
+      badReport.id = 'briefing_bad_sell_test';
+      badReport.report_date = '2026-12-08';
+      badReport.executive_conclusion = '建議立即賣出 0050 並執行停損。';
+      const postRes = await fetch(`${baseUrl}/api/briefings`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(badReport)
+      });
+      assert(postRes.status === 422, `Expected 422 for policy violation, got ${postRes.status}`);
+      const postErr = await postRes.json();
+      assert(postErr.error === 'POLICY_VIOLATION', `Expected POLICY_VIOLATION, got ${postErr.error}`);
+    });
+
+    // BE-2: Dashboard Decision-First continuous reading (all 6 sections, zero accordions/tabs)
+    await runCase('BE-2. 首頁直接呈現完整 6 段報告（無 Accordion / 無 Tabs 隱藏內容）且位於證據區上方', async () => {
+      const dom = new JSDOM(html, { runScripts: 'outside-only', url: `${baseUrl}/` });
+      const { window } = dom;
+      window.Element.prototype.scrollIntoView = () => {};
+      window.__ME2_TEST_NOW_ISO__ = '2026-12-07T08:30:00Z';
+      window.fetch = (u, opts) => fetch(new URL(u, baseUrl).href, opts);
+      const errors = [];
+      window.addEventListener('error', (e) => errors.push(e.message));
+
+      window.eval(calJs);
+      window.eval(regJs);
+      window.eval(bSchemaJs);
+      window.eval(bPolicyJs);
+      window.eval(mockJs);
+      window.eval(appJs);
+      await new Promise((r) => setTimeout(r, 80));
+
+      const doc = window.document;
+      const briefingEl = doc.getElementById('ai-daily-briefing');
+      const evidenceEl = doc.querySelector('main.dashboard-grid');
+      assert(briefingEl && evidenceEl, 'Both briefing and evidence sections exist');
+      assert(
+        Boolean(briefingEl.compareDocumentPosition(evidenceEl) & 4),
+        'AI Daily Briefing MUST appear above quantitative evidence grid (Decision-First)'
+      );
+      assert(briefingEl.querySelectorAll('details, .accordion-list, [role="tablist"]').length === 0, 'Briefing MUST NOT use accordions or tabs');
+
+      ['briefing-sec-1', 'briefing-sec-2', 'briefing-sec-3', 'briefing-sec-4', 'briefing-sec-5', 'briefing-sec-6'].forEach((id) => {
+        const sec = doc.getElementById(id);
+        assert(sec && !sec.classList.contains('hidden'), `Section ${id} must be visible without clicking`);
+      });
+
+      assert(doc.getElementById('briefing-report-date').textContent === '2026-12-07', 'Shows 2026-12-07 report');
+      assert(
+        doc.getElementById('briefing-dca-statement').textContent === '長期定期定額紀律：持續執行，絕不因市場波動而停止。',
+        'Fixed DCA statement rendered'
+      );
+      assert(
+        doc.getElementById('briefing-opp-badge').textContent.includes('UNDETERMINED'),
+        'Missing TSM/0050 data must render UNDETERMINED badge (not NOT_TRIGGERED)'
+      );
+      assert(
+        doc.getElementById('briefing-opp-status').textContent.includes('無法判斷'),
+        'Missing TSM/0050 data must state 無法判斷'
+      );
+      assert(doc.getElementById('briefing-s3-factors').children.length === 6, 'All 6 market factors rendered');
+      assert(errors.length === 0, `JS errors: ${errors.join('; ')}`);
+
+      // Test switching to historical report (2026-12-04)
+      const sel = doc.getElementById('briefing-history-select');
+      assert(sel.options.length === 2, 'History selector lists both reports');
+      sel.value = 'briefing_20261204_daily_v1';
+      sel.dispatchEvent(new window.Event('change'));
+      await new Promise((r) => setTimeout(r, 60));
+      assert(doc.getElementById('briefing-report-date').textContent === '2026-12-04', 'Switched to historical 2026-12-04 report');
+      assert(doc.getElementById('briefing-s1-summary').textContent.includes('40,963.46'), 'Historical 12/04 content rendered');
+    });
+
+    // BE-3: All 4 Freshness States (FRESH, STALE, INCOMPLETE, UNAVAILABLE) render honestly
+    await runCase('BE-3. 四種資料新鮮度狀態（FRESH / STALE / INCOMPLETE / UNAVAILABLE）皆誠實呈現', async () => {
+      const dom = new JSDOM(html, { runScripts: 'outside-only', url: `${baseUrl}/` });
+      const { window } = dom;
+      window.Element.prototype.scrollIntoView = () => {};
+      window.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+      window.eval(calJs);
+      window.eval(regJs);
+      window.eval(bSchemaJs);
+      window.eval(bPolicyJs);
+      window.eval(mockJs);
+      window.eval(appJs);
+      await new Promise((r) => setTimeout(r, 40));
+
+      const doc = window.document;
+      const hook = window.__ME2_TEST__;
+
+      // 1. FRESH
+      const freshRep = createReport20261207();
+      freshRep.engine_data_status = 'FRESH';
+      freshRep.report_sections.section_6_sources_and_freshness.engine_data_status = 'FRESH';
+      freshRep.report_sections.section_6_sources_and_freshness.gaps_or_delays = [];
+      hook.renderBriefingReport(freshRep, { live_freshness_status: 'FRESH', reason: '' });
+      assert(doc.getElementById('briefing-freshness-badge').textContent.includes('FRESH'), 'Badge shows FRESH');
+
+      // 2. STALE (live engine STALE overrides FRESH report honestly!)
+      hook.renderBriefingReport(freshRep, { live_freshness_status: 'STALE', reason: 'TWII 落後前一交易日' });
+      assert(doc.getElementById('briefing-freshness-badge').textContent.includes('STALE'), 'Badge downgrades to STALE');
+      assert(doc.getElementById('briefing-freshness-notice').textContent.includes('STALE'), 'Notice discloses STALE');
+
+      // 3. INCOMPLETE
+      const incRep = createReport20261207();
+      hook.renderBriefingReport(incRep, { live_freshness_status: 'FRESH', reason: '' });
+      assert(doc.getElementById('briefing-freshness-badge').textContent.includes('INCOMPLETE'), 'Badge shows INCOMPLETE');
+
+      // 4. UNAVAILABLE (null report)
+      hook.renderBriefingReport(null, { live_freshness_status: 'ERROR', reason: '端點中斷' });
+      assert(doc.getElementById('briefing-freshness-badge').textContent.includes('UNAVAILABLE'), 'Badge shows UNAVAILABLE');
+      assert(doc.getElementById('briefing-s1-summary').textContent.includes('無法做出可靠研究結論'), 'UNAVAILABLE honest disclaimer');
+    });
+
+    // BE-4: Triggered 0050 Opportunity Ladder renders exact NT$0.05 ticks in DOM
+    await runCase('BE-4. TSM 達 -4.00% 觸發條件時，前端正確渲染 4%/5%/6%/7%/9.5% 之 NT$0.05 階梯觀察價表', async () => {
+      const dom = new JSDOM(html, { runScripts: 'outside-only', url: `${baseUrl}/` });
+      const { window } = dom;
+      window.Element.prototype.scrollIntoView = () => {};
+      window.fetch = async () => ({ ok: false, status: 404, json: async () => ({}) });
+      window.eval(calJs);
+      window.eval(regJs);
+      window.eval(bSchemaJs);
+      window.eval(bPolicyJs);
+      window.eval(mockJs);
+      window.eval(appJs);
+      await new Promise((r) => setTimeout(r, 30));
+
+      const rep = createReport20261207();
+      rep.report_sections.section_2_dca_and_opportunity.opportunity = evaluate0050Opportunity({
+        tsmPrevCloseChangePct: -4.85,
+        tsmTradeDate: '2026-12-06',
+        etf0050RefClose: 192.35,
+        etf0050TradeDate: '2026-12-07'
+      });
+      window.__ME2_TEST__.renderBriefingReport(rep, { live_freshness_status: 'FRESH', reason: '' });
+
+      const doc = window.document;
+      assert(doc.getElementById('briefing-opp-badge').textContent.includes('TRIGGERED'), 'Opportunity badge shows TRIGGERED');
+      const rows = doc.querySelectorAll('#briefing-opp-ladder-wrap tbody tr');
+      assert(rows.length === 5, `Expected 5 ladder rows, got ${rows.length}`);
+      const wrapText = doc.getElementById('briefing-opp-ladder-wrap').textContent;
+      ['-4%', '-5%', '-6%', '-7%', '-9.5%', 'NT$184.65', 'NT$182.75', 'NT$180.80', 'NT$178.90', 'NT$174.10'].forEach((tok) => {
+        assert(wrapText.includes(tok), `Ladder table missing ${tok}`);
+      });
+
+      // Also verify NOT_TRIGGERED and INCOMPLETE badges render clearly
+      rep.report_sections.section_2_dca_and_opportunity.opportunity = evaluate0050Opportunity({
+        tsmPrevCloseChangePct: -3.99,
+        tsmTradeDate: '2026-12-06',
+        etf0050RefClose: 192.35,
+        etf0050TradeDate: '2026-12-07'
+      });
+      window.__ME2_TEST__.renderBriefingReport(rep, { live_freshness_status: 'FRESH', reason: '' });
+      assert(doc.getElementById('briefing-opp-badge').textContent.includes('NOT_TRIGGERED'), 'Must render NOT_TRIGGERED badge');
+      assert(doc.getElementById('briefing-opp-status').textContent.includes('未觸發，不啟動機會型佈局評估。'), 'Must render fixed not-triggered text');
+
+      rep.report_sections.section_2_dca_and_opportunity.opportunity = evaluate0050Opportunity({
+        tsmPrevCloseChangePct: -4.5,
+        tsmTradeDate: '2026-12-06',
+        etf0050RefClose: null,
+        etf0050TradeDate: null
+      });
+      window.__ME2_TEST__.renderBriefingReport(rep, { live_freshness_status: 'FRESH', reason: '' });
+      assert(doc.getElementById('briefing-opp-badge').textContent.includes('INCOMPLETE'), 'Must render INCOMPLETE badge');
+      assert(doc.getElementById('briefing-opp-status').textContent.includes('無法計算階梯價格'), 'Must render 無法計算階梯價格');
+    });
+  } finally {
+    server.close();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
+
+  console.log(`\nBriefing Dashboard & API E2E Test Summary: ${passed}/${passed + failed} PASSED, ${failed} FAILED`);
+  process.exit(failed === 0 ? 0 : 1);
+})();

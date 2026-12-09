@@ -1,0 +1,182 @@
+{
+  "id": "briefing_20261204_daily_v1",
+  "report_date": "2026-12-04",
+  "report_title": "AI 每日研究簡報｜台股修正回測年線支撐（-2.57%），定期定額持續執行",
+  "report_type": "DAILY_BRIEFING",
+  "report_version": "briefing-v1.0.0",
+  "executive_conclusion": "台灣加權指數於 2026-12-04 收跌 2.57% 至 40,963.46 點，季線負乖離擴大至 -8.41%，但仍守於年線（39,933.34）上方 +2.58%，市場位階維持 CORRECTION（連續第 24 個交易日）。因 TSM 與 0050 官方管線尚未串接，未啟動機會型佈局評估，維持長期定期定額持續執行。",
+  "report_body": "## Section 1 — 今日結論與市場行動觀察\n台灣加權指數於 2026-12-04 收跌 2.57% 至 40,963.46 點，季線負乖離擴大至 -8.41%，但仍守於年線（39,933.34）上方 +2.58%，市場位階維持 CORRECTION（連續第 24 個交易日）。因 TSM 與 0050 官方管線尚未串接，未啟動機會型佈局評估，維持長期定期定額持續執行。\n- 市場環境判斷：台股處於修正階段（CORRECTION），短中期動能偏弱但年線仍具技術支撐。\n- 0050 市場狀態：隨台股大盤同步回檔整理，0050 官方即時收盤價尚未串接，以資料不足誠實標示。\n- 今日機會判斷：無法判斷（TSM 與 0050 官方行情尚未串接，暫停機會型佈局評估，不得視為一般未觸發）。\n- 今日最重要觀察：修正期保持耐心與紀律：定期定額照常執行，不因盤面震盪自行改變觸發門檻。\n\n## Section 2 — 0050 長期定期定額與機會型佈局\n### A. 定期定額（DCA）\n長期定期定額紀律：持續執行，絕不因市場波動而停止。\n定期定額為長期累積紀律，不受單週回檔影響，持續按既定節奏執行。\n### B. 機會型佈局（Opportunity Deployment）\n無法判斷（TSM 前一美股交易日收盤跌幅缺失、TSM 交易日期無法確認、0050 參考收盤價缺失），暫停機會型佈局評估，不得視為一般未觸發或補造價位。\n\n## Section 3 — 市場環境分析\n- **台灣加權指數（TWII）**（FRESH）｜已知事實：2026-12-04 官方收盤 40,963.46 點，單日變動 -2.57%；MA60 為 44,724.02（Dist60 = -8.41%），MA240 為 39,933.34（Dist240 = +2.58%）；Market Phase 判定為 CORRECTION（連續 24 日）。｜AI 研究推論：大盤雖仍守住年線，但距離年線緩衝空間已縮小至 +2.58%，短期回測年線風險升高。｜對 0050 影響：0050 預期隨台股權值回測中期支撐，對長期定期定額而言屬於正常成本平滑區間。\n- **美國股市（S&P 500 / Nasdaq）**（UNAVAILABLE）｜已知事實：尚未串接美股大盤官方資料管線。｜AI 研究推論：資料缺漏下不作方向性猜測。｜對 0050 影響：待後續資料管線補齊後納入判讀。\n- **台積電 ADR（TSM）**（UNAVAILABLE）｜已知事實：尚未串接 TSM 收盤資料。｜AI 研究推論：無法驗證是否觸發 >= 4.00% 條件。｜對 0050 影響：依紀律維持未觸發，不啟動機會型佈局評估。\n- **波動率指數（VIX）**（UNAVAILABLE）｜已知事實：尚未串接 VIX 官方管線。｜AI 研究推論：暫無波動率量化佐證。｜對 0050 影響：維持紀律判讀，不猜測情緒極值。\n- **iShares MSCI Taiwan ETF（EWT）**（UNAVAILABLE）｜已知事實：尚未串接 EWT 官方管線。｜AI 研究推論：暫無隔夜外資定價資料。｜對 0050 影響：以 TWSE 正式收盤作為主要觀察依據。\n- **美元兌新台幣匯率（USD/TWD）**（UNAVAILABLE）｜已知事實：尚未串接匯率管線。｜AI 研究推論：暫無匯率資金流佐證。｜對 0050 影響：不影響長期定期定額紀律。\n\n## Section 4 — 風險與反向證據\n- 支持目前判斷：TWII 連續 24 個交易日維持 CORRECTION，且單日回檔 -2.57%，修正結構尚未結束。\n- 反向證據：收盤仍高於年線（+2.58%），長期多頭結構尚未遭到完全破壞。\n- 市場風險：年線支撐緩衝僅餘 2.58%，若次一交易日續弱將面臨跌破年線壓力。\n- 資料不足之處：TSM、0050、美股、VIX、EWT、USD/TWD 尚未接入官方即時資料管線。\n- 持續觀察變數：TWII 年線（39,933.34）守穩與否。\n\n## Section 5 — 今日不建議做的事\n- 不追高，亦不因回檔恐慌而停止定期定額。\n- 未確認 TSM 跌幅 >= 4.00% 前，不啟動 0050 機會型佈局評估。\n\n## Section 6 — 資料來源與新鮮度\n- 報告產生時間：2026-12-05T10:00:00Z\n- 報告市場觀察日期：2026-12-04\n- Engine 最後更新時間：2026-12-05T09:51:12Z\n- 資料新鮮度狀態：INCOMPLETE",
+  "report_sections": {
+    "section_1_conclusion": {
+      "summary": "台灣加權指數於 2026-12-04 收跌 2.57% 至 40,963.46 點，季線負乖離擴大至 -8.41%，但仍守於年線（39,933.34）上方 +2.58%，市場位階維持 CORRECTION（連續第 24 個交易日）。因 TSM 與 0050 官方管線尚未串接，未啟動機會型佈局評估，維持長期定期定額持續執行。",
+      "market_environment_judgment": "台股處於修正階段（CORRECTION），短中期動能偏弱但年線仍具技術支撐。",
+      "etf_0050_status": "隨台股大盤同步回檔整理，0050 官方即時收盤價尚未串接，以資料不足誠實標示。",
+      "opportunity_judgment": "無法判斷（TSM 與 0050 官方行情尚未串接，暫停機會型佈局評估，不得視為一般未觸發）。",
+      "key_takeaway": "修正期保持耐心與紀律：定期定額照常執行，不因盤面震盪自行改變觸發門檻。"
+    },
+    "section_2_dca_and_opportunity": {
+      "dca": {
+        "discipline_statement": "長期定期定額紀律：持續執行，絕不因市場波動而停止。",
+        "status": "ACTIVE_UNCONDITIONAL",
+        "execution_note": "定期定額為長期累積紀律，不受單週回檔影響，持續按既定節奏執行。"
+      },
+      "opportunity": {
+        "data_complete": false,
+        "trigger_status": "UNDETERMINED",
+        "triggered": false,
+        "tsm_prev_close_change_pct": null,
+        "tsm_trade_date": null,
+        "tsm_threshold_drop_pct": 4,
+        "etf_0050_ref_close": null,
+        "etf_0050_trade_date": null,
+        "status_message": "無法判斷（TSM 前一美股交易日收盤跌幅缺失、TSM 交易日期無法確認、0050 參考收盤價缺失），暫停機會型佈局評估，不得視為一般未觸發或補造價位。",
+        "ladder_prices": [],
+        "user_avg_cost_reference": {
+          "price": 89.47,
+          "as_of_date": "2026-11-25",
+          "note": "歷史平均成本參考（非即時持倉資訊）"
+        }
+      }
+    },
+    "section_3_market_analysis": {
+      "factors": [
+        {
+          "id": "twii",
+          "name": "台灣加權指數（TWII）",
+          "data_status": "FRESH",
+          "trade_date": "2026-12-04",
+          "source": "TWSE 官方公開行情 (MI_5MINS_HIST)",
+          "known_facts": "2026-12-04 官方收盤 40,963.46 點，單日變動 -2.57%；MA60 為 44,724.02（Dist60 = -8.41%），MA240 為 39,933.34（Dist240 = +2.58%）；Market Phase 判定為 CORRECTION（連續 24 日）。",
+          "ai_inference": "大盤雖仍守住年線，但距離年線緩衝空間已縮小至 +2.58%，短期回測年線風險升高。",
+          "impact_on_0050": "0050 預期隨台股權值回測中期支撐，對長期定期定額而言屬於正常成本平滑區間。"
+        },
+        {
+          "id": "us_equities",
+          "name": "美國股市（S&P 500 / Nasdaq）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "Phase 1 尚未串接官方管線",
+          "known_facts": "尚未串接美股大盤官方資料管線。",
+          "ai_inference": "資料缺漏下不作方向性猜測。",
+          "impact_on_0050": "待後續資料管線補齊後納入判讀。"
+        },
+        {
+          "id": "tsm",
+          "name": "台積電 ADR（TSM）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "Phase 1 尚未串接官方管線",
+          "known_facts": "尚未串接 TSM 收盤資料。",
+          "ai_inference": "無法驗證是否觸發 >= 4.00% 條件。",
+          "impact_on_0050": "依紀律維持未觸發，不啟動機會型佈局評估。"
+        },
+        {
+          "id": "vix",
+          "name": "波動率指數（VIX）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "尚未串接",
+          "known_facts": "尚未串接 VIX 官方管線。",
+          "ai_inference": "暫無波動率量化佐證。",
+          "impact_on_0050": "維持紀律判讀，不猜測情緒極值。"
+        },
+        {
+          "id": "ewt",
+          "name": "iShares MSCI Taiwan ETF（EWT）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "尚未串接",
+          "known_facts": "尚未串接 EWT 官方管線。",
+          "ai_inference": "暫無隔夜外資定價資料。",
+          "impact_on_0050": "以 TWSE 正式收盤作為主要觀察依據。"
+        },
+        {
+          "id": "usdtwd",
+          "name": "美元兌新台幣匯率（USD/TWD）",
+          "data_status": "UNAVAILABLE",
+          "trade_date": null,
+          "source": "尚未串接",
+          "known_facts": "尚未串接匯率管線。",
+          "ai_inference": "暫無匯率資金流佐證。",
+          "impact_on_0050": "不影響長期定期定額紀律。"
+        }
+      ]
+    },
+    "section_4_risks_and_counter_evidence": {
+      "supporting_evidence": [
+        "TWII 連續 24 個交易日維持 CORRECTION，且單日回檔 -2.57%，修正結構尚未結束。"
+      ],
+      "counter_evidence": [
+        "收盤仍高於年線（+2.58%），長期多頭結構尚未遭到完全破壞。"
+      ],
+      "market_risks": [
+        "年線支撐緩衝僅餘 2.58%，若次一交易日續弱將面臨跌破年線壓力。"
+      ],
+      "data_gaps": [
+        "TSM、0050、美股、VIX、EWT、USD/TWD 尚未接入官方即時資料管線。"
+      ],
+      "watch_variables": [
+        "TWII 年線（39,933.34）守穩與否。"
+      ]
+    },
+    "section_5_not_recommended_today": {
+      "items": [
+        "不追高，亦不因回檔恐慌而停止定期定額。",
+        "未確認 TSM 跌幅 >= 4.00% 前，不啟動 0050 機會型佈局評估。"
+      ]
+    },
+    "section_6_sources_and_freshness": {
+      "generated_at": "2026-12-05T10:00:00Z",
+      "market_observation_date": "2026-12-04",
+      "engine_last_updated_at": "2026-12-05T09:51:12Z",
+      "engine_data_status": "INCOMPLETE",
+      "gaps_or_delays": [
+        "TWII 為 2026-12-04 官方收盤（FRESH），其餘跨市場資料尚未串接（UNAVAILABLE）。"
+      ],
+      "sources": [
+        {
+          "asset": "TWII（台灣加權指數）",
+          "provider": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+          "actual_trade_date": "2026-12-04",
+          "status": "FRESH",
+          "note": "350 個有效交易日歷史快照"
+        },
+        {
+          "asset": "0050 / TSM / US / VIX / EWT / USD-TWD",
+          "provider": "尚未串接",
+          "actual_trade_date": null,
+          "status": "UNAVAILABLE",
+          "note": "Phase 1 歷史歸檔紀錄"
+        }
+      ]
+    }
+  },
+  "market_observation_date": "2026-12-04",
+  "generated_at": "2026-12-05T10:00:00Z",
+  "source_metadata": [
+    {
+      "asset": "TWII（台灣加權指數）",
+      "provider": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+      "actual_trade_date": "2026-12-04",
+      "status": "FRESH",
+      "note": "350 個有效交易日歷史快照"
+    },
+    {
+      "asset": "0050 / TSM / US / VIX / EWT / USD-TWD",
+      "provider": "尚未串接",
+      "actual_trade_date": null,
+      "status": "UNAVAILABLE",
+      "note": "Phase 1 歷史歸檔紀錄"
+    }
+  ],
+  "engine_data_status": "INCOMPLETE",
+  "engine_last_updated_at": "2026-12-05T09:51:12Z",
+  "report_status": "ARCHIVED",
+  "created_at": "2026-12-09T13:32:18.746Z",
+  "updated_at": "2026-12-09T13:32:18.746Z",
+  "policy_compliance": {
+    "passed": true,
+    "policy_version": "me2-policy-v1.1.0",
+    "checked_at": "2026-12-09T13:32:18.746Z"
+  }
+}

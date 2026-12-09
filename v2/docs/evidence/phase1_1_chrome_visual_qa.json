@@ -1,0 +1,120 @@
+{
+  "verified_at": "2026-12-09T13:34:14.989Z",
+  "browser": "Google Chrome Headless (Real CDP)",
+  "target_url": "http://127.0.0.1:4173/",
+  "console_errors": [],
+  "runtime_exceptions": [],
+  "failed_requests": [],
+  "desktop_1440": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "scrollWidth": 1425,
+    "horizontalOverflow": false,
+    "briefingAboveEvidence": true,
+    "accordionsOrTabsInBriefing": 0,
+    "reportDate": "2026-12-07",
+    "obsDate": "2026-12-07",
+    "freshnessBadge": "INCOMPLETE · 部分市場資料缺漏",
+    "dcaText": "長期定期定額紀律：持續執行，絕不因市場波動而停止。",
+    "oppBadge": "UNDETERMINED · 無法判斷",
+    "oppStatus": "無法判斷（TSM 前一美股交易日收盤跌幅缺失、TSM 交易日期無法確認、0050 參考收盤價缺失），暫停機會型佈局評估，不得視為一般未觸發或補造價位。",
+    "factorCount": 6,
+    "historyCount": 2,
+    "liveTwiiClose": "—",
+    "sections": [
+      {
+        "id": "briefing-sec-1",
+        "visible": true,
+        "height": 449
+      },
+      {
+        "id": "briefing-sec-2",
+        "visible": true,
+        "height": 439
+      },
+      {
+        "id": "briefing-sec-3",
+        "visible": true,
+        "height": 909
+      },
+      {
+        "id": "briefing-sec-4",
+        "visible": true,
+        "height": 560
+      },
+      {
+        "id": "briefing-sec-5",
+        "visible": true,
+        "height": 216
+      },
+      {
+        "id": "briefing-sec-6",
+        "visible": true,
+        "height": 418
+      }
+    ]
+  },
+  "historical_switching": {
+    "switchedTo1204": {
+      "reportDate": "2026-12-04",
+      "summaryHas1204Close": true
+    },
+    "restoredTo1207": "2026-12-07"
+  },
+  "four_freshness_and_opportunity_states": {
+    "FRESH_TRIGGERED": {
+      "freshness": "FRESH · 資料新鮮完整",
+      "oppBadge": "TRIGGERED · 正式觸發（可評估階梯價）",
+      "ladderRows": 5
+    },
+    "STALE_NOT_TRIGGERED": {
+      "freshness": "STALE · 底層市場資料過期",
+      "oppBadge": "NOT_TRIGGERED · 資料完整，未觸發"
+    },
+    "INCOMPLETE": {
+      "freshness": "INCOMPLETE · 部分市場資料缺漏",
+      "oppBadge": "INCOMPLETE · 無法計算階梯價格"
+    },
+    "UNAVAILABLE": {
+      "freshness": "UNAVAILABLE · 報告無法取得",
+      "oppBadge": "UNDETERMINED · 無法判斷"
+    }
+  },
+  "mobile_390": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "scrollWidth": 390,
+    "horizontalOverflow": false,
+    "allSectionsVisible": true,
+    "sections": [
+      {
+        "id": "briefing-sec-1",
+        "visible": true
+      },
+      {
+        "id": "briefing-sec-2",
+        "visible": true
+      },
+      {
+        "id": "briefing-sec-3",
+        "visible": true
+      },
+      {
+        "id": "briefing-sec-4",
+        "visible": true
+      },
+      {
+        "id": "briefing-sec-5",
+        "visible": true
+      },
+      {
+        "id": "briefing-sec-6",
+        "visible": true
+      }
+    ]
+  }
+}
