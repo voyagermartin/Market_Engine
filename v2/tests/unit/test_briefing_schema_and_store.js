@@ -67,7 +67,7 @@ try {
 
     const loaded = store.getReportById(saved.id);
     assert(loaded.report_body === r04.report_body, 'Full report_body preserved without truncation');
-    assert(Object.keys(loaded.report_sections).length === 6, 'All 6 fixed sections preserved');
+    assert(Object.keys(loaded.report_sections).length === 5, 'All 5 Action-First fixed sections preserved');
   });
 
   // BS-3: Multiple reports stored independently & historical lookup works in descending date order
@@ -103,11 +103,11 @@ try {
   test('BS-5. Schema 驗證攔截非法 engine_data_status 與缺漏段落', () => {
     const bad = createReport20261207();
     bad.engine_data_status = 'OPTIMISTIC_GUESS';
-    delete bad.report_sections.section_5_not_recommended_today;
+    delete bad.report_sections.section_5_data_quality_and_sources;
     const res = validateBriefingSchema(bad);
     assert(!res.valid, 'Invalid report must fail schema validation');
     assert(res.errors.some((e) => e.includes('engine_data_status')), 'Must flag invalid engine_data_status');
-    assert(res.errors.some((e) => e.includes('section_5_not_recommended_today')), 'Must flag missing section 5');
+    assert(res.errors.some((e) => e.includes('section_5_data_quality_and_sources')), 'Must flag missing section 5');
   });
 } finally {
   fs.rmSync(tmpDir, { recursive: true, force: true });

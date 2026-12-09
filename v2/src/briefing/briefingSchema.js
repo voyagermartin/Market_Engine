@@ -12,7 +12,7 @@
  */
 
 (function (root) {
-  const BRIEFING_SCHEMA_VERSION = 'briefing-v1.0.0';
+  const BRIEFING_SCHEMA_VERSION = 'briefing-v2.0.0';
 
   const ALLOWED_ENGINE_DATA_STATUS = Object.freeze(['FRESH', 'STALE', 'INCOMPLETE', 'UNAVAILABLE']);
   const ALLOWED_REPORT_TYPES = Object.freeze(['DAILY_BRIEFING', 'SPECIAL_BRIEFING', 'PRE_MARKET_BRIEFING']);
@@ -23,21 +23,31 @@
     UNDETERMINED: 'UNDETERMINED',
     INCOMPLETE: 'INCOMPLETE'
   });
+  const ACTION_OPPORTUNITY_STATES = Object.freeze({
+    TRIGGERED: 'TRIGGERED',
+    NOT_TRIGGERED: 'NOT_TRIGGERED',
+    UNDETERMINED: 'UNDETERMINED'
+  });
 
-  const FIXED_DCA_DISCIPLINE_TEXT = '長期定期定額紀律：持續執行，絕不因市場波動而停止。';
+  const FIXED_DCA_DISCIPLINE_TEXT = '持續執行，絕不停止。';
   const FIXED_NOT_TRIGGERED_TEXT = '未觸發，不啟動機會型佈局評估。';
   const TSM_TRIGGER_DROP_PCT = 4.0;
   const OPPORTUNITY_LADDER_DROPS = Object.freeze([4, 5, 6, 7, 9.5]);
   const TW_0050_TICK_SIZE = 0.05;
 
   const REQUIRED_SECTIONS = Object.freeze([
-    'section_1_conclusion',
-    'section_2_dca_and_opportunity',
+    'section_1_action_guidance',
+    'section_2_opportunity_watch',
     'section_3_market_analysis',
     'section_4_risks_and_counter_evidence',
-    'section_5_not_recommended_today',
-    'section_6_sources_and_freshness'
+    'section_5_data_quality_and_sources'
   ]);
+
+  function toActionOpportunityState(triggerStatus) {
+    if (triggerStatus === OPPORTUNITY_STATUS.TRIGGERED) return ACTION_OPPORTUNITY_STATES.TRIGGERED;
+    if (triggerStatus === OPPORTUNITY_STATUS.NOT_TRIGGERED) return ACTION_OPPORTUNITY_STATES.NOT_TRIGGERED;
+    return ACTION_OPPORTUNITY_STATES.UNDETERMINED;
+  }
 
   function isIsoDate(val) {
     return typeof val === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(val);
@@ -94,41 +104,43 @@
       const reasons = [];
       if (!hasTsmPrice) reasons.push('TSM 前一美股交易日收盤跌幅缺失');
       if (!hasTsmDate) reasons.push('TSM 交易日期無法確認');
-      if (!has0050Price) reasons.push('0050 參考收盤價缺失');
-      if (has0050Price && !has0050Date) reasons.push('0050 交易日期無法確認');
+      if (!has0050Price) reasons.push('核心標的參考收盤價缺失');
+      if (has0050Price && !has0050Date) reasons.push('核心標的交易日期無法確認');
       return {
         data_complete: false,
         trigger_status: OPPORTUNITY_STATUS.UNDETERMINED,
+        action_state: ACTION_OPPORTUNITY_STATES.UNDETERMINED,
         triggered: false,
         tsm_prev_close_change_pct: hasTsmPrice ? Number(tsmPrevCloseChangePct.toFixed(2)) : null,
         tsm_trade_date: hasTsmDate ? tsmTradeDate : null,
         tsm_threshold_drop_pct: TSM_TRIGGER_DROP_PCT,
         etf_0050_ref_close: has0050Price ? Number(etf0050RefClose.toFixed(2)) : null,
         etf_0050_trade_date: has0050Date ? etf0050TradeDate : null,
-        status_message: `無法判斷（${reasons.join('、')}），暫停機會型佈局評估，不得視為一般未觸發或補造價位。`,
+        status_message: `無法判斷（${reasons.join('、')}），暫停機會型佈局評估。`,
         ladder_prices: [],
         user_avg_cost_reference: userAvgCostReference
       };
     }
 
-    // Case 2: 0050 trade date unconfirmed (even if price is present) -> UNDETERMINED
+    // Case 2: Core ETF trade date unconfirmed -> UNDETERMINED
     if (has0050Price && !has0050Date) {
       return {
         data_complete: false,
         trigger_status: OPPORTUNITY_STATUS.UNDETERMINED,
+        action_state: ACTION_OPPORTUNITY_STATES.UNDETERMINED,
         triggered: false,
         tsm_prev_close_change_pct: Number(tsmPrevCloseChangePct.toFixed(2)),
         tsm_trade_date: tsmTradeDate,
         tsm_threshold_drop_pct: TSM_TRIGGER_DROP_PCT,
         etf_0050_ref_close: Number(etf0050RefClose.toFixed(2)),
         etf_0050_trade_date: null,
-        status_message: '無法判斷（0050 參考收盤交易日期無法確認），不得使用未確認交易日期之價格計算階梯價位。',
+        status_message: '無法判斷（核心標的交易日期無法確認），不得使用未確認日期之價格計算階梯價位。',
         ladder_prices: [],
         user_avg_cost_reference: userAvgCostReference
       };
     }
 
-    // Case 3: TSM valid & dated, but 0050 reference close missing -> INCOMPLETE (cannot calculate ladder)
+    // Case 3: TSM valid & dated, but Core ETF reference close missing -> INCOMPLETE (action_state: UNDETERMINED)
     if (!has0050Price) {
       const tsmMetNote = tsmPrevCloseChangePct <= -TSM_TRIGGER_DROP_PCT
         ? `TSM 跌幅已達 ${tsmPrevCloseChangePct.toFixed(2)}%（${tsmTradeDate}），但`
@@ -136,13 +148,14 @@
       return {
         data_complete: false,
         trigger_status: OPPORTUNITY_STATUS.INCOMPLETE,
+        action_state: ACTION_OPPORTUNITY_STATES.UNDETERMINED,
         triggered: false,
         tsm_prev_close_change_pct: Number(tsmPrevCloseChangePct.toFixed(2)),
         tsm_trade_date: tsmTradeDate,
         tsm_threshold_drop_pct: TSM_TRIGGER_DROP_PCT,
         etf_0050_ref_close: null,
         etf_0050_trade_date: has0050Date ? etf0050TradeDate : null,
-        status_message: `無法計算階梯價格（${tsmMetNote} 0050 前一台股交易日參考收盤價缺失），暫不啟動機會型佈局評估且不推估價位。`,
+        status_message: `無法計算階梯價格（${tsmMetNote}核心標的前一台股交易日參考收盤價缺失），暫不啟動機會型佈局評估。`,
         ladder_prices: [],
         user_avg_cost_reference: userAvgCostReference
       };
@@ -154,13 +167,14 @@
       return {
         data_complete: true,
         trigger_status: OPPORTUNITY_STATUS.NOT_TRIGGERED,
+        action_state: ACTION_OPPORTUNITY_STATES.NOT_TRIGGERED,
         triggered: false,
         tsm_prev_close_change_pct: Number(tsmPrevCloseChangePct.toFixed(2)),
         tsm_trade_date: tsmTradeDate,
         tsm_threshold_drop_pct: TSM_TRIGGER_DROP_PCT,
         etf_0050_ref_close: Number(etf0050RefClose.toFixed(2)),
         etf_0050_trade_date: etf0050TradeDate,
-        status_message: `資料完整，${FIXED_NOT_TRIGGERED_TEXT}`,
+        status_message: FIXED_NOT_TRIGGERED_TEXT,
         ladder_prices: [],
         user_avg_cost_reference: userAvgCostReference
       };
@@ -181,13 +195,14 @@
     return {
       data_complete: true,
       trigger_status: OPPORTUNITY_STATUS.TRIGGERED,
+      action_state: ACTION_OPPORTUNITY_STATES.TRIGGERED,
       triggered: true,
       tsm_prev_close_change_pct: Number(tsmPrevCloseChangePct.toFixed(2)),
       tsm_trade_date: tsmTradeDate,
       tsm_threshold_drop_pct: TSM_TRIGGER_DROP_PCT,
       etf_0050_ref_close: Number(etf0050RefClose.toFixed(2)),
       etf_0050_trade_date: etf0050TradeDate,
-      status_message: `資料完整，正式觸發：TSM 跌幅達 ${tsmPrevCloseChangePct.toFixed(2)}%（${tsmTradeDate}），可依前一台股交易日（${etf0050TradeDate}）0050 收盤價 NT$${etf0050RefClose.toFixed(2)} 評估階梯觀察價位。`,
+      status_message: `已觸發：TSM 跌幅達 ${tsmPrevCloseChangePct.toFixed(2)}%（${tsmTradeDate}），可依核心標的前一台股收盤價 NT$${etf0050RefClose.toFixed(2)}（${etf0050TradeDate}）評估五階觀察價位。`,
       ladder_prices: ladderPrices,
       user_avg_cost_reference: userAvgCostReference
     };
@@ -235,14 +250,19 @@
         }
       });
 
-      const sec2 = report.report_sections.section_2_dca_and_opportunity;
-      if (sec2) {
-        if (!sec2.dca || sec2.dca.discipline_statement !== FIXED_DCA_DISCIPLINE_TEXT) {
-          errors.push('Section 2A must include exact fixed DCA discipline statement');
+      const sec1 = report.report_sections.section_1_action_guidance;
+      if (sec1) {
+        if (!sec1.dca || sec1.dca.discipline_statement !== FIXED_DCA_DISCIPLINE_TEXT) {
+          errors.push('Section 1A must include exact fixed DCA discipline statement');
         }
-        if (!sec2.opportunity || typeof sec2.opportunity !== 'object') {
-          errors.push('Section 2B opportunity object is required');
+        if (!sec1.one_line_conclusion || typeof sec1.one_line_conclusion !== 'string') {
+          errors.push('Section 1 must include one_line_conclusion');
         }
+      }
+
+      const sec2 = report.report_sections.section_2_opportunity_watch;
+      if (!sec2 || !sec2.opportunity || typeof sec2.opportunity !== 'object') {
+        errors.push('Section 2 opportunity object is required');
       }
     }
 
@@ -282,9 +302,9 @@
       }
     }
 
-    const sec6 = report.report_sections && report.report_sections.section_6_sources_and_freshness;
-    if (sec6 && sec6.gaps_or_delays && sec6.gaps_or_delays.length > 0) {
-      reasons.push(sec6.gaps_or_delays.join('；'));
+    const sec5 = report.report_sections && report.report_sections.section_5_data_quality_and_sources;
+    if (sec5 && sec5.gaps_or_delays && sec5.gaps_or_delays.length > 0) {
+      reasons.push(sec5.gaps_or_delays.join('；'));
     }
 
     const map = {
@@ -330,12 +350,14 @@
     ALLOWED_REPORT_TYPES,
     ALLOWED_REPORT_STATUS,
     OPPORTUNITY_STATUS,
+    ACTION_OPPORTUNITY_STATES,
     FIXED_DCA_DISCIPLINE_TEXT,
     FIXED_NOT_TRIGGERED_TEXT,
     TSM_TRIGGER_DROP_PCT,
     OPPORTUNITY_LADDER_DROPS,
     TW_0050_TICK_SIZE,
     REQUIRED_SECTIONS,
+    toActionOpportunityState,
     roundTo0050Tick,
     isValid0050Tick,
     evaluate0050Opportunity,

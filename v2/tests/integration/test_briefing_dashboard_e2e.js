@@ -94,8 +94,8 @@ function assert(cond, msg) {
       assert(postErr.error === 'POLICY_VIOLATION', `Expected POLICY_VIOLATION, got ${postErr.error}`);
     });
 
-    // BE-2: Dashboard Decision-First continuous reading (all 6 sections, zero accordions/tabs)
-    await runCase('BE-2. 首頁直接呈現完整 6 段報告（無 Accordion / 無 Tabs 隱藏內容）且位於證據區上方', async () => {
+    // BE-2: Dashboard Action-First continuous reading (all 5 sections, zero accordions/tabs, zero core ticker leaks)
+    await runCase('BE-2. 首頁首段為今日行動指引、完整 5 段連續呈現（無 Accordion/Tabs 且零核心代號洩漏）', async () => {
       const dom = new JSDOM(html, { runScripts: 'outside-only', url: `${baseUrl}/` });
       const { window } = dom;
       window.Element.prototype.scrollIntoView = () => {};
@@ -122,35 +122,38 @@ function assert(cond, msg) {
       );
       assert(briefingEl.querySelectorAll('details, .accordion-list, [role="tablist"]').length === 0, 'Briefing MUST NOT use accordions or tabs');
 
-      ['briefing-sec-1', 'briefing-sec-2', 'briefing-sec-3', 'briefing-sec-4', 'briefing-sec-5', 'briefing-sec-6'].forEach((id) => {
+      ['briefing-sec-1', 'briefing-sec-2', 'briefing-sec-3', 'briefing-sec-4', 'briefing-sec-5'].forEach((id) => {
         const sec = doc.getElementById(id);
         assert(sec && !sec.classList.contains('hidden'), `Section ${id} must be visible without clicking`);
       });
 
+      assert(doc.getElementById('briefing-h-sec1').textContent.trim() === '今日行動指引', 'First section MUST be 今日行動指引');
+      assert(!briefingEl.textContent.includes('0050'), 'Rendered 2026-12-07 briefing DOM MUST NOT contain 0050');
       assert(doc.getElementById('briefing-report-date').textContent === '2026-12-07', 'Shows 2026-12-07 report');
       assert(
-        doc.getElementById('briefing-dca-statement').textContent === '長期定期定額紀律：持續執行，絕不因市場波動而停止。',
+        doc.getElementById('briefing-dca-statement').textContent === '持續執行，絕不停止。',
         'Fixed DCA statement rendered'
       );
       assert(
-        doc.getElementById('briefing-opp-badge').textContent.includes('UNDETERMINED'),
-        'Missing TSM/0050 data must render UNDETERMINED badge (not NOT_TRIGGERED)'
+        doc.getElementById('briefing-s1-opp-badge').textContent.includes('UNDETERMINED'),
+        'Section 01 Opportunity badge shows UNDETERMINED when TSM/core ETF missing'
       );
       assert(
         doc.getElementById('briefing-opp-status').textContent.includes('無法判斷'),
-        'Missing TSM/0050 data must state 無法判斷'
+        'Missing TSM/core ETF data must state 無法判斷'
       );
-      assert(doc.getElementById('briefing-s3-factors').children.length === 6, 'All 6 market factors rendered');
+      assert(doc.getElementById('briefing-s3-factors').children.length === 1, 'Section 03 shows only verified impactful factor (no empty filler)');
       assert(errors.length === 0, `JS errors: ${errors.join('; ')}`);
 
-      // Test switching to historical report (2026-12-04)
+      // Test switching to historical report (2026-12-04) — must also obey Naming Policy
       const sel = doc.getElementById('briefing-history-select');
       assert(sel.options.length === 2, 'History selector lists both reports');
       sel.value = 'briefing_20261204_daily_v1';
       sel.dispatchEvent(new window.Event('change'));
-      await new Promise((r) => setTimeout(r, 60));
+      await new Promise((r) => setTimeout(r, 200));
       assert(doc.getElementById('briefing-report-date').textContent === '2026-12-04', 'Switched to historical 2026-12-04 report');
-      assert(doc.getElementById('briefing-s1-summary').textContent.includes('40,963.46'), 'Historical 12/04 content rendered');
+      assert(doc.getElementById('briefing-s1-signal').textContent.includes('40,963.46'), 'Historical 12/04 signal rendered');
+      assert(!briefingEl.textContent.includes('0050'), 'Historical 2026-12-04 briefing DOM MUST NOT contain 0050');
     });
 
     // BE-3: All 4 Freshness States (FRESH, STALE, INCOMPLETE, UNAVAILABLE) render honestly
@@ -173,8 +176,8 @@ function assert(cond, msg) {
       // 1. FRESH
       const freshRep = createReport20261207();
       freshRep.engine_data_status = 'FRESH';
-      freshRep.report_sections.section_6_sources_and_freshness.engine_data_status = 'FRESH';
-      freshRep.report_sections.section_6_sources_and_freshness.gaps_or_delays = [];
+      freshRep.report_sections.section_5_data_quality_and_sources.engine_data_status = 'FRESH';
+      freshRep.report_sections.section_5_data_quality_and_sources.gaps_or_delays = [];
       hook.renderBriefingReport(freshRep, { live_freshness_status: 'FRESH', reason: '' });
       assert(doc.getElementById('briefing-freshness-badge').textContent.includes('FRESH'), 'Badge shows FRESH');
 
@@ -191,7 +194,7 @@ function assert(cond, msg) {
       // 4. UNAVAILABLE (null report)
       hook.renderBriefingReport(null, { live_freshness_status: 'ERROR', reason: '端點中斷' });
       assert(doc.getElementById('briefing-freshness-badge').textContent.includes('UNAVAILABLE'), 'Badge shows UNAVAILABLE');
-      assert(doc.getElementById('briefing-s1-summary').textContent.includes('無法做出可靠研究結論'), 'UNAVAILABLE honest disclaimer');
+      assert(doc.getElementById('briefing-s1-conclusion').textContent.includes('暫無法做出可靠判斷'), 'UNAVAILABLE honest disclaimer');
     });
 
     // BE-4: Triggered 0050 Opportunity Ladder renders exact NT$0.05 ticks in DOM
@@ -209,7 +212,8 @@ function assert(cond, msg) {
       await new Promise((r) => setTimeout(r, 30));
 
       const rep = createReport20261207();
-      rep.report_sections.section_2_dca_and_opportunity.opportunity = evaluate0050Opportunity({
+      rep.report_sections.section_1_action_guidance.opportunity_action_state = 'TRIGGERED';
+      rep.report_sections.section_2_opportunity_watch.opportunity = evaluate0050Opportunity({
         tsmPrevCloseChangePct: -4.85,
         tsmTradeDate: '2026-12-06',
         etf0050RefClose: 192.35,
@@ -218,7 +222,9 @@ function assert(cond, msg) {
       window.__ME2_TEST__.renderBriefingReport(rep, { live_freshness_status: 'FRESH', reason: '' });
 
       const doc = window.document;
-      assert(doc.getElementById('briefing-opp-badge').textContent.includes('TRIGGERED'), 'Opportunity badge shows TRIGGERED');
+      assert(!doc.getElementById('ai-daily-briefing').textContent.includes('0050'), 'Triggered ladder DOM MUST NOT contain 0050');
+      assert(doc.getElementById('briefing-s1-opp-badge').textContent.includes('TRIGGERED'), 'Section 01 badge shows TRIGGERED');
+      assert(doc.getElementById('briefing-opp-badge').textContent.includes('TRIGGERED'), 'Section 02 badge shows TRIGGERED');
       const rows = doc.querySelectorAll('#briefing-opp-ladder-wrap tbody tr');
       assert(rows.length === 5, `Expected 5 ladder rows, got ${rows.length}`);
       const wrapText = doc.getElementById('briefing-opp-ladder-wrap').textContent;
@@ -226,26 +232,28 @@ function assert(cond, msg) {
         assert(wrapText.includes(tok), `Ladder table missing ${tok}`);
       });
 
-      // Also verify NOT_TRIGGERED and INCOMPLETE badges render clearly
-      rep.report_sections.section_2_dca_and_opportunity.opportunity = evaluate0050Opportunity({
+      // Also verify NOT_TRIGGERED and UNDETERMINED (0050 missing) render clearly in Section 01 & 02
+      rep.report_sections.section_1_action_guidance.opportunity_action_state = 'NOT_TRIGGERED';
+      rep.report_sections.section_2_opportunity_watch.opportunity = evaluate0050Opportunity({
         tsmPrevCloseChangePct: -3.99,
         tsmTradeDate: '2026-12-06',
         etf0050RefClose: 192.35,
         etf0050TradeDate: '2026-12-07'
       });
       window.__ME2_TEST__.renderBriefingReport(rep, { live_freshness_status: 'FRESH', reason: '' });
-      assert(doc.getElementById('briefing-opp-badge').textContent.includes('NOT_TRIGGERED'), 'Must render NOT_TRIGGERED badge');
+      assert(doc.getElementById('briefing-s1-opp-badge').textContent.includes('NOT_TRIGGERED'), 'Section 01 shows NOT_TRIGGERED');
       assert(doc.getElementById('briefing-opp-status').textContent.includes('未觸發，不啟動機會型佈局評估。'), 'Must render fixed not-triggered text');
 
-      rep.report_sections.section_2_dca_and_opportunity.opportunity = evaluate0050Opportunity({
+      rep.report_sections.section_1_action_guidance.opportunity_action_state = 'UNDETERMINED';
+      rep.report_sections.section_2_opportunity_watch.opportunity = evaluate0050Opportunity({
         tsmPrevCloseChangePct: -4.5,
         tsmTradeDate: '2026-12-06',
         etf0050RefClose: null,
         etf0050TradeDate: null
       });
       window.__ME2_TEST__.renderBriefingReport(rep, { live_freshness_status: 'FRESH', reason: '' });
-      assert(doc.getElementById('briefing-opp-badge').textContent.includes('INCOMPLETE'), 'Must render INCOMPLETE badge');
-      assert(doc.getElementById('briefing-opp-status').textContent.includes('無法計算階梯價格'), 'Must render 無法計算階梯價格');
+      assert(doc.getElementById('briefing-s1-opp-badge').textContent.includes('UNDETERMINED'), 'Section 01 maps missing core ETF close to UNDETERMINED');
+      assert(doc.getElementById('briefing-opp-status').textContent.includes('無法計算階梯價格'), 'Section 02 explains 無法計算階梯價格');
     });
   } finally {
     server.close();

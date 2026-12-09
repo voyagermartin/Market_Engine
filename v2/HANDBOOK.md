@@ -169,6 +169,15 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
     - 線上既有預覽網址：`https://voyagermartin.github.io/Market_Engine/v2/`（`noindex, nofollow`，與 1.0 根目錄及 `main` 隔離；**但屬公開 GitHub Pages，尚未具備 Cloudflare Access 保護**）。
     - 本機隔離預覽：`http://127.0.0.1:4173/`（僅限本機迴路存取，含完整 `GET/POST /api/briefings`）。
     - **受 Cloudflare Access 保護預覽與 Supabase 遠端 Migration 阻礙**：本機與 Repo 尚未配置 Cloudflare Pages / Access Secrets（`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`）及獨立 Supabase 測試庫連線，待 PO 授權／建立雲端環境後再行啟用；Migration SQL 已完成語法、索引、唯一鍵與 RLS 稽核，未修改任何正式資料庫。
+- **Action-First 與命名政策修訂（UX Revision `briefing-v2.0.0` / `me2-policy-v2.0.0`，`2026-12-09`）**：
+  - **使用者可見文字命名政策（最高優先）**：所有使用者可見文字（標題、行動指引、內文、表格、標籤、歷史報告、資料來源說明、桌面／手機版）**一律禁止直接出現核心標的代號**，改依語境自然使用「核心標的」「核心 ETF」「核心持有標的」「長期投資標的」；內部程式碼、API、資料表與欄位名稱維持不變。`policyGuard.js` 新增 `POLICY_NO_TICKER_LEAK` 自動化攔截。
+  - **精簡五段 Action-First 結構**（消除重複堆疊與空泛缺資料填充）：
+    1. **SECTION 01 — 今日行動指引**（首頁第一屏優先呈現）：一句話結論、A. 定期定額（「持續執行，絕不停止。」）、B. 機會型佈局三態（`TRIGGERED` 已觸發 / `NOT_TRIGGERED` 未觸發 / `UNDETERMINED` 無法判斷）、今日最值得留意的市場訊號、今日不應做什麼。
+    2. **SECTION 02 — 機會型佈局觀察**：TSM 前一美股收盤跌幅、4.00% 觸發門檻、核心標的前一台股收盤參考價與日期、五階（`-4% / -5% / -6% / -7% / -9.5%`，`NT$0.05` 跳動單位）觀察表、資料完整性與歷史平均成本參考（`NT$89.47`，`2026-11-25` 紀錄）。
+    3. **SECTION 03 — 市場環境與研究判斷**：僅呈現對今日判斷具實質影響的已驗證因子（已知事實 / AI 研究推論 / 對核心標的可能影響），不為湊數堆疊未串接項目。
+    4. **SECTION 04 — 風險與反向證據**：支持目前判斷、反向證據、主要風險、待觀察變數（零賣出／停損／減碼／退出建議）。
+    5. **SECTION 05 — 資料品質與來源**：統一揭露報告日期、市場觀察日期、產生時間、Engine 最後更新時間、新鮮度、各項資料來源與缺漏狀態，避免於前四段重複說明。
+  - **UX Revision 驗證結果**：全套測試 **`57/57 PASS`**（既有 `38/38` ＋ Briefing `19/19`，含 `PG-9` 零代號洩漏與 `PG-10` 零重複堆疊檢查）；真實 Chrome 桌機（`1440x900`）與手機（`390x844`）驗證通過（`ux_rev_chrome_visual_qa.json`、`ux_rev_desktop_1440.png`、`ux_rev_mobile_390.png`）。
 - **Phase 2 自動 AI 報告生成建議架構（本次不實作）**：
   1. 先補齊跨市場官方／合規資料管線（TSM、0050、US Equities、VIX、EWT、USD/TWD）並納入各自交易日曆新鮮度檢查。
   2. 建立獨立後端批次腳本（先計算確定性量化快照與 0050 機會階梯 → 將唯讀事實 JSON 注入嚴格結構化 Prompt 呼叫 LLM → 產出 6 段 JSON 報告 → 經 `validateBriefingSchema` + `validateBriefingPolicy` 雙重閘門攔截 → 通過後寫入 `public.ai_daily_briefing_reports` 並保留稽核軌跡）。
@@ -200,7 +209,7 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
 | 2026-12-03 | **Phase 3 Milestone 2 (Market Phase Engine v0.1)** | 實作 TWII Market Phase Engine v0.1（A+ 對稱完整版、`±1.0%`、`K=3`、`K_exit=3`、`risk_regime` 契約缺口揭露），接入 Live Snapshot、Capability Registry 與 Dashboard Preview（22/22 測試全過，待 PO Preview 驗收）。 | PO Scope & Params Approved / Pending Preview Acceptance |
 | 2026-12-05 | **TWII Data Operations Repair (Phase A–E)** | 修復 GitHub Pages 部署（雙 Job＋重試，12/04 上線）、實作前端 Data Freshness Guard、新增每日自動更新 `refresh-twii-data.yml` 與 Pre-Write Safety Gate（既有 22/22 + 新增 16/16 PASS）。 | PO Authorized / Pending Final Acceptance |
 | 2026-12-06 | **Schedule Bridge — Run #1 Evidence Closure** | 完成 Run `#47509776916` 六項查核（Check 4–6 PASS；Check 1–3 因無已認證 `gh`/Token 致原始 Log 403 誠實標記 `NOT VERIFIED`）、38/38 測試重驗全過與證據歸檔（最終判定 `CONDITIONAL PASS`，零程式碼修改）。 | Pending PO Review |
-| 2026-12-09 | **AI Daily Briefing — Phase 1 + 1.1 Preview Ready** | 建立 `ai_daily_briefing_reports` SQL Migration、4 態機會模型（`TRIGGERED`/`NOT_TRIGGERED`/`UNDETERMINED`/`INCOMPLETE`）、政策防呆 v1.1 防誤殺、Decision-First 連續閱讀首頁、真實 Chrome 桌機／手機視覺驗收（55/55 PASS）、推送 `v2-development`（`d220933`）並完成 CI Run `#48314041909` 部署。 | PO Authorized (`v2-development`) / Pending Cloudflare Access Preview Setup |
+| 2026-12-09 | **AI Daily Briefing — Report UX Revision (v2.0.0)** | 改為五段 Action-First 編排（首段為「今日行動指引」、消除重複缺資料敘述）、強制使用者可見文字零核心標的代號洩漏（`POLICY_NO_TICKER_LEAK`）、三態行動呈現與真實 Chrome 桌機／手機驗收（**57/57 PASS**）。 | PO Authorized (`v2-development`) |
 
 ---
 

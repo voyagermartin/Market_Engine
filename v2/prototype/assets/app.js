@@ -836,105 +836,106 @@
     }
 
     if (!report || !report.report_sections) {
-      if ($("briefing-title")) $("briefing-title").textContent = "目前尚無可顯示的 AI 每日研究簡報（UNAVAILABLE）";
+      if ($("briefing-title")) $("briefing-title").textContent = "目前尚無可顯示的每日研究簡報（UNAVAILABLE）";
       if ($("briefing-report-date")) $("briefing-report-date").textContent = "—";
-      if ($("briefing-obs-date")) $("briefing-obs-date").textContent = "—";
-      if ($("briefing-generated-at")) $("briefing-generated-at").textContent = "—";
-      if ($("briefing-engine-updated-at")) $("briefing-engine-updated-at").textContent = "—";
-      if ($("briefing-s1-summary")) $("briefing-s1-summary").textContent = "目前無法讀取有效報告資料，無法做出可靠研究結論。";
-      if ($("briefing-s1-env")) $("briefing-s1-env").textContent = "資料無法取得";
-      if ($("briefing-s1-0050")) $("briefing-s1-0050").textContent = "資料無法取得";
-      if ($("briefing-s1-opp")) $("briefing-s1-opp").textContent = "無法判斷（報告或市場資料無法取得），暫停機會型佈局評估。";
-      if ($("briefing-s1-takeaway")) $("briefing-s1-takeaway").textContent = "長期定期定額紀律：持續執行，絕不因市場波動而停止。";
-      if ($("briefing-dca-statement")) $("briefing-dca-statement").textContent = "長期定期定額紀律：持續執行，絕不因市場波動而停止。";
-      if ($("briefing-dca-note")) $("briefing-dca-note").textContent = "定期定額不受資料狀態或市場波動影響，依既定紀律持續執行。";
+      if ($("briefing-s1-conclusion")) $("briefing-s1-conclusion").textContent = "目前無法讀取有效報告資料，暫無法做出可靠判斷；長期定期定額依紀律維持執行。";
+      if ($("briefing-dca-statement")) $("briefing-dca-statement").textContent = "持續執行，絕不停止。";
+      if ($("briefing-dca-note")) $("briefing-dca-note").textContent = "定期定額不受資料狀態或市場波動影響。";
+      if ($("briefing-s1-opp-badge")) setBadge($("briefing-s1-opp-badge"), "UNDETERMINED · 無法判斷", "crimson");
+      if ($("briefing-s1-opp-brief")) $("briefing-s1-opp-brief").textContent = "無法判斷（報告或市場資料無法取得），暫不啟動機會型佈局評估。";
+      if ($("briefing-s1-signal")) $("briefing-s1-signal").textContent = "目前無法取得市場資料。";
+      renderBriefingList("briefing-s1-dont", [
+        "不追高。",
+        "資料無法確認時，不啟動機會型佈局。",
+        "不因資料中斷或市場恐慌而停止定期定額。"
+      ]);
       if ($("briefing-opp-badge")) setBadge($("briefing-opp-badge"), "UNDETERMINED · 無法判斷", "crimson");
-      if ($("briefing-opp-status")) $("briefing-opp-status").textContent = "無法判斷（報告或底層資料無法取得），不得視為一般未觸發，暫停機會型佈局評估。";
-      if ($("briefing-opp-tsm")) $("briefing-opp-tsm").textContent = "無資料";
-      if ($("briefing-opp-0050")) $("briefing-opp-0050").textContent = "無資料";
-      if ($("briefing-opp-complete")) $("briefing-opp-complete").textContent = "不完整 (UNAVAILABLE)";
+      if ($("briefing-opp-status")) $("briefing-opp-status").textContent = "無法判斷（報告或底層資料無法取得）。";
+      if ($("briefing-opp-tsm")) $("briefing-opp-tsm").textContent = "無法取得";
+      if ($("briefing-opp-core")) $("briefing-opp-core").textContent = "無法取得";
+      if ($("briefing-opp-complete")) $("briefing-opp-complete").textContent = "無法判斷 (UNAVAILABLE)";
       if ($("briefing-opp-ladder-wrap")) $("briefing-opp-ladder-wrap").innerHTML = "";
-      if ($("briefing-opp-cost-ref")) $("briefing-opp-cost-ref").textContent = "既有歷史平均成本參考：NT$89.47（資料日期：2026-11-25，非即時資訊）";
+      if ($("briefing-opp-cost-ref")) $("briefing-opp-cost-ref").textContent = "歷史平均成本參考：NT$89.47（2026-11-25 紀錄，非即時資訊）";
       if ($("briefing-s3-factors")) $("briefing-s3-factors").innerHTML = "<div class='factor-card'>目前無市場環境分析資料（UNAVAILABLE）。</div>";
+      if ($("briefing-s3-scope-note")) $("briefing-s3-scope-note").textContent = "";
       renderBriefingList("briefing-s4-supporting", ["目前資料不足"]);
       renderBriefingList("briefing-s4-counter", ["目前資料不足"]);
       renderBriefingList("briefing-s4-risks", ["資料缺失期間無法做出可靠市場判斷"]);
-      renderBriefingList("briefing-s4-gaps", ["報告或底層資料端點無法取得"]);
       renderBriefingList("briefing-s4-watch", ["待資料源恢復後重新檢視"]);
-      renderBriefingList("briefing-s5-items", [
-        "不追高。",
-        "未達 TSM 觸發條件時，不啟動機會型佈局。",
-        "不因市場恐慌而停止定期定額。"
-      ]);
-      if ($("briefing-s6-summary")) $("briefing-s6-summary").textContent = "報告狀態：UNAVAILABLE";
-      if ($("briefing-s6-sources-body")) $("briefing-s6-sources-body").innerHTML = "";
-      if ($("briefing-s6-gaps")) $("briefing-s6-gaps").textContent = freshness.reason;
+      if ($("briefing-s5-summary")) $("briefing-s5-summary").textContent = "報告狀態：UNAVAILABLE";
+      if ($("briefing-s5-sources-body")) $("briefing-s5-sources-body").innerHTML = "";
+      if ($("briefing-s5-gaps")) $("briefing-s5-gaps").textContent = freshness.reason;
       return;
     }
 
-    const s1 = report.report_sections.section_1_conclusion || {};
-    const s2 = report.report_sections.section_2_dca_and_opportunity || {};
+    const s1 = report.report_sections.section_1_action_guidance || {};
+    const s2 = report.report_sections.section_2_opportunity_watch || {};
     const s3 = report.report_sections.section_3_market_analysis || {};
     const s4 = report.report_sections.section_4_risks_and_counter_evidence || {};
-    const s5 = report.report_sections.section_5_not_recommended_today || {};
-    const s6 = report.report_sections.section_6_sources_and_freshness || {};
+    const s5 = report.report_sections.section_5_data_quality_and_sources || {};
 
     $("briefing-title").textContent = report.report_title || "AI 每日研究簡報";
     $("briefing-report-date").textContent = report.report_date || "—";
-    $("briefing-obs-date").textContent = report.market_observation_date || "無資料";
-    $("briefing-generated-at").textContent = report.generated_at || "—";
-    $("briefing-engine-updated-at").textContent = report.engine_last_updated_at || "無資料";
 
-    // Section 1
-    $("briefing-s1-summary").textContent = s1.summary || report.executive_conclusion || "—";
-    $("briefing-s1-env").textContent = s1.market_environment_judgment || "—";
-    $("briefing-s1-0050").textContent = s1.etf_0050_status || "—";
-    $("briefing-s1-opp").textContent = s1.opportunity_judgment || "—";
-    $("briefing-s1-takeaway").textContent = s1.key_takeaway || "—";
+    // SECTION 01: 今日行動指引
+    $("briefing-s1-conclusion").textContent = s1.one_line_conclusion || report.executive_conclusion || "—";
+    const dca = s1.dca || {};
+    $("briefing-dca-statement").textContent = dca.discipline_statement || "持續執行，絕不停止。";
+    $("briefing-dca-note").textContent = dca.note || "";
 
-    // Section 2A: DCA
-    const dca = s2.dca || {};
-    $("briefing-dca-statement").textContent = dca.discipline_statement || "長期定期定額紀律：持續執行，絕不因市場波動而停止。";
-    $("briefing-dca-note").textContent = dca.execution_note || "";
-
-    // Section 2B: Opportunity Deployment (4-state model: TRIGGERED / NOT_TRIGGERED / UNDETERMINED / INCOMPLETE)
     const opp = s2.opportunity || {};
+    const rawOppState = opp.trigger_status || (opp.triggered === true ? "TRIGGERED" : "UNDETERMINED");
+    const actionOppState =
+      s1.opportunity_action_state ||
+      (briefingSchemaApi ? briefingSchemaApi.toActionOpportunityState(rawOppState) : rawOppState === "INCOMPLETE" ? "UNDETERMINED" : rawOppState);
+
+    const s1OppBadge = $("briefing-s1-opp-badge");
+    if (actionOppState === "TRIGGERED") {
+      setBadge(s1OppBadge, "TRIGGERED · 已觸發", "sage");
+    } else if (actionOppState === "NOT_TRIGGERED") {
+      setBadge(s1OppBadge, "NOT_TRIGGERED · 未觸發", "neutral");
+    } else {
+      setBadge(s1OppBadge, "UNDETERMINED · 無法判斷", "amber");
+    }
+    $("briefing-s1-opp-brief").textContent = s1.opportunity_brief || opp.status_message || "無法判斷。";
+    $("briefing-s1-signal").textContent = s1.key_signal || "—";
+    renderBriefingList("briefing-s1-dont", s1.dont_do_today);
+
+    // SECTION 02: 機會型佈局觀察
     const oppBadge = $("briefing-opp-badge");
-    const oppState = opp.trigger_status || (opp.triggered === true ? "TRIGGERED" : "UNDETERMINED");
-    if (oppState === "TRIGGERED") {
-      setBadge(oppBadge, "TRIGGERED · 正式觸發（可評估階梯價）", "sage");
-    } else if (oppState === "NOT_TRIGGERED") {
-      setBadge(oppBadge, "NOT_TRIGGERED · 資料完整，未觸發", "neutral");
-    } else if (oppState === "INCOMPLETE") {
-      setBadge(oppBadge, "INCOMPLETE · 無法計算階梯價格", "amber");
+    if (rawOppState === "TRIGGERED") {
+      setBadge(oppBadge, "TRIGGERED · 已觸發", "sage");
+    } else if (rawOppState === "NOT_TRIGGERED") {
+      setBadge(oppBadge, "NOT_TRIGGERED · 未觸發", "neutral");
+    } else if (rawOppState === "INCOMPLETE") {
+      setBadge(oppBadge, "UNDETERMINED · 無法計算階梯價", "amber");
     } else {
       setBadge(oppBadge, "UNDETERMINED · 無法判斷", "amber");
     }
-    $("briefing-opp-status").textContent =
-      opp.status_message || "無法判斷（缺少必要資料或交易日期），暫停機會型佈局評估。";
+    $("briefing-opp-status").textContent = opp.status_message || "無法判斷。";
     $("briefing-opp-tsm").textContent =
       typeof opp.tsm_prev_close_change_pct === "number"
-        ? `${opp.tsm_prev_close_change_pct > 0 ? "+" : ""}${opp.tsm_prev_close_change_pct.toFixed(2)}%（${opp.tsm_trade_date || "交易日期無法確認"}）`
-        : "資料缺失（無法判斷）";
-    $("briefing-opp-0050").textContent =
+        ? `${opp.tsm_prev_close_change_pct > 0 ? "+" : ""}${opp.tsm_prev_close_change_pct.toFixed(2)}%（${opp.tsm_trade_date || "日期未確認"}）`
+        : "資料缺失";
+    $("briefing-opp-core").textContent =
       typeof opp.etf_0050_ref_close === "number"
-        ? `NT$${opp.etf_0050_ref_close.toFixed(2)}（${opp.etf_0050_trade_date || "交易日期無法確認"}）`
-        : "收盤價缺失（無法計算階梯價）";
+        ? `NT$${opp.etf_0050_ref_close.toFixed(2)}（${opp.etf_0050_trade_date || "日期未確認"}）`
+        : "資料缺失";
     $("briefing-opp-complete").textContent =
-      oppState === "TRIGGERED" || oppState === "NOT_TRIGGERED"
+      rawOppState === "TRIGGERED" || rawOppState === "NOT_TRIGGERED"
         ? "完整 (COMPLETE)"
-        : oppState === "INCOMPLETE"
-          ? "部分缺漏 (INCOMPLETE · 無法計算階梯價格)"
-          : "無法判斷 (UNDETERMINED · 資料或日期缺失)";
+        : rawOppState === "INCOMPLETE"
+          ? "缺少核心標的收盤價（無法計算階梯價）"
+          : "資料或日期未確認（無法判斷）";
 
     const ladderWrap = $("briefing-opp-ladder-wrap");
     if (opp.triggered === true && Array.isArray(opp.ladder_prices) && opp.ladder_prices.length > 0) {
       ladderWrap.innerHTML = `
-        <table class="briefing-table" aria-label="0050 機會型佈局階梯觀察價位">
+        <table class="briefing-table" aria-label="核心標的五階觀察價位表">
           <thead>
             <tr>
               <th>回檔幅度</th>
-              <th>0050 階梯觀察價（NT$0.05 跳動單位）</th>
+              <th>核心標的觀察價（NT$0.05 跳動單位）</th>
               <th>原始試算價</th>
             </tr>
           </thead>
@@ -952,16 +953,18 @@
           </tbody>
         </table>
       `;
+    } else if (rawOppState === "NOT_TRIGGERED") {
+      ladderWrap.innerHTML = `<div class="briefing-gaps-box">未觸發（TSM 跌幅未達 4.00%），五階觀察價位表維持鎖定。</div>`;
     } else {
-      ladderWrap.innerHTML = `<div class="briefing-gaps-box">階梯觀察價位（-4% / -5% / -6% / -7% / -9.5%，NT$0.05 跳動單位）僅於 TSM 前一美股交易日收盤跌幅達 4.00% 且 0050 基準收盤價完整時啟用；目前維持鎖定，不產出虛構價格。</div>`;
+      ladderWrap.innerHTML = `<div class="briefing-gaps-box">無法判斷（缺漏項目詳見 SECTION 05），五階觀察價位表（-4% / -5% / -6% / -7% / -9.5%，NT$0.05 單位）維持鎖定。</div>`;
     }
 
     const costRef = opp.user_avg_cost_reference;
     $("briefing-opp-cost-ref").textContent = costRef
-      ? `既有歷史平均成本參考：NT$${Number(costRef.price).toFixed(2)}（資料日期：${costRef.as_of_date}，${costRef.note || "非即時資訊"}）`
+      ? `歷史平均成本參考：NT$${Number(costRef.price).toFixed(2)}（${costRef.as_of_date} 紀錄，${costRef.note || "非即時資訊"}）`
       : "";
 
-    // Section 3: Market Environment Analysis
+    // SECTION 03: 市場環境與研究判斷
     const factorsWrap = $("briefing-s3-factors");
     const factors = Array.isArray(s3.factors) ? s3.factors : [];
     factorsWrap.innerHTML = factors
@@ -976,32 +979,32 @@
             <div class="factor-meta">交易日期：${escapeHtml(f.trade_date || "無資料")} ｜ 來源：${escapeHtml(f.source || "—")}</div>
             <div class="factor-row"><strong>已知事實：</strong>${escapeHtml(f.known_facts || "—")}</div>
             <div class="factor-row"><strong>AI 研究推論：</strong>${escapeHtml(f.ai_inference || "—")}</div>
-            <div class="factor-row"><strong>對 0050 的可能影響：</strong>${escapeHtml(f.impact_on_0050 || "—")}</div>
+            <div class="factor-row"><strong>對核心標的的可能影響：</strong>${escapeHtml(f.impact_on_core_etf || "—")}</div>
           </div>
         `;
       })
       .join("");
+    if ($("briefing-s3-scope-note")) {
+      $("briefing-s3-scope-note").textContent = s3.scope_note || "";
+    }
 
-    // Section 4: Risks & Counter-Evidence
+    // SECTION 04: 風險與反向證據
     renderBriefingList("briefing-s4-supporting", s4.supporting_evidence);
     renderBriefingList("briefing-s4-counter", s4.counter_evidence);
     renderBriefingList("briefing-s4-risks", s4.market_risks);
-    renderBriefingList("briefing-s4-gaps", s4.data_gaps);
     renderBriefingList("briefing-s4-watch", s4.watch_variables);
 
-    // Section 5: Not Recommended Today
-    renderBriefingList("briefing-s5-items", s5.items);
-
-    // Section 6: Sources & Freshness
-    $("briefing-s6-summary").innerHTML = `
-      <span>報告產生時間：<code>${escapeHtml(s6.generated_at || report.generated_at)}</code></span>
-      <span>市場觀察日期：<strong>${escapeHtml(s6.market_observation_date || report.market_observation_date || "無資料")}</strong></span>
-      <span>Engine 最後更新：<code>${escapeHtml(s6.engine_last_updated_at || report.engine_last_updated_at || "無資料")}</code></span>
-      <span>報告資料新鮮度：<strong>${escapeHtml(freshness.status)}</strong></span>
+    // SECTION 05: 資料品質與來源 (Unified single disclosure)
+    $("briefing-s5-summary").innerHTML = `
+      <span>報告日期：<strong>${escapeHtml(s5.report_date || report.report_date)}</strong></span>
+      <span>市場觀察日期：<strong>${escapeHtml(s5.market_observation_date || report.market_observation_date || "無資料")}</strong></span>
+      <span>報告產生時間：<code>${escapeHtml(s5.generated_at || report.generated_at)}</code></span>
+      <span>Engine 最後更新：<code>${escapeHtml(s5.engine_last_updated_at || report.engine_last_updated_at || "無資料")}</code></span>
+      <span>新鮮度狀態：<strong>${escapeHtml(freshness.status)}</strong></span>
     `;
 
-    const sourcesBody = $("briefing-s6-sources-body");
-    const sources = Array.isArray(s6.sources) ? s6.sources : report.source_metadata || [];
+    const sourcesBody = $("briefing-s5-sources-body");
+    const sources = Array.isArray(s5.sources) ? s5.sources : report.source_metadata || [];
     sourcesBody.innerHTML = sources
       .map(
         (src) => `
@@ -1015,11 +1018,11 @@
       )
       .join("");
 
-    const gaps = Array.isArray(s6.gaps_or_delays) ? s6.gaps_or_delays : [];
-    $("briefing-s6-gaps").textContent =
+    const gaps = Array.isArray(s5.gaps_or_delays) ? s5.gaps_or_delays : [];
+    $("briefing-s5-gaps").textContent =
       gaps.length > 0
-        ? `缺漏／延遲揭露：${gaps.join("；")}`
-        : "缺漏／延遲揭露：無（所有引用資料源皆已更新至最近應有交易日）。";
+        ? `缺漏／延遲狀態：${gaps.join("；")}`
+        : "缺漏／延遲狀態：無（所有引用資料源皆已更新至最近應有交易日）。";
   }
 
   function renderBriefingHistorySelector() {

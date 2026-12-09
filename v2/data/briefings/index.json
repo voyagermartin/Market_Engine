@@ -1,13 +1,13 @@
 {
   "schema_version": "briefing-index-v1.0.0",
-  "updated_at": "2026-12-09T13:32:18.773Z",
+  "updated_at": "2026-12-09T13:49:35.307Z",
   "reports": [
     {
       "id": "briefing_20261207_daily_v1",
       "report_date": "2026-12-07",
-      "report_title": "AI 每日研究簡報｜台股重挫 5.07% 跌破年線，維持定期定額紀律、等待跨市場資料驗證機會",
+      "report_title": "每日研究簡報｜台股重挫 5.07% 失守年線，維持定期定額、機會型佈局待資料確認",
       "report_type": "DAILY_BRIEFING",
-      "report_version": "briefing-v1.0.0",
+      "report_version": "briefing-v2.0.0",
       "market_observation_date": "2026-12-07",
       "generated_at": "2026-12-07T16:30:00Z",
       "engine_data_status": "INCOMPLETE",
@@ -16,9 +16,9 @@
     {
       "id": "briefing_20261204_daily_v1",
       "report_date": "2026-12-04",
-      "report_title": "AI 每日研究簡報｜台股修正回測年線支撐（-2.57%），定期定額持續執行",
+      "report_title": "每日研究簡報｜台股回檔 2.57% 回測年線支撐，定期定額持續執行",
       "report_type": "DAILY_BRIEFING",
-      "report_version": "briefing-v1.0.0",
+      "report_version": "briefing-v2.0.0",
       "market_observation_date": "2026-12-04",
       "generated_at": "2026-12-05T10:00:00Z",
       "engine_data_status": "INCOMPLETE",

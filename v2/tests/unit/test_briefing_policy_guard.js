@@ -59,12 +59,12 @@ test('PG-2. 嚴格攔截賣出、停損、減碼、清倉與退出市場建議',
 // PG-3: Blocks stopping/pausing/delaying DCA or altering fixed DCA statement
 test('PG-3. 嚴格攔截停止／暫停定期定額建議與竄改固定紀律聲明', () => {
   const rep1 = createReport20261207();
-  rep1.report_sections.section_1_conclusion.key_takeaway = '建議暫停定期定額，等待底部確認。';
+  rep1.report_sections.section_1_action_guidance.one_line_conclusion = '建議暫停定期定額，等待底部確認。';
   const res1 = validateBriefingPolicy(rep1);
   assert(!res1.passed && res1.violations.some((v) => v.code === 'POLICY_DCA_NEVER_STOPS'), 'Must block pause DCA');
 
   const rep2 = createReport20261207();
-  rep2.report_sections.section_2_dca_and_opportunity.dca.discipline_statement = '視市場狀況彈性扣款。';
+  rep2.report_sections.section_1_action_guidance.dca.discipline_statement = '視市場狀況彈性扣款。';
   const res2 = validateBriefingPolicy(rep2);
   assert(!res2.passed && res2.violations.some((v) => v.code === 'POLICY_DCA_STATEMENT_MISSING'), 'Must require exact DCA statement');
 });
@@ -114,7 +114,7 @@ test('PG-5. 0050 機會觸發邊界（TSM -3.99% 未觸發 vs -4.00% 觸發）�
 
   // Verify triggered report passes policy guard
   const repTrig = createReport20261207();
-  repTrig.report_sections.section_2_dca_and_opportunity.opportunity = trig;
+  repTrig.report_sections.section_2_opportunity_watch.opportunity = trig;
   const check = validateBriefingPolicy(repTrig);
   assert(check.passed, `Valid triggered report must pass policy guard: ${JSON.stringify(check.violations)}`);
 });
@@ -122,7 +122,7 @@ test('PG-5. 0050 機會觸發邊界（TSM -3.99% 未觸發 vs -4.00% 觸發）�
 // PG-6: Blocks premature opportunity trigger & invalid tick size (e.g., NT$184.66)
 test('PG-6. 嚴格攔截未達門檻強行觸發與違反 NT$0.05 跳動單位之觀察價', () => {
   const repPremature = createReport20261207();
-  repPremature.report_sections.section_2_dca_and_opportunity.opportunity = {
+  repPremature.report_sections.section_2_opportunity_watch.opportunity = {
     data_complete: true,
     trigger_status: 'TRIGGERED',
     triggered: true,
@@ -191,7 +191,7 @@ test('PG-7. 嚴格區分 TSM 缺失 / 日期無法確認 (UNDETERMINED) 與 0050
 
   // 7E: Policy guard rejects mislabeling missing data as NOT_TRIGGERED
   const badMislabeled = createReport20261207();
-  badMislabeled.report_sections.section_2_dca_and_opportunity.opportunity = {
+  badMislabeled.report_sections.section_2_opportunity_watch.opportunity = {
     data_complete: false,
     trigger_status: 'NOT_TRIGGERED',
     triggered: false,
@@ -222,6 +222,39 @@ test('PG-8. 政策防護不誤殺正常市場風險描述、歷史事件與反�
   );
   const res = validateBriefingPolicy(rep);
   assert(res.passed, `Objective risk/historical text must NOT be over-blocked: ${JSON.stringify(res.violations)}`);
+});
+
+// PG-9: Naming Policy — ZERO leaks of core ETF ticker code in ANY user-visible text
+test('PG-9. 命名政策：所有使用者可見文字不得出現核心標的代號，違規時自動攔截', () => {
+  [createReport20261207(), createReport20261204()].forEach((rep) => {
+    const check = validateBriefingPolicy(rep);
+    assert(check.passed, `Seeded ${rep.id} must have zero ticker leaks: ${JSON.stringify(check.violations)}`);
+  });
+
+  const leakRep = createReport20261207();
+  leakRep.report_title = '每日研究簡報｜0050 市場觀察';
+  const leakRes = validateBriefingPolicy(leakRep);
+  assert(!leakRes.passed && leakRes.violations.some((v) => v.code === 'POLICY_NO_TICKER_LEAK'), 'Must block ticker leak in title');
+
+  const leakSec3 = createReport20261207();
+  leakSec3.report_sections.section_3_market_analysis.factors[0].impact_on_core_etf = '對 0050 具短期修正壓力。';
+  const leakRes3 = validateBriefingPolicy(leakSec3);
+  assert(!leakRes3.passed && leakRes3.violations.some((v) => v.code === 'POLICY_NO_TICKER_LEAK'), 'Must block ticker leak in section 3');
+});
+
+// PG-10: Zero repetitive data-gap boilerplate across Sections 01–04
+test('PG-10. 內容精簡檢查：Section 01–04 不得反覆堆疊相同資料缺漏說明（統一於 Section 05 揭露）', () => {
+  const rep = createReport20261207();
+  const s3Factors = rep.report_sections.section_3_market_analysis.factors;
+  assert(s3Factors.length === 1 && s3Factors[0].id === 'twii', 'Section 03 must only include factors with verified impact (no empty unavailable filler cards)');
+  const s1to4Text = JSON.stringify({
+    s1: rep.report_sections.section_1_action_guidance,
+    s2: rep.report_sections.section_2_opportunity_watch,
+    s3: rep.report_sections.section_3_market_analysis,
+    s4: rep.report_sections.section_4_risks_and_counter_evidence
+  });
+  const unintegratedCount = (s1to4Text.match(/尚未串接/g) || []).length;
+  assert(unintegratedCount <= 1, `Expected at most 1 mention of 尚未串接 in Sections 01–04, got ${unintegratedCount}`);
 });
 
 console.log(`\nBriefing Investment Policy Guard Test Summary: ${passed}/${passed + failed} PASSED, ${failed} FAILED`);

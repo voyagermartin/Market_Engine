@@ -72,178 +72,157 @@
     <section id="stale-alert-banner" class="stale-banner hidden" role="alert"></section>
 
     <!-- =================================================================== -->
-    <!-- AI DAILY BRIEFING — Decision-First Continuous Reading Research Home -->
-    <!-- Zero accordions, zero tabs, zero click-to-expand gates.             -->
+    <!-- AI DAILY BRIEFING — Action-First Continuous Reading (5 Sections)    -->
+    <!-- Zero accordions, zero tabs, zero core-ETF ticker leaks.             -->
     <!-- =================================================================== -->
     <article id="ai-daily-briefing" class="briefing-shell" aria-label="AI 每日研究決策簡報">
-      <!-- Briefing Header & Historical Report Selector -->
+      <!-- Compact Briefing Header & Historical Selector -->
       <header class="briefing-header">
         <div class="briefing-header-top">
           <div class="briefing-kicker-row">
-            <span class="briefing-kicker">AI DAILY BRIEFING · DECISION-FIRST RESEARCH REPORT</span>
+            <span class="briefing-kicker">AI DAILY BRIEFING · ACTION-FIRST</span>
             <span id="briefing-freshness-badge" class="status-badge badge-amber">載入中...</span>
+            <span class="briefing-date-pill">報告日期：<strong id="briefing-report-date">—</strong></span>
           </div>
           <div class="briefing-history-bar">
-            <label for="briefing-history-select" class="briefing-history-label">歷史報告切換：</label>
+            <label for="briefing-history-select" class="briefing-history-label">歷史簡報：</label>
             <select id="briefing-history-select" class="briefing-select" aria-label="切換歷史 AI 每日研究簡報"></select>
           </div>
         </div>
-
         <h2 id="briefing-title" class="briefing-title">正在載入 AI 每日研究簡報...</h2>
-
-        <div class="briefing-meta-strip">
-          <span>報告日期：<strong id="briefing-report-date">—</strong></span>
-          <span>市場觀察日期：<strong id="briefing-obs-date">—</strong></span>
-          <span>報告產生時間：<code id="briefing-generated-at">—</code></span>
-          <span>Engine 最後更新：<code id="briefing-engine-updated-at">—</code></span>
-        </div>
-
         <div id="briefing-freshness-notice" class="briefing-freshness-notice hidden" role="status"></div>
       </header>
 
-      <!-- Section 1: 今日結論與市場行動觀察 (Decision-First Top) -->
+      <!-- SECTION 01: 今日行動指引 (Action-First Top) -->
       <section id="briefing-sec-1" class="briefing-section briefing-sec-conclusion" aria-labelledby="briefing-h-sec1">
         <div class="briefing-sec-head">
           <span class="briefing-sec-num">SECTION 01</span>
-          <h3 id="briefing-h-sec1" class="briefing-sec-title">今日結論與市場行動觀察</h3>
-        </div>
-        <p id="briefing-s1-summary" class="briefing-lead">—</p>
-        <div class="briefing-conclusion-grid">
-          <div class="briefing-kv-card">
-            <span class="briefing-kv-label">今日市場環境判斷</span>
-            <p id="briefing-s1-env" class="briefing-kv-text">—</p>
-          </div>
-          <div class="briefing-kv-card">
-            <span class="briefing-kv-label">0050 目前市場狀態</span>
-            <p id="briefing-s1-0050" class="briefing-kv-text">—</p>
-          </div>
-          <div class="briefing-kv-card">
-            <span class="briefing-kv-label">今日是否出現佈局機會</span>
-            <p id="briefing-s1-opp" class="briefing-kv-text">—</p>
-          </div>
-          <div class="briefing-kv-card briefing-kv-highlight">
-            <span class="briefing-kv-label">今日最重要觀察結論</span>
-            <p id="briefing-s1-takeaway" class="briefing-kv-text">—</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 2: 0050 長期定期定額與機會型佈局 (Two Independent Pillars) -->
-      <section id="briefing-sec-2" class="briefing-section" aria-labelledby="briefing-h-sec2">
-        <div class="briefing-sec-head">
-          <span class="briefing-sec-num">SECTION 02</span>
-          <h3 id="briefing-h-sec2" class="briefing-sec-title">0050 長期定期定額與機會型佈局</h3>
+          <h3 id="briefing-h-sec1" class="briefing-sec-title">今日行動指引</h3>
           <span class="briefing-philosophy-pill">定期定額，是命運；機會型佈局，是機會。</span>
         </div>
 
+        <p id="briefing-s1-conclusion" class="briefing-lead">—</p>
+
         <div class="briefing-two-pillars">
-          <!-- 2A. DCA -->
+          <!-- A. 定期定額 -->
           <div id="briefing-dca-box" class="briefing-pillar briefing-pillar-dca">
             <div class="pillar-head">
-              <span class="pillar-tag">A. 定期定額（DCA · 獨立紀律）</span>
-              <span class="status-badge-sm badge-sage">持續執行 · 絕不停止</span>
+              <span class="pillar-tag">A. 定期定額（長期紀律）</span>
+              <span class="status-badge-sm badge-sage">持續執行</span>
             </div>
-            <p id="briefing-dca-statement" class="dca-statement">長期定期定額紀律：持續執行，絕不因市場波動而停止。</p>
+            <p id="briefing-dca-statement" class="dca-statement">持續執行，絕不停止。</p>
             <p id="briefing-dca-note" class="pillar-note">—</p>
           </div>
 
-          <!-- 2B. Opportunity Deployment -->
-          <div id="briefing-opp-box" class="briefing-pillar briefing-pillar-opp">
+          <!-- B. 機會型佈局 (3 Core States: TRIGGERED / NOT_TRIGGERED / UNDETERMINED) -->
+          <div id="briefing-s1-opp-box" class="briefing-pillar briefing-pillar-opp">
             <div class="pillar-head">
-              <span class="pillar-tag">B. 機會型佈局（Opportunity Deployment · 條件觸發）</span>
-              <span id="briefing-opp-badge" class="status-badge-sm badge-neutral">—</span>
+              <span class="pillar-tag">B. 機會型佈局（條件觸發）</span>
+              <span id="briefing-s1-opp-badge" class="status-badge-sm badge-amber">—</span>
             </div>
-            <p id="briefing-opp-status" class="opp-status-text">—</p>
-            <div class="opp-metrics-row">
-              <div class="opp-metric">
-                <span>TSM 前一美股收盤跌幅（門檻 &ge; 4.00%）</span>
-                <strong id="briefing-opp-tsm" class="tabular">—</strong>
-              </div>
-              <div class="opp-metric">
-                <span>0050 前一台股收盤參考價</span>
-                <strong id="briefing-opp-0050" class="tabular">—</strong>
-              </div>
-              <div class="opp-metric">
-                <span>資料完整性</span>
-                <strong id="briefing-opp-complete">—</strong>
-              </div>
-            </div>
-            <div id="briefing-opp-ladder-wrap" class="opp-ladder-wrap"></div>
-            <p id="briefing-opp-cost-ref" class="opp-cost-ref">—</p>
+            <p id="briefing-s1-opp-brief" class="opp-status-text">—</p>
+          </div>
+        </div>
+
+        <div class="briefing-conclusion-grid">
+          <div class="briefing-kv-card">
+            <span class="briefing-kv-label">今日最值得留意的市場訊號</span>
+            <p id="briefing-s1-signal" class="briefing-kv-text">—</p>
+          </div>
+          <div class="briefing-kv-card briefing-kv-highlight">
+            <span class="briefing-kv-label">今日不應做什麼</span>
+            <ul id="briefing-s1-dont" class="briefing-dont-list"></ul>
           </div>
         </div>
       </section>
 
-      <!-- Section 3: 市場環境分析 (Facts vs. AI Inference vs. 0050 Impact) -->
+      <!-- SECTION 02: 機會型佈局觀察 -->
+      <section id="briefing-sec-2" class="briefing-section" aria-labelledby="briefing-h-sec2">
+        <div class="briefing-sec-head">
+          <span class="briefing-sec-num">SECTION 02</span>
+          <h3 id="briefing-h-sec2" class="briefing-sec-title">機會型佈局觀察</h3>
+          <span id="briefing-opp-badge" class="status-badge-sm badge-amber">—</span>
+        </div>
+
+        <p id="briefing-opp-status" class="opp-status-text">—</p>
+
+        <div class="opp-metrics-row">
+          <div class="opp-metric">
+            <span>TSM 前一美股收盤跌幅（觸發門檻 &ge; 4.00%）</span>
+            <strong id="briefing-opp-tsm" class="tabular">—</strong>
+          </div>
+          <div class="opp-metric">
+            <span>核心標的前一台股收盤參考價</span>
+            <strong id="briefing-opp-core" class="tabular">—</strong>
+          </div>
+          <div class="opp-metric">
+            <span>交易日期與資料完整性</span>
+            <strong id="briefing-opp-complete">—</strong>
+          </div>
+        </div>
+
+        <div id="briefing-opp-ladder-wrap" class="opp-ladder-wrap"></div>
+        <p id="briefing-opp-cost-ref" class="opp-cost-ref">—</p>
+      </section>
+
+      <!-- SECTION 03: 市場環境與研究判斷 -->
       <section id="briefing-sec-3" class="briefing-section" aria-labelledby="briefing-h-sec3">
         <div class="briefing-sec-head">
           <span class="briefing-sec-num">SECTION 03</span>
-          <h3 id="briefing-h-sec3" class="briefing-sec-title">市場環境分析（已知事實 vs. AI 研究推論 vs. 對 0050 影響）</h3>
+          <h3 id="briefing-h-sec3" class="briefing-sec-title">市場環境與研究判斷</h3>
         </div>
         <div id="briefing-s3-factors" class="briefing-factors-list"></div>
+        <p id="briefing-s3-scope-note" class="opp-cost-ref">—</p>
       </section>
 
-      <!-- Section 4: 風險與反向證據 (Pure Research — Zero Sell/Stop-Loss) -->
+      <!-- SECTION 04: 風險與反向證據 -->
       <section id="briefing-sec-4" class="briefing-section" aria-labelledby="briefing-h-sec4">
         <div class="briefing-sec-head">
           <span class="briefing-sec-num">SECTION 04</span>
-          <h3 id="briefing-h-sec4" class="briefing-sec-title">風險與反向證據（客觀研究分析・不含賣出或停損建議）</h3>
+          <h3 id="briefing-h-sec4" class="briefing-sec-title">風險與反向證據</h3>
         </div>
         <div class="briefing-risk-grid">
           <div class="briefing-list-card">
-            <h4>支持目前判斷的證據</h4>
+            <h4>支持目前判斷</h4>
             <ul id="briefing-s4-supporting"></ul>
           </div>
           <div class="briefing-list-card">
-            <h4>可能推翻目前判斷的反向證據</h4>
+            <h4>反向證據</h4>
             <ul id="briefing-s4-counter"></ul>
           </div>
           <div class="briefing-list-card">
-            <h4>市場風險觀察</h4>
+            <h4>主要風險</h4>
             <ul id="briefing-s4-risks"></ul>
           </div>
           <div class="briefing-list-card">
-            <h4>目前資料不足之處</h4>
-            <ul id="briefing-s4-gaps"></ul>
-          </div>
-          <div class="briefing-list-card briefing-list-wide">
-            <h4>需要持續觀察的變數</h4>
+            <h4>待觀察變數</h4>
             <ul id="briefing-s4-watch"></ul>
           </div>
         </div>
       </section>
 
-      <!-- Section 5: 今日不建議做的事 -->
-      <section id="briefing-sec-5" class="briefing-section briefing-sec-guardrails" aria-labelledby="briefing-h-sec5">
+      <!-- SECTION 05: 資料品質與來源 -->
+      <section id="briefing-sec-5" class="briefing-section" aria-labelledby="briefing-h-sec5">
         <div class="briefing-sec-head">
           <span class="briefing-sec-num">SECTION 05</span>
-          <h3 id="briefing-h-sec5" class="briefing-sec-title">今日不建議做的事</h3>
+          <h3 id="briefing-h-sec5" class="briefing-sec-title">資料品質與來源</h3>
         </div>
-        <ul id="briefing-s5-items" class="briefing-dont-list"></ul>
-      </section>
-
-      <!-- Section 6: 資料來源與新鮮度 -->
-      <section id="briefing-sec-6" class="briefing-section" aria-labelledby="briefing-h-sec6">
-        <div class="briefing-sec-head">
-          <span class="briefing-sec-num">SECTION 06</span>
-          <h3 id="briefing-h-sec6" class="briefing-sec-title">資料來源與新鮮度追溯</h3>
-        </div>
-        <div id="briefing-s6-summary" class="briefing-provenance-meta"></div>
+        <div id="briefing-s5-summary" class="briefing-provenance-meta"></div>
         <div class="briefing-table-wrap">
           <table class="briefing-table" aria-label="市場資料來源與實際交易日期">
             <thead>
               <tr>
-                <th>市場標的 / 項目</th>
+                <th>市場項目</th>
                 <th>資料來源</th>
                 <th>實際交易日期</th>
                 <th>新鮮度狀態</th>
-                <th>備註</th>
+                <th>說明</th>
               </tr>
             </thead>
-            <tbody id="briefing-s6-sources-body"></tbody>
+            <tbody id="briefing-s5-sources-body"></tbody>
           </table>
         </div>
-        <div id="briefing-s6-gaps" class="briefing-gaps-box"></div>
+        <div id="briefing-s5-gaps" class="briefing-gaps-box"></div>
       </section>
     </article>
 
@@ -532,11 +511,11 @@
     </div>
   </div>
 
-  <script src="./core/twseCalendar.js?v=20261209b01"></script>
-  <script src="./core/capabilityRegistry.js?v=20261209b01"></script>
-  <script src="./briefing/briefingSchema.js?v=20261209b01"></script>
-  <script src="./briefing/policyGuard.js?v=20261209b01"></script>
-  <script src="./mock-data/scenarios.js?v=20261209b01"></script>
-  <script src="./assets/app.js?v=20261209b01"></script>
+  <script src="./core/twseCalendar.js?v=20261209ux2"></script>
+  <script src="./core/capabilityRegistry.js?v=20261209ux2"></script>
+  <script src="./briefing/briefingSchema.js?v=20261209ux2"></script>
+  <script src="./briefing/policyGuard.js?v=20261209ux2"></script>
+  <script src="./mock-data/scenarios.js?v=20261209ux2"></script>
+  <script src="./assets/app.js?v=20261209ux2"></script>
 </body>
 </html>

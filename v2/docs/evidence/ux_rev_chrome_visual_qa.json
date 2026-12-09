@@ -1,0 +1,63 @@
+{
+  "verified_at": "2026-12-09T13:53:10.352Z",
+  "browser": "Google Chrome Headless (Real CDP)",
+  "console_errors": [],
+  "runtime_exceptions": [],
+  "failed_requests": [],
+  "desktop_1440": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "horizontalOverflow": false,
+    "firstSectionTitle": "今日行動指引",
+    "sec1TopPx": 838,
+    "actionGuidanceInFirstScreen": true,
+    "ticker0050LeakedInBriefing": false,
+    "dcaStatement": "持續執行，絕不停止。",
+    "s1OppBadge": "UNDETERMINED · 無法判斷",
+    "factorCount": 1,
+    "sections": [
+      {
+        "id": "briefing-sec-1",
+        "visible": true,
+        "height": 460
+      },
+      {
+        "id": "briefing-sec-2",
+        "visible": true,
+        "height": 294
+      },
+      {
+        "id": "briefing-sec-3",
+        "visible": true,
+        "height": 320
+      },
+      {
+        "id": "briefing-sec-4",
+        "visible": true,
+        "height": 419
+      },
+      {
+        "id": "briefing-sec-5",
+        "visible": true,
+        "height": 370
+      }
+    ]
+  },
+  "historical_1204": {
+    "reportDate": "2026-12-04",
+    "ticker0050LeakedInHistorical": false,
+    "signalHas1204Close": true
+  },
+  "mobile_390": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "scrollWidth": 390,
+    "horizontalOverflow": false,
+    "ticker0050LeakedInMobile": false,
+    "all5SectionsVisible": true
+  }
+}

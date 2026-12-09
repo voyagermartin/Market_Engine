@@ -1588,6 +1588,8 @@ code {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .briefing-history-label {
@@ -1603,6 +1605,9 @@ code {
   padding: 8px 12px;
   font-size: 14px;
   max-width: 100%;
+  width: min(100%, 420px);
+  min-width: 0;
+  text-overflow: ellipsis;
   cursor: pointer;
 }
 
@@ -1827,8 +1832,17 @@ code {
 
 .briefing-factors-list {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 14px;
+}
+
+.briefing-date-pill {
+  font-size: 13.5px;
+  color: var(--text-muted, #c4b5a5);
+}
+
+.briefing-date-pill strong {
+  color: var(--text, #f7f1e8);
 }
 
 .factor-card {

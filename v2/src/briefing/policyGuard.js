@@ -21,7 +21,10 @@
     (typeof require === 'function' ? require('./briefingSchema') : null) ||
     (root && root.ME2_BRIEFING_SCHEMA);
 
-  const POLICY_VERSION = 'me2-policy-v1.1.0';
+  const POLICY_VERSION = 'me2-policy-v2.0.0';
+
+  // Naming policy: core ETF ticker code MUST NEVER appear in any user-visible text
+  const FORBIDDEN_TICKER_PATTERN = /0050/g;
 
   // Actionable sell / stop-loss / reduce / exit recommendations & signals (strictly forbidden)
   // Carefully avoids blocking objective historical/market-flow descriptions (e.g. "外資拋售權值股", "2020年恐慌性賣壓")
@@ -126,41 +129,55 @@
       };
     }
 
-    // 1. Text-level policy scan across title, conclusion, body, and all sections
+    // 1. Text-level policy scan across title, conclusion, body, and all user-visible sections & source metadata
     const textEntries = [
       { path: 'report_title', text: report.report_title || '' },
       { path: 'executive_conclusion', text: report.executive_conclusion || '' },
       { path: 'report_body', text: report.report_body || '' },
-      ...collectStrings(report.report_sections || {}, 'report_sections')
+      ...collectStrings(report.report_sections || {}, 'report_sections'),
+      ...collectStrings(report.source_metadata || [], 'source_metadata')
     ];
 
     textEntries.forEach(({ path, text }) => {
+      // Naming policy check: core ETF ticker must never leak into user-visible text
+      FORBIDDEN_TICKER_PATTERN.lastIndex = 0;
+      const tickerMatch = FORBIDDEN_TICKER_PATTERN.exec(text);
+      if (tickerMatch) {
+        violations.push({
+          code: 'POLICY_NO_TICKER_LEAK',
+          label: '使用者可見文字禁止直接出現核心標的代號',
+          field: path,
+          excerpt: text.slice(Math.max(0, tickerMatch.index - 10), Math.min(text.length, tickerMatch.index + 14))
+        });
+      }
+
       scanTextForPatterns(text, path, FORBIDDEN_SELL_PATTERNS, violations);
       scanTextForPatterns(text, path, FORBIDDEN_STOP_DCA_PATTERNS, violations);
       scanTextForPatterns(text, path, FORBIDDEN_ALLOCATION_PATTERNS, violations);
     });
 
-    // 2. Structural DCA discipline check
-    const sec2 = report.report_sections && report.report_sections.section_2_dca_and_opportunity;
-    const expectedDcaText = schemaApi ? schemaApi.FIXED_DCA_DISCIPLINE_TEXT : '長期定期定額紀律：持續執行，絕不因市場波動而停止。';
+    // 2. Structural DCA discipline check (Section 1A)
+    const sec1 = report.report_sections && report.report_sections.section_1_action_guidance;
+    const sec2 = report.report_sections && report.report_sections.section_2_opportunity_watch;
+    const expectedDcaText = schemaApi ? schemaApi.FIXED_DCA_DISCIPLINE_TEXT : '持續執行，絕不停止。';
     const expectedNotTriggeredText = schemaApi ? schemaApi.FIXED_NOT_TRIGGERED_TEXT : '未觸發，不啟動機會型佈局評估。';
 
-    if (!sec2 || !sec2.dca || sec2.dca.discipline_statement !== expectedDcaText) {
+    if (!sec1 || !sec1.dca || sec1.dca.discipline_statement !== expectedDcaText) {
       violations.push({
         code: 'POLICY_DCA_STATEMENT_MISSING',
-        label: 'Section 2A 缺少固定定期定額紀律聲明',
-        field: 'report_sections.section_2_dca_and_opportunity.dca.discipline_statement',
-        excerpt: sec2?.dca?.discipline_statement || '(missing)'
+        label: 'Section 01 缺少固定定期定額紀律聲明（持續執行，絕不停止。）',
+        field: 'report_sections.section_1_action_guidance.dca.discipline_statement',
+        excerpt: sec1?.dca?.discipline_statement || '(missing)'
       });
     }
 
-    // 3. Structural 0050 Opportunity Deployment 4-state check
+    // 3. Structural Opportunity Deployment check (Section 02)
     const opp = sec2 && sec2.opportunity;
     if (!opp) {
       violations.push({
         code: 'POLICY_OPP_MISSING',
-        label: 'Section 2B 缺少機會型佈局區塊',
-        field: 'report_sections.section_2_dca_and_opportunity.opportunity',
+        label: 'Section 02 缺少機會型佈局觀察區塊',
+        field: 'report_sections.section_2_opportunity_watch.opportunity',
         excerpt: '(missing)'
       });
     } else {
