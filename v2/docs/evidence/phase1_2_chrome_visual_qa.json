@@ -1,0 +1,35 @@
+{
+  "verified_at": "2026-12-09T14:45:18.703Z",
+  "browser": "Google Chrome Headless (Real CDP)",
+  "console_errors": [],
+  "runtime_exceptions": [],
+  "failed_requests": [],
+  "desktop_1440_first_screen": {
+    "viewport": {
+      "w": 1440,
+      "h": 900
+    },
+    "horizontalOverflow": false,
+    "loadedReportDate": "2026-12-07",
+    "engineLatestDate": "尚未載入",
+    "dateMismatchNoticeVisible": false,
+    "sec1TopPx": 488,
+    "dcaBottomPx": 814,
+    "actionGuidanceFullyAboveFold": true,
+    "engineeringConsoleTopPx": 4940,
+    "ticker0050Leaked": false,
+    "rawHtmlEntityFound": false
+  },
+  "mobile_390_first_screen": {
+    "viewport": {
+      "w": 390,
+      "h": 844
+    },
+    "scrollWidth": 390,
+    "horizontalOverflow": false,
+    "sec1TopPx": 1106,
+    "actionGuidanceInFirstScreen": false,
+    "ticker0050Leaked": false,
+    "rawHtmlEntityFound": false
+  }
+}

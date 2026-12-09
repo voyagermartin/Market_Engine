@@ -114,12 +114,13 @@ function assert(cond, msg) {
 
       const doc = window.document;
       const briefingEl = doc.getElementById('ai-daily-briefing');
+      const historyEl = doc.getElementById('briefing-history-section');
       const evidenceEl = doc.querySelector('main.dashboard-grid');
-      assert(briefingEl && evidenceEl, 'Both briefing and evidence sections exist');
-      assert(
-        Boolean(briefingEl.compareDocumentPosition(evidenceEl) & 4),
-        'AI Daily Briefing MUST appear above quantitative evidence grid (Decision-First)'
-      );
+      const consoleEl = doc.getElementById('engineering-console');
+      assert(briefingEl && historyEl && evidenceEl && consoleEl, 'All 4 Report-First zones exist');
+      assert(Boolean(briefingEl.compareDocumentPosition(historyEl) & 4), 'Briefing MUST appear above History');
+      assert(Boolean(historyEl.compareDocumentPosition(evidenceEl) & 4), 'History MUST appear above Quantitative Evidence');
+      assert(Boolean(evidenceEl.compareDocumentPosition(consoleEl) & 4), 'Quantitative Evidence MUST appear above Engineering Console');
       assert(briefingEl.querySelectorAll('details, .accordion-list, [role="tablist"]').length === 0, 'Briefing MUST NOT use accordions or tabs');
 
       ['briefing-sec-1', 'briefing-sec-2', 'briefing-sec-3', 'briefing-sec-4', 'briefing-sec-5'].forEach((id) => {
@@ -254,6 +255,55 @@ function assert(cond, msg) {
       window.__ME2_TEST__.renderBriefingReport(rep, { live_freshness_status: 'FRESH', reason: '' });
       assert(doc.getElementById('briefing-s1-opp-badge').textContent.includes('UNDETERMINED'), 'Section 01 maps missing core ETF close to UNDETERMINED');
       assert(doc.getElementById('briefing-opp-status').textContent.includes('無法計算階梯價格'), 'Section 02 explains 無法計算階梯價格');
+    });
+
+    // BE-5: Default latest-report resolution (even if static index is unsorted) + historical date separation notice
+    await runCase('BE-5. 首次載入必取最新有效報告（即使索引未排序）且歷史報告明確區隔觀察日與引擎最新日期', async () => {
+      const r04 = createReport20261204();
+      const r07 = createReport20261207();
+      const unsortedStaticIndex = {
+        reports: [
+          { id: r04.id, report_date: r04.report_date, report_title: r04.report_title, market_observation_date: r04.market_observation_date, generated_at: r04.generated_at, engine_data_status: r04.engine_data_status, report_status: r04.report_status },
+          { id: r07.id, report_date: r07.report_date, report_title: r07.report_title, market_observation_date: r07.market_observation_date, generated_at: r07.generated_at, engine_data_status: r07.engine_data_status, report_status: r07.report_status }
+        ]
+      };
+      const liveSnap1208 = JSON.parse(fs.readFileSync(path.join(V2_ROOT, 'data/live/twii_live_snapshot.json'), 'utf8'));
+
+      // Simulate static GitHub Pages hostname (non-localhost) with intentionally unsorted index.json
+      const dom = new JSDOM(html, { runScripts: 'outside-only', url: 'https://voyagermartin.github.io/Market_Engine/v2/' });
+      const { window } = dom;
+      window.Element.prototype.scrollIntoView = () => {};
+      window.__ME2_TEST_NOW_ISO__ = '2026-12-08T09:00:00Z';
+      window.fetch = async (u) => {
+        const s = String(u);
+        if (s.includes('briefing-data/index.json')) return { ok: true, status: 200, json: async () => unsortedStaticIndex };
+        if (s.includes(r07.id)) return { ok: true, status: 200, json: async () => r07 };
+        if (s.includes(r04.id)) return { ok: true, status: 200, json: async () => r04 };
+        if (s.includes('twii_live_snapshot.json')) return { ok: true, status: 200, json: async () => liveSnap1208 };
+        return { ok: false, status: 404, json: async () => ({}) };
+      };
+      window.eval(calJs);
+      window.eval(regJs);
+      window.eval(bSchemaJs);
+      window.eval(bPolicyJs);
+      window.eval(mockJs);
+      window.eval(appJs);
+      await new Promise((r) => setTimeout(r, 80));
+
+      const doc = window.document;
+      assert(doc.getElementById('briefing-report-date').textContent === '2026-12-07', 'Must auto-load latest 2026-12-07 even when index.json is unsorted');
+      assert(doc.getElementById('briefing-history-select').value === 'briefing_20261207_daily_v1', 'Dropdown value must match loaded latest report');
+      assert(doc.getElementById('briefing-engine-latest-date').textContent === liveSnap1208.market_overview.observation_date, 'Must display Engine latest observation date separately');
+      assert(!doc.getElementById('briefing-date-mismatch-notice').classList.contains('hidden'), 'Must show date-separation notice when report date != engine latest date');
+
+      // Switch to historical 2026-12-04 -> heading switches to 當日行動指引 and historical pill appears
+      const sel = doc.getElementById('briefing-history-select');
+      sel.value = r04.id;
+      sel.dispatchEvent(new window.Event('change'));
+      await new Promise((r) => setTimeout(r, 60));
+      assert(doc.getElementById('briefing-h-sec1').textContent.includes('當日行動指引'), 'Historical report must use 當日行動指引');
+      assert(!doc.getElementById('briefing-historical-pill').classList.contains('hidden'), 'Historical pill must be visible');
+      assert(!doc.getElementById('ai-daily-briefing').textContent.includes('0050'), 'Zero 0050 leak in historical view');
     });
   } finally {
     server.close();

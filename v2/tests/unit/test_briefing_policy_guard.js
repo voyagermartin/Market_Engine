@@ -257,5 +257,20 @@ test('PG-10. 內容精簡檢查：Section 01–04 不得反覆堆疊相同資料
   assert(unintegratedCount <= 1, `Expected at most 1 mention of 尚未串接 in Sections 01–04, got ${unintegratedCount}`);
 });
 
+// PG-11: Phase 1.2 Copy Precision — exact UNDETERMINED wording & historical reports never use 今日
+test('PG-11. 文案精準度：UNDETERMINED 採用精確語句，且歷史歸檔報告不得使用「今日」描述當時市況', () => {
+  const r07 = createReport20261207();
+  const r04 = createReport20261204();
+
+  assert(
+    r07.report_sections.section_2_opportunity_watch.opportunity.status_message ===
+      '因 TSM 資料缺失，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。',
+    'UNDETERMINED must use exact Phase 1.2 wording'
+  );
+  assert(!r07.report_body.includes('未確認達 TSM 4.00% 門檻前'), 'Old imprecise wording must be removed');
+  assert(!r04.report_body.includes('今日'), 'Archived historical report 2026-12-04 must NOT use 今日');
+  assert(!JSON.stringify(r04.report_sections).includes('今日'), 'Archived historical report sections must NOT use 今日');
+});
+
 console.log(`\nBriefing Investment Policy Guard Test Summary: ${passed}/${passed + failed} PASSED, ${failed} FAILED`);
 process.exit(failed === 0 ? 0 : 1);

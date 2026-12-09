@@ -14,86 +14,47 @@
   <link rel="stylesheet" href="./assets/styles.css?v=20261203twcolor" />
 </head>
 <body>
-  <!-- Mode & Anti-Scope Disclosure Top Strip -->
-  <div id="mode-banner" class="prototype-banner banner-live" role="banner">
-    <div class="banner-inner">
-      <span id="mode-pill" class="banner-pill">LIVE 真實資料 • TWSE 官方行情</span>
-      <span id="mode-text" class="banner-text">
-        目前為真實資料模式（TWII Vertical Slice）：僅顯示已通過品質驗證的真實市場指標，尚未建置之模組已依 Capability Registry 自動隱藏。
-      </span>
-      <div class="banner-actions">
-        <div class="mode-switch" role="group" aria-label="資料模式切換">
-          <button id="btn-mode-live" class="mode-btn active" type="button">真實資料 (LIVE)</button>
-          <button id="btn-mode-mock" class="mode-btn" type="button">模擬測試 (MOCK)</button>
-        </div>
-        <button id="btn-open-contract" class="btn-ghost-sm" type="button">檢視資料合約 JSON</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Full-Width App Shell -->
+  <!-- Full-Width App Shell (Report-First Hierarchy) -->
   <div class="app-container">
-    <!-- Kopitiam Editorial Header & Interactive Controls -->
-    <header class="app-header">
+    <!-- 1. Compact Editorial Masthead (Zero engineering buttons above the report) -->
+    <header class="app-header report-first-masthead">
       <div class="brand-block">
-        <div class="brand-kicker">MARKET ENGINE 2.0 • 投資決策智慧研究室</div>
+        <div class="brand-kicker">MARKET ENGINE 2.0 · 投資研究決策簡報</div>
         <h1 class="brand-title">巴菲特‧索羅斯的 Kopitiam</h1>
-        <p class="brand-slogan">「研究市場，是為了最後不再被市場牽著走。」—— 先看客觀事實，再配咖啡聊觀點。</p>
         <p class="brand-meta" id="header-meta">載入中...</p>
-      </div>
-
-      <!-- Shown in LIVE mode: Dynamic Reload + Simulated Stale Test Toggle -->
-      <div id="live-controls" class="scenario-controls" aria-label="真實資料品質檢驗控制">
-        <div class="controls-label">真實資料檢驗控制（TWII Vertical Slice）</div>
-        <div class="scenario-pills">
-          <button id="btn-live-normal" class="scenario-btn active" type="button">
-            <strong>官方最新收盤</strong>
-            <small>即時讀取 Live Snapshot</small>
-          </button>
-          <button id="btn-live-stale-sim" class="scenario-btn" type="button">
-            <strong>測試過期警告 (STALE)</strong>
-            <small>驗證 STALE 顯示不隱藏</small>
-          </button>
-          <button id="btn-live-reload" class="scenario-btn" type="button">
-            <strong>重新讀取快照</strong>
-            <small>即時向 /api/live/twii 拉取</small>
-          </button>
-        </div>
-      </div>
-
-      <!-- Shown in MOCK mode: 4 Kopitiam Mock Scenarios -->
-      <div id="mock-controls" class="scenario-controls hidden" aria-label="市場情境模擬切換">
-        <div class="controls-label">點選切換模擬市場情境（Mock Scenarios）</div>
-        <div class="scenario-pills" id="scenario-switcher" role="tablist"></div>
       </div>
     </header>
 
-    <!-- Dynamic Quality / Degradation Alert Banner -->
-    <section id="stale-alert-banner" class="stale-banner hidden" role="alert"></section>
-
     <!-- =================================================================== -->
-    <!-- AI DAILY BRIEFING — Action-First Continuous Reading (5 Sections)    -->
-    <!-- Zero accordions, zero tabs, zero core-ETF ticker leaks.             -->
+    <!-- 2. AI DAILY BRIEFING — Report-First Main Content (5 Sections)       -->
+    <!-- Action Guidance appears in the first screen on Desktop & Mobile.    -->
     <!-- =================================================================== -->
     <article id="ai-daily-briefing" class="briefing-shell" aria-label="AI 每日研究決策簡報">
-      <!-- Compact Briefing Header & Historical Selector -->
+      <!-- Compact Report Header with Explicit Date & Freshness Separation -->
       <header class="briefing-header">
         <div class="briefing-header-top">
           <div class="briefing-kicker-row">
-            <span class="briefing-kicker">AI DAILY BRIEFING · ACTION-FIRST</span>
+            <span class="briefing-kicker">AI DAILY BRIEFING</span>
             <span id="briefing-freshness-badge" class="status-badge badge-amber">載入中...</span>
-            <span class="briefing-date-pill">報告日期：<strong id="briefing-report-date">—</strong></span>
+            <span id="briefing-historical-pill" class="status-badge-sm badge-neutral hidden">歷史簡報</span>
           </div>
-          <div class="briefing-history-bar">
-            <label for="briefing-history-select" class="briefing-history-label">歷史簡報：</label>
-            <select id="briefing-history-select" class="briefing-select" aria-label="切換歷史 AI 每日研究簡報"></select>
-          </div>
+          <a href="#briefing-history-section" class="btn-link briefing-jump-history">瀏覽歷史簡報 ↓</a>
         </div>
+
         <h2 id="briefing-title" class="briefing-title">正在載入 AI 每日研究簡報...</h2>
+
+        <div class="briefing-date-bar" aria-label="報告與底層資料日期區隔">
+          <span>報告日期：<strong id="briefing-report-date">—</strong></span>
+          <span>市場觀察日期：<strong id="briefing-obs-date">—</strong></span>
+          <span>引擎最新資料日期：<strong id="briefing-engine-latest-date">—</strong></span>
+          <span>報告產生時間：<code id="briefing-generated-at">—</code></span>
+        </div>
+
+        <div id="briefing-date-mismatch-notice" class="briefing-mismatch-notice hidden" role="note"></div>
         <div id="briefing-freshness-notice" class="briefing-freshness-notice hidden" role="status"></div>
       </header>
 
-      <!-- SECTION 01: 今日行動指引 (Action-First Top) -->
+      <!-- SECTION 01: 今日行動指引 (First-Screen Action Guidance) -->
       <section id="briefing-sec-1" class="briefing-section briefing-sec-conclusion" aria-labelledby="briefing-h-sec1">
         <div class="briefing-sec-head">
           <span class="briefing-sec-num">SECTION 01</span>
@@ -126,11 +87,11 @@
 
         <div class="briefing-conclusion-grid">
           <div class="briefing-kv-card">
-            <span class="briefing-kv-label">今日最值得留意的市場訊號</span>
+            <span id="briefing-s1-signal-label" class="briefing-kv-label">今日最值得留意的市場訊號</span>
             <p id="briefing-s1-signal" class="briefing-kv-text">—</p>
           </div>
           <div class="briefing-kv-card briefing-kv-highlight">
-            <span class="briefing-kv-label">今日不應做什麼</span>
+            <span id="briefing-s1-dont-label" class="briefing-kv-label">今日不應做什麼</span>
             <ul id="briefing-s1-dont" class="briefing-dont-list"></ul>
           </div>
         </div>
@@ -148,7 +109,7 @@
 
         <div class="opp-metrics-row">
           <div class="opp-metric">
-            <span>TSM 前一美股收盤跌幅（觸發門檻 &ge; 4.00%）</span>
+            <span>TSM 前一美股收盤跌幅（觸發門檻 ≥ 4.00%）</span>
             <strong id="briefing-opp-tsm" class="tabular">—</strong>
           </div>
           <div class="opp-metric">
@@ -226,10 +187,25 @@
       </section>
     </article>
 
-    <!-- Supporting Quantitative Evidence Section Divider -->
+    <!-- 3. 報告歷史紀錄（Dedicated Historical Archive Section） -->
+    <section id="briefing-history-section" class="history-section" aria-labelledby="title-history">
+      <div class="history-head">
+        <div>
+          <span class="evidence-divider-tag">REPORT ARCHIVE</span>
+          <h2 id="title-history" class="evidence-divider-title">報告歷史紀錄</h2>
+        </div>
+        <div class="briefing-history-bar">
+          <label for="briefing-history-select" class="briefing-history-label">快速切換日期：</label>
+          <select id="briefing-history-select" class="briefing-select" autocomplete="off" aria-label="切換歷史 AI 每日研究簡報"></select>
+        </div>
+      </div>
+      <div id="briefing-history-list" class="history-cards-grid"></div>
+    </section>
+
+    <!-- 4. 底層市場證據與量化指標 -->
     <div class="evidence-divider">
       <span class="evidence-divider-tag">SUPPORTING QUANTITATIVE EVIDENCE</span>
-      <h2 class="evidence-divider-title">底層市場證據系統（Market Engine 2.0 量化指標與市場階段）</h2>
+      <h2 class="evidence-divider-title">底層市場證據與量化指標（Market Engine 2.0）</h2>
     </div>
 
     <!-- Core 5-Section Decision Flow Grid (Supporting Evidence) -->
@@ -481,13 +457,66 @@
       </section>
     </main>
 
-    <!-- Live Capability Registry Transparency Panel -->
-    <section id="registry-status-bar" class="registry-bar" aria-label="模組能力狀態註冊表">
-      <div class="registry-head">
-        <strong>模組能力註冊表（Capability Registry）</strong>
-        <span id="registry-signal-guard" class="registry-guard">正式策略訊號：尚未啟用（依賴未完成）</span>
+    <!-- 5. 工程測試、資料檢查及系統控制項（Secondary Engineering Console） -->
+    <section id="engineering-console" class="engineering-console" aria-labelledby="title-engineering">
+      <div class="evidence-divider">
+        <span class="evidence-divider-tag">ENGINEERING & DIAGNOSTICS</span>
+        <h2 id="title-engineering" class="evidence-divider-title">工程測試、資料檢查及系統控制項</h2>
       </div>
-      <div id="registry-chips" class="registry-chips"></div>
+
+      <!-- Dynamic Quality / Degradation Alert Banner (Engine Telemetry) -->
+      <section id="stale-alert-banner" class="stale-banner hidden" role="alert"></section>
+
+      <!-- Mode Switch & Contract JSON Inspector -->
+      <div id="mode-banner" class="prototype-banner banner-live engineering-banner" role="region" aria-label="資料模式與合約檢視">
+        <div class="banner-inner">
+          <span id="mode-pill" class="banner-pill">LIVE 真實資料 · TWSE 官方行情</span>
+          <span id="mode-text" class="banner-text">
+            目前為真實資料模式（TWII Vertical Slice）：僅顯示已通過品質驗證的真實市場指標，尚未建置之模組已依 Capability Registry 自動隱藏。
+          </span>
+          <div class="banner-actions">
+            <div class="mode-switch" role="group" aria-label="資料模式切換">
+              <button id="btn-mode-live" class="mode-btn active" type="button">真實資料 (LIVE)</button>
+              <button id="btn-mode-mock" class="mode-btn" type="button">模擬測試 (MOCK)</button>
+            </div>
+            <button id="btn-open-contract" class="btn-ghost-sm" type="button">檢視資料合約 JSON</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shown in LIVE mode: Dynamic Reload + Simulated Stale Test Toggle -->
+      <div id="live-controls" class="scenario-controls" aria-label="真實資料品質檢驗控制">
+        <div class="controls-label">真實資料檢驗控制（TWII Vertical Slice）</div>
+        <div class="scenario-pills">
+          <button id="btn-live-normal" class="scenario-btn active" type="button">
+            <strong>官方最新收盤</strong>
+            <small>即時讀取 Live Snapshot</small>
+          </button>
+          <button id="btn-live-stale-sim" class="scenario-btn" type="button">
+            <strong>測試過期警告 (STALE)</strong>
+            <small>驗證 STALE 顯示不隱藏</small>
+          </button>
+          <button id="btn-live-reload" class="scenario-btn" type="button">
+            <strong>重新讀取快照</strong>
+            <small>即時向 /api/live/twii 拉取</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Shown in MOCK mode: 4 Kopitiam Mock Scenarios -->
+      <div id="mock-controls" class="scenario-controls hidden" aria-label="市場情境模擬切換">
+        <div class="controls-label">點選切換模擬市場情境（Mock Scenarios）</div>
+        <div class="scenario-pills" id="scenario-switcher" role="tablist"></div>
+      </div>
+
+      <!-- Live Capability Registry Transparency Panel -->
+      <section id="registry-status-bar" class="registry-bar" aria-label="模組能力狀態註冊表">
+        <div class="registry-head">
+          <strong>模組能力註冊表（Capability Registry）</strong>
+          <span id="registry-signal-guard" class="registry-guard">正式策略訊號：尚未啟用（依賴未完成）</span>
+        </div>
+        <div id="registry-chips" class="registry-chips"></div>
+      </section>
     </section>
 
     <footer class="app-footer">
@@ -511,11 +540,11 @@
     </div>
   </div>
 
-  <script src="./core/twseCalendar.js?v=20261209ux2"></script>
-  <script src="./core/capabilityRegistry.js?v=20261209ux2"></script>
-  <script src="./briefing/briefingSchema.js?v=20261209ux2"></script>
-  <script src="./briefing/policyGuard.js?v=20261209ux2"></script>
-  <script src="./mock-data/scenarios.js?v=20261209ux2"></script>
-  <script src="./assets/app.js?v=20261209ux2"></script>
+  <script src="./core/twseCalendar.js?v=20261209p12"></script>
+  <script src="./core/capabilityRegistry.js?v=20261209p12"></script>
+  <script src="./briefing/briefingSchema.js?v=20261209p12"></script>
+  <script src="./briefing/policyGuard.js?v=20261209p12"></script>
+  <script src="./mock-data/scenarios.js?v=20261209p12"></script>
+  <script src="./assets/app.js?v=20261209p12"></script>
 </body>
 </html>

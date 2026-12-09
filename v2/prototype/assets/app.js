@@ -835,22 +835,33 @@
       }
     }
 
+    const engineLatestObsDate =
+      liveSnapshotBase && liveSnapshotBase.market_overview
+        ? liveSnapshotBase.market_overview.observation_date || null
+        : null;
+
     if (!report || !report.report_sections) {
       if ($("briefing-title")) $("briefing-title").textContent = "目前尚無可顯示的每日研究簡報（UNAVAILABLE）";
       if ($("briefing-report-date")) $("briefing-report-date").textContent = "—";
+      if ($("briefing-obs-date")) $("briefing-obs-date").textContent = "—";
+      if ($("briefing-engine-latest-date")) $("briefing-engine-latest-date").textContent = engineLatestObsDate || "—";
+      if ($("briefing-generated-at")) $("briefing-generated-at").textContent = "—";
+      if ($("briefing-historical-pill")) $("briefing-historical-pill").classList.add("hidden");
+      if ($("briefing-date-mismatch-notice")) $("briefing-date-mismatch-notice").classList.add("hidden");
+      if ($("briefing-h-sec1")) $("briefing-h-sec1").textContent = "今日行動指引";
       if ($("briefing-s1-conclusion")) $("briefing-s1-conclusion").textContent = "目前無法讀取有效報告資料，暫無法做出可靠判斷；長期定期定額依紀律維持執行。";
       if ($("briefing-dca-statement")) $("briefing-dca-statement").textContent = "持續執行，絕不停止。";
       if ($("briefing-dca-note")) $("briefing-dca-note").textContent = "定期定額不受資料狀態或市場波動影響。";
       if ($("briefing-s1-opp-badge")) setBadge($("briefing-s1-opp-badge"), "UNDETERMINED · 無法判斷", "crimson");
-      if ($("briefing-s1-opp-brief")) $("briefing-s1-opp-brief").textContent = "無法判斷（報告或市場資料無法取得），暫不啟動機會型佈局評估。";
+      if ($("briefing-s1-opp-brief")) $("briefing-s1-opp-brief").textContent = "因 TSM 資料缺失，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。";
       if ($("briefing-s1-signal")) $("briefing-s1-signal").textContent = "目前無法取得市場資料。";
       renderBriefingList("briefing-s1-dont", [
         "不追高。",
-        "資料無法確認時，不啟動機會型佈局。",
+        "因 TSM 資料缺失，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。",
         "不因資料中斷或市場恐慌而停止定期定額。"
       ]);
       if ($("briefing-opp-badge")) setBadge($("briefing-opp-badge"), "UNDETERMINED · 無法判斷", "crimson");
-      if ($("briefing-opp-status")) $("briefing-opp-status").textContent = "無法判斷（報告或底層資料無法取得）。";
+      if ($("briefing-opp-status")) $("briefing-opp-status").textContent = "因 TSM 資料缺失，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。";
       if ($("briefing-opp-tsm")) $("briefing-opp-tsm").textContent = "無法取得";
       if ($("briefing-opp-core")) $("briefing-opp-core").textContent = "無法取得";
       if ($("briefing-opp-complete")) $("briefing-opp-complete").textContent = "無法判斷 (UNAVAILABLE)";
@@ -874,10 +885,55 @@
     const s4 = report.report_sections.section_4_risks_and_counter_evidence || {};
     const s5 = report.report_sections.section_5_data_quality_and_sources || {};
 
+    const latestId = briefingIndex.length > 0 ? briefingIndex[0].id : report.id;
+    const isHistorical = report.report_status === "ARCHIVED" || report.id !== latestId;
+
     $("briefing-title").textContent = report.report_title || "AI 每日研究簡報";
     $("briefing-report-date").textContent = report.report_date || "—";
+    if ($("briefing-obs-date")) $("briefing-obs-date").textContent = report.market_observation_date || "無資料";
+    if ($("briefing-engine-latest-date")) $("briefing-engine-latest-date").textContent = engineLatestObsDate || "尚未載入";
+    if ($("briefing-generated-at")) $("briefing-generated-at").textContent = report.generated_at || "—";
 
-    // SECTION 01: 今日行動指引
+    const histPill = $("briefing-historical-pill");
+    if (histPill) {
+      if (isHistorical) {
+        histPill.textContent = `歷史簡報 · 觀察日 ${report.market_observation_date || report.report_date}`;
+        histPill.classList.remove("hidden");
+      } else {
+        histPill.classList.add("hidden");
+      }
+    }
+
+    // Explicitly highlight date separation whenever report observation date differs from live Engine latest date
+    const mismatchEl = $("briefing-date-mismatch-notice");
+    if (mismatchEl) {
+      if (isHistorical || (engineLatestObsDate && report.market_observation_date && report.market_observation_date !== engineLatestObsDate)) {
+        const parts = [];
+        if (isHistorical) {
+          parts.push(`您目前正在閱讀歷史簡報（觀察日：${report.market_observation_date || report.report_date}），並非最新一期報告`);
+        }
+        if (engineLatestObsDate && report.market_observation_date && report.market_observation_date !== engineLatestObsDate) {
+          parts.push(`本份簡報觀察日為 ${report.market_observation_date}，而下方底層市場引擎已更新至 ${engineLatestObsDate}，兩者屬於不同觀察時間，請分開判讀`);
+        }
+        mismatchEl.textContent = `【觀察時間區隔提示】${parts.join("；")}。`;
+        mismatchEl.classList.remove("hidden");
+      } else {
+        mismatchEl.classList.add("hidden");
+      }
+    }
+
+    // SECTION 01: 今日行動指引 (Historical reports use 當日行動指引)
+    if ($("briefing-h-sec1")) {
+      $("briefing-h-sec1").textContent = isHistorical
+        ? `當日行動指引（歷史觀察日：${report.market_observation_date || report.report_date}）`
+        : "今日行動指引";
+    }
+    if ($("briefing-s1-signal-label")) {
+      $("briefing-s1-signal-label").textContent = isHistorical ? "當日最值得留意的市場訊號" : "今日最值得留意的市場訊號";
+    }
+    if ($("briefing-s1-dont-label")) {
+      $("briefing-s1-dont-label").textContent = isHistorical ? "當日不應做什麼" : "今日不應做什麼";
+    }
     $("briefing-s1-conclusion").textContent = s1.one_line_conclusion || report.executive_conclusion || "—";
     const dca = s1.dca || {};
     $("briefing-dca-statement").textContent = dca.discipline_statement || "持續執行，絕不停止。";
@@ -998,6 +1054,7 @@
     $("briefing-s5-summary").innerHTML = `
       <span>報告日期：<strong>${escapeHtml(s5.report_date || report.report_date)}</strong></span>
       <span>市場觀察日期：<strong>${escapeHtml(s5.market_observation_date || report.market_observation_date || "無資料")}</strong></span>
+      <span>引擎最新資料日期：<strong>${escapeHtml(engineLatestObsDate || "尚未載入")}</strong></span>
       <span>報告產生時間：<code>${escapeHtml(s5.generated_at || report.generated_at)}</code></span>
       <span>Engine 最後更新：<code>${escapeHtml(s5.engine_last_updated_at || report.engine_last_updated_at || "無資料")}</code></span>
       <span>新鮮度狀態：<strong>${escapeHtml(freshness.status)}</strong></span>
@@ -1025,20 +1082,72 @@
         : "缺漏／延遲狀態：無（所有引用資料源皆已更新至最近應有交易日）。";
   }
 
+  function sortBriefingIndexDesc(reports) {
+    return [...reports]
+      .filter((r) => r && r.report_status !== "DRAFT")
+      .sort((a, b) => {
+        if ((a.report_date || "") !== (b.report_date || "")) {
+          return (a.report_date || "") < (b.report_date || "") ? 1 : -1;
+        }
+        if ((a.generated_at || "") !== (b.generated_at || "")) {
+          return (a.generated_at || "") < (b.generated_at || "") ? 1 : -1;
+        }
+        return (a.id || "") < (b.id || "") ? 1 : -1;
+      });
+  }
+
   function renderBriefingHistorySelector() {
     const sel = $("briefing-history-select");
-    if (!sel) return;
-    if (!Array.isArray(briefingIndex) || briefingIndex.length === 0) {
-      sel.innerHTML = `<option value="">無可用歷史報告</option>`;
-      return;
+    const listWrap = $("briefing-history-list");
+    if (sel) {
+      if (!Array.isArray(briefingIndex) || briefingIndex.length === 0) {
+        sel.innerHTML = `<option value="">無可用歷史報告</option>`;
+      } else {
+        sel.innerHTML = briefingIndex
+          .map((item, idx) => {
+            const tag = idx === 0 ? "最新" : "歷史";
+            return `<option value="${escapeHtml(item.id)}">[${tag}] ${escapeHtml(item.report_date)}（觀察日 ${escapeHtml(item.market_observation_date || item.report_date)}）· ${escapeHtml(item.engine_data_status)}</option>`;
+          })
+          .join("");
+        if (activeBriefingReport && activeBriefingReport.id) {
+          sel.value = activeBriefingReport.id;
+        }
+      }
     }
-    sel.innerHTML = briefingIndex
-      .map((item, idx) => {
-        const tag = idx === 0 ? "最新" : "歷史";
-        const selected = activeBriefingReport && activeBriefingReport.id === item.id ? "selected" : "";
-        return `<option value="${escapeHtml(item.id)}" ${selected}>[${tag}] ${escapeHtml(item.report_date)} · ${escapeHtml(item.engine_data_status)} — ${escapeHtml(item.report_title.slice(0, 28))}...</option>`;
-      })
-      .join("");
+
+    if (listWrap) {
+      if (!Array.isArray(briefingIndex) || briefingIndex.length === 0) {
+        listWrap.innerHTML = `<div class="history-empty">目前尚無歷史研究簡報紀錄。</div>`;
+      } else {
+        listWrap.innerHTML = briefingIndex
+          .map((item, idx) => {
+            const isCurrent = activeBriefingReport && activeBriefingReport.id === item.id;
+            const tag = idx === 0 ? "最新報告" : "歷史報告";
+            return `
+              <button type="button" class="history-card${isCurrent ? " active" : ""}" data-briefing-id="${escapeHtml(item.id)}">
+                <div class="history-card-top">
+                  <span class="status-badge-sm badge-${idx === 0 ? "sage" : "neutral"}">${tag}</span>
+                  <span class="history-card-date tabular">報告日 ${escapeHtml(item.report_date)} ｜ 觀察日 ${escapeHtml(item.market_observation_date || item.report_date)}</span>
+                  <span class="status-badge-sm badge-${statusToneForData(item.engine_data_status)}">${escapeHtml(item.engine_data_status)}</span>
+                </div>
+                <div class="history-card-title">${escapeHtml(item.report_title)}</div>
+              </button>
+            `;
+          })
+          .join("");
+        listWrap.querySelectorAll(".history-card").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const targetId = btn.getAttribute("data-briefing-id");
+            if (targetId) {
+              fetchBriefingById(targetId).then(() => {
+                const topEl = $("ai-daily-briefing");
+                if (topEl && topEl.scrollIntoView) topEl.scrollIntoView({ behavior: "smooth", block: "start" });
+              });
+            }
+          });
+        });
+      }
+    }
   }
 
   async function fetchBriefingById(id) {
@@ -1071,7 +1180,7 @@
       if (listRes && listRes.ok) {
         const listData = await listRes.json();
         if (listData && Array.isArray(listData.reports)) {
-          briefingIndex = listData.reports;
+          briefingIndex = sortBriefingIndexDesc(listData.reports);
         }
       }
       if (latestUrl) {
@@ -1083,6 +1192,7 @@
           }
         }
       } else if (briefingIndex.length > 0) {
+        // Deterministically load the latest valid report (sorted by report_date DESC, generated_at DESC)
         await fetchBriefingById(briefingIndex[0].id);
         return;
       }

@@ -178,6 +178,11 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
     4. **SECTION 04 — 風險與反向證據**：支持目前判斷、反向證據、主要風險、待觀察變數（零賣出／停損／減碼／退出建議）。
     5. **SECTION 05 — 資料品質與來源**：統一揭露報告日期、市場觀察日期、產生時間、Engine 最後更新時間、新鮮度、各項資料來源與缺漏狀態，避免於前四段重複說明。
   - **UX Revision 驗證結果**：全套測試 **`57/57 PASS`**（既有 `38/38` ＋ Briefing `19/19`，含 `PG-9` 零代號洩漏與 `PG-10` 零重複堆疊檢查）；真實 Chrome 桌機（`1440x900`）與手機（`390x844`）驗證通過（`ux_rev_chrome_visual_qa.json`、`ux_rev_desktop_1440.png`、`ux_rev_mobile_390.png`）。
+- **Phase 1.2 Report-First UX 修正與產品驗收（`briefing-v2.1.0`，`2026-12-09`）**：
+  - **首頁資訊架構徹底重整**：由上至下依序為 (1) 精簡刊頭 → (2) AI 每日研究簡報（首屏無捲動即完整呈現「SECTION 01 今日行動指引」含定期定額與機會型佈局）→ (3) 報告歷史紀錄卡片與快速切換 → (4) 底層市場證據與量化指標 → (5) 工程測試、LIVE/MOCK、JSON Inspector 與系統控制項（全數下移至頁面底部 `#engineering-console`）。
+  - **最新報告載入防呆與時間區隔**：前端強制以 `report_date DESC, generated_at DESC` 排序並過濾 `DRAFT`，首次載入必然讀取最新有效報告且同步下拉選單（`autocomplete="off"`）；明確並列「報告日期 / 市場觀察日期 / 引擎最新資料日期 / 報告產生時間」，當簡報觀察日與底層引擎最新日期不同或檢視歷史簡報時自動顯示「觀察時間區隔提示」，歷史簡報自動切換為「當日行動指引」且內文全數使用「當日／該觀察日」。
+  - **文案與推論精準化**：`UNDETERMINED` 統一採用「因 TSM 資料缺失，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。」；移除無行情支持的既定事實推論，改明確標示為「待驗證假設／可能性」。
+  - **Phase 1.2 驗證結果**：全部 8 組測試 **`59/59 PASS`（100%）**（既有 `38/38` ＋ Briefing `21/21`，新增 `PG-11` 文案／歷史用語測試與 `BE-5` 未排序索引自動取最新報告＋日期區隔測試）；真實 Chrome 首屏（零捲動）驗收證據：[phase1_2_chrome_visual_qa.json](docs/evidence/phase1_2_chrome_visual_qa.json)、[phase1_2_desktop_first_screen.png](docs/evidence/phase1_2_desktop_first_screen.png)、[phase1_2_mobile_first_screen.png](docs/evidence/phase1_2_mobile_first_screen.png)。
 - **Phase 2 自動 AI 報告生成建議架構（本次不實作）**：
   1. 先補齊跨市場官方／合規資料管線（TSM、0050、US Equities、VIX、EWT、USD/TWD）並納入各自交易日曆新鮮度檢查。
   2. 建立獨立後端批次腳本（先計算確定性量化快照與 0050 機會階梯 → 將唯讀事實 JSON 注入嚴格結構化 Prompt 呼叫 LLM → 產出 6 段 JSON 報告 → 經 `validateBriefingSchema` + `validateBriefingPolicy` 雙重閘門攔截 → 通過後寫入 `public.ai_daily_briefing_reports` 並保留稽核軌跡）。
@@ -210,6 +215,7 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
 | 2026-12-05 | **TWII Data Operations Repair (Phase A–E)** | 修復 GitHub Pages 部署（雙 Job＋重試，12/04 上線）、實作前端 Data Freshness Guard、新增每日自動更新 `refresh-twii-data.yml` 與 Pre-Write Safety Gate（既有 22/22 + 新增 16/16 PASS）。 | PO Authorized / Pending Final Acceptance |
 | 2026-12-06 | **Schedule Bridge — Run #1 Evidence Closure** | 完成 Run `#47509776916` 六項查核（Check 4–6 PASS；Check 1–3 因無已認證 `gh`/Token 致原始 Log 403 誠實標記 `NOT VERIFIED`）、38/38 測試重驗全過與證據歸檔（最終判定 `CONDITIONAL PASS`，零程式碼修改）。 | Pending PO Review |
 | 2026-12-09 | **AI Daily Briefing — Report UX Revision (v2.0.0)** | 改為五段 Action-First 編排（首段為「今日行動指引」、消除重複缺資料敘述）、強制使用者可見文字零核心標的代號洩漏（`POLICY_NO_TICKER_LEAK`）、三態行動呈現與真實 Chrome 桌機／手機驗收（**57/57 PASS**）。 | PO Authorized (`v2-development`) |
+| 2026-12-09 | **AI Daily Briefing — Phase 1.2 Report-First UX** | 重整首頁為純粹 Report-First（工程控制項全下移至底部、桌機首屏無捲動即見今日行動指引）、修正最新報告確定性排序載入與日期區隔提示、修正 UNDETERMINED 精確語句與歷史「當日」用語、**59/59 PASS**＋真實 Chrome 首屏驗收。 | PO Authorized (`v2-development`) |
 
 ---
 

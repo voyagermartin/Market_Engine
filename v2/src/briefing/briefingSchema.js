@@ -101,11 +101,9 @@
 
     // Case 1: TSM data missing or TSM trade date unconfirmed -> UNDETERMINED
     if (!hasTsmPrice || !hasTsmDate) {
-      const reasons = [];
-      if (!hasTsmPrice) reasons.push('TSM 前一美股交易日收盤跌幅缺失');
-      if (!hasTsmDate) reasons.push('TSM 交易日期無法確認');
-      if (!has0050Price) reasons.push('核心標的參考收盤價缺失');
-      if (has0050Price && !has0050Date) reasons.push('核心標的交易日期無法確認');
+      const statusMsg = !hasTsmPrice
+        ? '因 TSM 資料缺失，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。'
+        : '因 TSM 交易日期無法確認，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。';
       return {
         data_complete: false,
         trigger_status: OPPORTUNITY_STATUS.UNDETERMINED,
@@ -116,7 +114,7 @@
         tsm_threshold_drop_pct: TSM_TRIGGER_DROP_PCT,
         etf_0050_ref_close: has0050Price ? Number(etf0050RefClose.toFixed(2)) : null,
         etf_0050_trade_date: has0050Date ? etf0050TradeDate : null,
-        status_message: `無法判斷（${reasons.join('、')}），暫停機會型佈局評估。`,
+        status_message: statusMsg,
         ladder_prices: [],
         user_avg_cost_reference: userAvgCostReference
       };
