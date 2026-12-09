@@ -120,6 +120,60 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
   2. **靜態日曆年度維護**：`twseCalendar.js` 涵蓋 `2025-01-01`～`2026-12-31`，2027 年前須更新年度開休市表；未來臨時颱風休市仍須人工補登。
   3. **`actions/deploy-pages` 偶發重試觀察**：已加入雙 Job 與 15 秒重試，後續持續觀察部署成功率。
 
+### 2.4 Schedule Bridge — Run #1 Evidence Closure
+
+- **任務目的與目標 Run**：完成 `Schedule Bridge — Market Engine 2.0 Daily TWII Refresh` 首次手動測試（**Run #1**，Run ID `47509776916`，主要 Job ID `145642172132`）之六項證據查核與結案紀錄。
+- **查核日期與環境**：`2026-12-06`（分支 `v2-development`；本機未安裝 `gh` CLI，且無 `GH_TOKEN` / `GITHUB_TOKEN` 環境變數，亦無連接 GitHub 插件）。
+- **原始 Log 取得方式與存取邊界**：
+  - 透過 GitHub 公開 REST API 取得 Run / Jobs / Steps / Check-Run Annotations / Commits 紀錄及 `main` 上 `schedule-v2-twii-refresh.yml` 原始碼。
+  - 查詢 `GET /repos/voyagermartin/Market_Engine/actions/jobs/145642172132/logs` 回傳 **`HTTP 403 ("Must have admin rights to Repository.")`**；依安全規範不繞過存取控制、不要求或寫入任何 Token，原始 stdout 無法讀取之項目誠實保留 `NOT VERIFIED`。
+- **完整 SHA 與時間戳**：
+  - Run 執行時間：`2026-12-05T10:31:07Z` ～ `2026-12-05T10:31:34Z`（`event: workflow_dispatch`，`head_branch: main`，`conclusion: success`）
+  - Run `head_sha`（`main`）：`5177c3c951079c840c5aa07af88d59a8504d59d7`
+  - 當時與查核當下 `origin/v2-development` HEAD：`d16929060fa320f305295d456053f43f4a7acede`（`2026-12-05T10:17:30Z`）
+- **可追溯證據檔位置**：[schedule_bridge_run1_47509776916.json](docs/evidence/schedule_bridge_run1_47509776916.json)（純公開中繼資料，無任何 Token/Secret）；線上 Run 連結：`https://github.com/voyagermartin/Market_Engine/actions/runs/47509776916`。
+- **六項查核結果**：
+  1. **Check 1（Reusable Workflow Branch & Checkout SHA）**：**`NOT VERIFIED`** — 公開 API 證實展開之 3 個子 Job 與 Step 2/6 名稱皆屬 `v2-development` 專屬定義，且 `main` 的 `schedule-v2-twii-refresh.yml` 明確指向 `@v2-development`；但因 Job Log `HTTP 403`，無法逐字讀取 Step 2 stdout 內的實際 checkout SHA。
+  2. **Check 2（`SKIP_UNCHANGED: NO_NEW_TRADING_DAY`）**：**`NOT VERIFIED`** — Step 5（`Run official TWII Pipeline with Data Safety Gate`）為 `success`，但因 Job Log `HTTP 403`，無法直接取得 stdout 原文。
+  3. **Check 3（Snapshot Diff 為零）**：**`NOT VERIFIED`** — Step 7（`Check snapshot diff and commit ONLY official TWII data files`）為 `success`，且下游 `deploy-pages` / `verify-online` 皆 `skipped`、遠端零新 Commit，高度間接佐證 diff 為零，但缺少 Step 7 stdout 原文。
+  4. **Check 4（零資料 Commit）**：**`PASS`** — GitHub Commits API 證實 `origin/v2-development` 最新 Commit 仍為 Run 執行前的 `d16929060fa320f305295d456053f43f4a7acede`（`2026-12-05T10:17:30Z`），Run 執行期間及之後皆無任何新增 Commit。
+  5. **Check 5（`deploy-pages` / `verify-online` 週末安全跳過）**：**`PASS`** — 兩個 Job 皆為 `completed / skipped`，與 `.github/workflows/refresh-twii-data.yml` 內 `if: needs.refresh-twii.outputs.updated == 'true'` 條件完全一致。
+  6. **Check 6（Node.js 20 Warning）**：**`PASS`** — Check-Run Annotation 原文確認僅為 `actions/checkout@v4`、`actions/setup-node@v4` 於 Runner 強制改用 Node.js 24 之非阻斷警告，不影響本次執行，列為後續維護事項不擅自更動 Workflow。
+- **程式碼修改與測試結果**：
+  - **是否修改任何程式碼**：**否**（未發現任何程式碼或 Workflow 缺陷；7 項 Workflow 安全性稽核全數通過）。
+  - **本次新增／更新檔案**：僅新增 [schedule_bridge_run1_47509776916.json](docs/evidence/schedule_bridge_run1_47509776916.json) 與更新本手冊（保留於 `v2-development` 工作目錄，未 Commit / Push / Merge / Deploy）。
+  - **測試重跑結果**：既有 **`22/22 PASS`**（TWII Pipeline `10/10`、Market Phase Engine `6/6`、E2E `6/6`）＋新增 Guard **`16/16 PASS`**（Freshness Guard `10/10`、Pipeline Safety `6/6`），合計 **`38/38 PASS`**。
+- **未解決事項、最終結案判定與下一階段建議**：
+  - **最終結案判定**：**`CONDITIONAL PASS`**（無 Critical / High 缺陷，所有可驗證項目與 38/38 測試全數通過；唯 Check 1–3 因本機缺乏已認證 GitHub CLI／Token 致原始 stdout Log `HTTP 403`，誠實保留 `NOT VERIFIED`）。
+  - **未解決事項**：(1) Check 1–3 原始 Job stdout 原文未取得；(2) 尚未完成首次正式 `event: schedule` cron 自動觸發驗證；(3) `actions/checkout@v4` / `actions/setup-node@v4` 之 Node.js 20 deprecated warning 列後續維護。
+  - **下一階段建議**：(1) 於本機安裝並登入 `gh auth login`（或由 PO 於瀏覽器匯出 Run `#47509776916` 原始 Log）以將 Check 1–3 升格為 100% Log-Verified `PASS`；(2) 觀察 `2026-12-07`（週一）UTC `08:00` / 台北 `16:00` 首次正式 cron 執行並核對 12/07 線上更新；(3) 未來維護視窗升級 Actions 版本消除 Node.js 20 Warning。
+
+### 2.5 AI Daily Briefing — Phase 1: Report Infrastructure & Decision-First Dashboard
+
+- **模組定位與產品核心（`2026-12-09`）**：
+  - 確立 **AI 研究報告為每日主要產品**，Market Engine 2.0 量化指標與市場階段退居下方作為可追溯證據層（**Decision-First + Continuous Reading**）。
+  - 本階段僅建置報告基礎設施、投資政策防呆、歷史讀取與決策優先首頁；**未串接 Gemini/OpenAI API、未設 AI 報告排程、未觸及正式環境或 1.0**。
+- **報告 Schema 與資料庫設計**：
+  - **SQL Migration（Supabase / PostgreSQL 就緒）**：[001_create_ai_daily_briefing_reports.sql](db/migrations/001_create_ai_daily_briefing_reports.sql) 建立獨立資料表 `public.ai_daily_briefing_reports`（與 `RAW_HISTORY` 及量化表完全隔離），涵蓋 `id`、`report_date`、`report_title`、`report_type`、`report_version`、`executive_conclusion`、`report_body`、`report_sections` (JSONB)、`market_observation_date`、`generated_at`、`source_metadata` (JSONB)、`engine_data_status` (`FRESH`/`STALE`/`INCOMPLETE`/`UNAVAILABLE`)、`engine_last_updated_at`、`report_status`、`policy_compliance`、`created_at`、`updated_at`，含唯一鍵約束、日期索引、`updated_at` Trigger 及 RLS 權限策略。
+  - **本機儲存層與 API**：[briefingStore.js](src/briefing/briefingStore.js) 以 1:1 欄位結構寫入 `v2/data/briefings/`（並鏡像至 `v2/prototype/briefing-data/`），禁止同 ID 無聲覆蓋歷史報告；[serve.js](prototype/serve.js) 提供 `GET /api/briefings`、`GET /api/briefings/latest`、`GET /api/briefings/:id`、`POST /api/briefings`（違反投資政策回傳 `HTTP 422`）。
+- **投資政策防呆與 0050 機會規則（Phase 1.1 強化）**：
+  - [briefingSchema.js](src/briefing/briefingSchema.js) 與 [policyGuard.js](src/briefing/policyGuard.js)（`me2-policy-v1.1.0`）強制執行不可違反之投資政策：(1) 只研究買進、嚴禁賣出／停損／減碼／清倉／退出建議（並避免誤殺客觀市場風險、歷史賣壓事件與反向證據描述）；(2) 定期定額絕不停止（固定聲明「長期定期定額紀律：持續執行，絕不因市場波動而停止。」）；(3) **機會型佈局嚴格區分四態**：`TRIGGERED`（資料完整且 TSM 跌幅 `>= 4.00%`，精算 `-4% / -5% / -6% / -7% / -9.5%` 之 `NT$0.05` 階梯價）、`NOT_TRIGGERED`（資料與交易日期完整且 TSM 跌幅 `< 4.00%`，必寫「未觸發，不啟動機會型佈局評估。」）、`UNDETERMINED`（TSM 缺失或 TSM/0050 交易日期無法確認，標示「無法判斷」且絕不混為未觸發）、`INCOMPLETE`（TSM 有效但 0050 基準收盤價缺失，標示「無法計算階梯價格」且不推估價位）；(4) 嚴禁資金配置、投入金額、預算與部位大小建議；(5) 歷史平均成本參考標註日期 `NT$89.47 (2026-11-25)`。
+- **Dashboard 首頁設計與資料讀取流程**：
+  - [index.html](prototype/index.html)、[app.js](prototype/assets/app.js)、[styles.css](prototype/assets/styles.css) 將完整 6 段報告置於首頁最上方連續閱讀（零 Accordion、零 Tabs 隱藏內容），提供頂部歷史報告切換選單（`2026-12-07` 最新與 `2026-12-04` 歷史報告），下方保留既有 Market Engine 2.0 量化證據區與 LIVE/MOCK 切換。
+  - **資料新鮮度處理**：嚴格分離 `generated_at`、`market_observation_date` 與 `engine_last_updated_at`，即時整合底層 TWII 新鮮度狀態並誠實呈現 `FRESH` / `STALE` / `INCOMPLETE` / `UNAVAILABLE`；Phase 1 尚未串接之 TSM / 0050 / 美股 / VIX / EWT / USD-TWD 均誠實標示 `UNAVAILABLE` 並鎖定階梯觀察價，絕不補造數值。
+- **測試項目、真實瀏覽器驗收與 CI 部署紀錄（Phase 1.1，`2026-12-09`）**：
+  - **全部測試**：既有回歸 **`38/38 PASS`** ＋ 新增 AI Daily Briefing **`17/17 PASS`**（Schema & Store `5/5`、Policy Guard & 4-State Opportunity `8/8`、Dashboard & API E2E `4/4`）＝ **`55/55 PASS`**。
+  - **真實瀏覽器視覺驗收（Google Chrome Headless CDP）**：已實測桌面版（`1440x900`）與手機版（`390x844`）零 console 錯誤、零水平溢位、6 段完整連續閱讀、歷史報告切換（`12/07 ↔ 12/04`）、四種新鮮度狀態與四種機會型佈局狀態（含觸發時 5 階 `NT$0.05` 表格），證據檔：[phase1_1_chrome_visual_qa.json](docs/evidence/phase1_1_chrome_visual_qa.json)、[phase1_1_desktop_1440.png](docs/evidence/phase1_1_desktop_1440.png)、[phase1_1_mobile_390.png](docs/evidence/phase1_1_mobile_390.png)。
+  - **Git Commit / Push 與 CI 部署**：已推送至 `origin/v2-development`（實作 Commit `d220933144c728c52b844d36e37188fdf26feaef`，未觸及 `main` 與 1.0）；GitHub Actions `Deploy Market Engine (1.0 Root + 2.0 /v2/)` Run `#48314041909` **`success`**，線上 `/v2/` 與 `briefing-data/`、`briefing/` 及 1.0 根目錄全數 HTTP 200。
+  - **預覽網址與存取保護誠實揭露**：
+    - 線上既有預覽網址：`https://voyagermartin.github.io/Market_Engine/v2/`（`noindex, nofollow`，與 1.0 根目錄及 `main` 隔離；**但屬公開 GitHub Pages，尚未具備 Cloudflare Access 保護**）。
+    - 本機隔離預覽：`http://127.0.0.1:4173/`（僅限本機迴路存取，含完整 `GET/POST /api/briefings`）。
+    - **受 Cloudflare Access 保護預覽與 Supabase 遠端 Migration 阻礙**：本機與 Repo 尚未配置 Cloudflare Pages / Access Secrets（`CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID`）及獨立 Supabase 測試庫連線，待 PO 授權／建立雲端環境後再行啟用；Migration SQL 已完成語法、索引、唯一鍵與 RLS 稽核，未修改任何正式資料庫。
+- **Phase 2 自動 AI 報告生成建議架構（本次不實作）**：
+  1. 先補齊跨市場官方／合規資料管線（TSM、0050、US Equities、VIX、EWT、USD/TWD）並納入各自交易日曆新鮮度檢查。
+  2. 建立獨立後端批次腳本（先計算確定性量化快照與 0050 機會階梯 → 將唯讀事實 JSON 注入嚴格結構化 Prompt 呼叫 LLM → 產出 6 段 JSON 報告 → 經 `validateBriefingSchema` + `validateBriefingPolicy` 雙重閘門攔截 → 通過後寫入 `public.ai_daily_briefing_reports` 並保留稽核軌跡）。
+  3. 失敗或政策違規時自動阻斷發布並保留前一份有效報告，絕不讓違規或幻覺數值上線。
+
 ---
 
 ## 3. 產品邊界速查指引
@@ -145,6 +199,8 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
 | 2026-12-03 | **Policy Update (Google-First Data Strategy)** | 整合「Google-First Data Strategy」資料來源評估順序與治理紀律至本手冊第 2.1 節（明定已驗收之 TWII TWSE 管線不受影響）。 | Product Owner |
 | 2026-12-03 | **Phase 3 Milestone 2 (Market Phase Engine v0.1)** | 實作 TWII Market Phase Engine v0.1（A+ 對稱完整版、`±1.0%`、`K=3`、`K_exit=3`、`risk_regime` 契約缺口揭露），接入 Live Snapshot、Capability Registry 與 Dashboard Preview（22/22 測試全過，待 PO Preview 驗收）。 | PO Scope & Params Approved / Pending Preview Acceptance |
 | 2026-12-05 | **TWII Data Operations Repair (Phase A–E)** | 修復 GitHub Pages 部署（雙 Job＋重試，12/04 上線）、實作前端 Data Freshness Guard、新增每日自動更新 `refresh-twii-data.yml` 與 Pre-Write Safety Gate（既有 22/22 + 新增 16/16 PASS）。 | PO Authorized / Pending Final Acceptance |
+| 2026-12-06 | **Schedule Bridge — Run #1 Evidence Closure** | 完成 Run `#47509776916` 六項查核（Check 4–6 PASS；Check 1–3 因無已認證 `gh`/Token 致原始 Log 403 誠實標記 `NOT VERIFIED`）、38/38 測試重驗全過與證據歸檔（最終判定 `CONDITIONAL PASS`，零程式碼修改）。 | Pending PO Review |
+| 2026-12-09 | **AI Daily Briefing — Phase 1 + 1.1 Preview Ready** | 建立 `ai_daily_briefing_reports` SQL Migration、4 態機會模型（`TRIGGERED`/`NOT_TRIGGERED`/`UNDETERMINED`/`INCOMPLETE`）、政策防呆 v1.1 防誤殺、Decision-First 連續閱讀首頁、真實 Chrome 桌機／手機視覺驗收（55/55 PASS）、推送 `v2-development`（`d220933`）並完成 CI Run `#48314041909` 部署。 | PO Authorized (`v2-development`) / Pending Cloudflare Access Preview Setup |
 
 ---
 
