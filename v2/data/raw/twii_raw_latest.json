@@ -9,11 +9,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20250701&response=json",
       "date_param": "20250701",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:42Z",
+      "data_acquisition_time": "2026-12-12T00:54:38Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:42 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:38 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "770477007b60ce2cb3e6e71a41f24314"
+        "x-request-id": "c93fa8b68057745809f987f5858299af"
       },
       "payload_sha256": "e55b5fbed1e38d3a08f62a355667fdaf667473519d2e15ccfea97254590732d1",
       "stat": "OK",
@@ -194,11 +194,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20250801&response=json",
       "date_param": "20250801",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:43Z",
+      "data_acquisition_time": "2026-12-12T00:54:38Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:43 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:38 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "f8902e543a6dd1fe24702b1bc611b3d5"
+        "x-request-id": "b899f375740c491d9cf3d02eeb1b968d"
       },
       "payload_sha256": "0bbeb87eafc4e2736292b97535403a4d78d0b72af483545621ff6a7cb82bdf12",
       "stat": "OK",
@@ -365,11 +365,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20250901&response=json",
       "date_param": "20250901",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:43Z",
+      "data_acquisition_time": "2026-12-12T00:54:39Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:43 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:39 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "7c469939a2672a8e3e5755c1bbfe248f"
+        "x-request-id": "4857137bcf9ad9c1798e0d30e54af4e2"
       },
       "payload_sha256": "05db3e88bc8148429215df26b1bc90c1ff6e517d3bf0455ab49bac9bc366a9b6",
       "stat": "OK",
@@ -536,11 +536,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20251001&response=json",
       "date_param": "20251001",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:44Z",
+      "data_acquisition_time": "2026-12-12T00:54:39Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:44 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:39 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "e429e3e42a51ef8a53161bdba1af415e"
+        "x-request-id": "df250554b5da947485f8e1b59fbbddc2"
       },
       "payload_sha256": "8f17df79e8685a3b8420cc09779f28feef5d3cd9e3215116ca52c990ad006f14",
       "stat": "OK",
@@ -700,11 +700,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20251101&response=json",
       "date_param": "20251101",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:45Z",
+      "data_acquisition_time": "2026-12-12T00:54:40Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:45 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:40 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "e584465c16b22f700995bd16cbd37ca3"
+        "x-request-id": "db30a26bd407849fecb53756328800e9"
       },
       "payload_sha256": "c8eaf1c5221819503018cdfba06caf71fca845a75e3a40598d77afb11aea78de",
       "stat": "OK",
@@ -864,11 +864,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20251201&response=json",
       "date_param": "20251201",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:45Z",
+      "data_acquisition_time": "2026-12-12T00:54:40Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:45 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:40 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "a575749276b61edce6cf04751661f1f7"
+        "x-request-id": "c749ed166e4f8e24c99377f16bfedb44"
       },
       "payload_sha256": "92256b4495d1b5adbb546069c1ee41612e4428912ae6ef0f1c0d59936632c133",
       "stat": "OK",
@@ -1042,11 +1042,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260101&response=json",
       "date_param": "20260101",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:46Z",
+      "data_acquisition_time": "2026-12-12T00:54:40Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:46 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:40 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "c4bb5f9710536a204d2c2a0ed9c1cd76"
+        "x-request-id": "fd92743414f6eecd145091deb968bbf3"
       },
       "payload_sha256": "cbc907affe310993b74ca2fc183c316c195b661886acc8dec8e1ee9ef6971415",
       "stat": "OK",
@@ -1213,11 +1213,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260201&response=json",
       "date_param": "20260201",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:46Z",
+      "data_acquisition_time": "2026-12-12T00:54:41Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:46 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:41 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "ba629177bd19671153f29b212ee5d188"
+        "x-request-id": "40f01a531d57e55d6d6a22f95d1717bd"
       },
       "payload_sha256": "66f10e8da761a212bced644714c6a3dc39de5d7d3daf657560af48e67ffd75c6",
       "stat": "OK",
@@ -1321,11 +1321,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260301&response=json",
       "date_param": "20260301",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:47Z",
+      "data_acquisition_time": "2026-12-12T00:54:41Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:47 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:41 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "c7e4c42bef52b6468a79fea057502590"
+        "x-request-id": "7b18eb82b8b61ed39ec3eee4a3ccce6d"
       },
       "payload_sha256": "e8926685144b22b65e7450815dda03dbdc9a00b3b03401073596e6596d57bae2",
       "stat": "OK",
@@ -1499,11 +1499,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260401&response=json",
       "date_param": "20260401",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:47Z",
+      "data_acquisition_time": "2026-12-12T00:54:42Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:47 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:42 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "19e9b8a903325abded2f1e979202d2ee"
+        "x-request-id": "ef2236cbd454ef7c7bedaa3d8d782bb8"
       },
       "payload_sha256": "64d27eaa0fec6c516821910adcdcb515006d959fa1ffaa4ae1da04f61640326f",
       "stat": "OK",
@@ -1663,11 +1663,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260501&response=json",
       "date_param": "20260501",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:48Z",
+      "data_acquisition_time": "2026-12-12T00:54:42Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:48 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:42 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "9d8416185e54084fd08d91e29c4973e5"
+        "x-request-id": "4a926e3a7623afeb77741c00a97b215c"
       },
       "payload_sha256": "4393d084483cfa446c09e6692941a1b5d50baeb3d2535504a56b8d7609cd428b",
       "stat": "OK",
@@ -1827,11 +1827,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260601&response=json",
       "date_param": "20260601",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:48Z",
+      "data_acquisition_time": "2026-12-12T00:54:42Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:48 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:42 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "4a0018ce3cce4440648e165a5f9da730"
+        "x-request-id": "8362be91bc4a2552324f0af021d393a4"
       },
       "payload_sha256": "5ee35074d3a9ad5bdb235a515978bae8fc3f36e427d4c1bb3cd60303ccbc331c",
       "stat": "OK",
@@ -1998,11 +1998,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260701&response=json",
       "date_param": "20260701",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:49Z",
+      "data_acquisition_time": "2026-12-12T00:54:43Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:49 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:43 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "3e254a50d3271ced49c2562ca483e8db"
+        "x-request-id": "51488dbbef52016cde22f0aac744819c"
       },
       "payload_sha256": "a6fc2d6b2dc31fe7ed26364d12a70e8a3d7af3a3b1d36304b22a0358cfa08a7d",
       "stat": "OK",
@@ -2176,11 +2176,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260801&response=json",
       "date_param": "20260801",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:49Z",
+      "data_acquisition_time": "2026-12-12T00:54:44Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:49 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:43 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "e0ce0c3531856f68d376b85a98d308b8"
+        "x-request-id": "e7f21c121d28a24258b38d24ea36bcb6"
       },
       "payload_sha256": "8e0145841c212715d6e3d32ef4618545cb5da34906c2906243d69ec12edb1ad9",
       "stat": "OK",
@@ -2347,11 +2347,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20260901&response=json",
       "date_param": "20260901",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:50Z",
+      "data_acquisition_time": "2026-12-12T00:54:44Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:50 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:44 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "0049cbe5a460c17f72dacf23b8af2a11"
+        "x-request-id": "ffba1dba25ec6366ce987b34ba25fad8"
       },
       "payload_sha256": "b6f8cf1552ff55338934e646ca846b54d1b18c0b82919ca78f440174bb605404",
       "stat": "OK",
@@ -2511,11 +2511,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261001&response=json",
       "date_param": "20261001",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:50Z",
+      "data_acquisition_time": "2026-12-12T00:54:44Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:50 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:44 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "1ba600ba98475f1867802b57f08c1a2c"
+        "x-request-id": "8915852ded91916cd1651c24bad09e81"
       },
       "payload_sha256": "52f38cde8842e25e33a45b220f09ff814d254363691a740643537cf1f58414c4",
       "stat": "OK",
@@ -2668,11 +2668,11 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261101&response=json",
       "date_param": "20261101",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:51Z",
+      "data_acquisition_time": "2026-12-12T00:54:45Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:51 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:45 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "15a8875ba0830c9831be71645ce55024"
+        "x-request-id": "f16347945b1fd56de38b5e5c86051edc"
       },
       "payload_sha256": "0b22f63a25a7caf81f666145058763f83170927f7ede6a3352958903f7fdd2df",
       "stat": "OK",
@@ -2839,13 +2839,13 @@
       "request_url": "https://www.twse.com.tw/rwd/zh/TAIEX/MI_5MINS_HIST?date=20261201&response=json",
       "date_param": "20261201",
       "http_status": 200,
-      "data_acquisition_time": "2026-12-11T00:47:51Z",
+      "data_acquisition_time": "2026-12-12T00:54:45Z",
       "response_headers_whitelist": {
-        "date": "Fri, 11 Dec 2026 00:47:51 GMT",
+        "date": "Sat, 12 Dec 2026 00:54:45 GMT",
         "content-type": "application/json;charset=UTF-8",
-        "x-request-id": "0558e28d4d94889979752753ae39c20f"
+        "x-request-id": "6d4e726e4a693875e03c0c3839ab03c9"
       },
-      "payload_sha256": "4f872233b2e38b970bd61f502689fe9f4fb836b7613c1543061c80bb65ce1726",
+      "payload_sha256": "7dd45a7b6a01f2b97da64d5a30980dcbe693324d7025b8fc90f933c48b65a7e0",
       "stat": "OK",
       "title": "115年12月 發行量加權股價指數歷史資料",
       "fields": [
@@ -2911,6 +2911,13 @@
           "39,600.83",
           "38,738.29",
           "38,880.12"
+        ],
+        [
+          "115/12/11",
+          "37,758.85",
+          "37,758.85",
+          "36,743.82",
+          "36,814.39"
         ]
       ]
     }
