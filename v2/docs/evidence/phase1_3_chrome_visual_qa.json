@@ -1,0 +1,33 @@
+{
+  "verified_at": "2026-12-13T04:01:17.965Z",
+  "browser": "Google Chrome Headless (Real CDP)",
+  "console_errors": [],
+  "runtime_exceptions": [],
+  "failed_requests": [],
+  "desktop_1440": {
+    "horizontalOverflow": false,
+    "loadedReportDate": "2026-12-11",
+    "engineLatestDate": "2026-12-11",
+    "freshnessBadge": "FRESH · 資料新鮮完整",
+    "s1OppBadge": "NOT_TRIGGERED · 未觸發",
+    "oppTsmText": "+2.07%（2026-12-11）",
+    "oppCoreText": "NT$86.15（2026-12-11）",
+    "historyCount": 3,
+    "sec1TopPx": 510,
+    "ticker0050Leaked": false
+  },
+  "historical_switching": {
+    "d07": "2026-12-07",
+    "d07Mismatch": true,
+    "d04": "2026-12-04",
+    "d04Has0050": false,
+    "restored": "2026-12-11"
+  },
+  "mobile_390": {
+    "scrollWidth": 390,
+    "horizontalOverflow": false,
+    "loadedReportDate": "2026-12-11",
+    "freshnessBadge": "FRESH · 資料新鮮完整",
+    "ticker0050Leaked": false
+  }
+}

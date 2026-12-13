@@ -59,15 +59,24 @@ jobs:
             node v2/scripts/run_twii_pipeline.js --skip-if-unchanged
           fi
 
-      - name: Run full verification suite (22 existing + 16 new guards)
+      - name: Generate Deterministic Daily Briefing (non-destructive if briefing fails)
+        id: gen_briefing
+        continue-on-error: true
+        run: node v2/scripts/generate_daily_briefing.js
+
+      - name: Run full verification suite (38 core + briefing & automation suites)
         run: |
           node v2/tests/unit/test_twii_pipeline.js
           node v2/tests/unit/test_market_phase_engine.js
           node v2/tests/integration/test_twii_e2e.js
           node v2/tests/unit/test_freshness_guard.js
           node v2/tests/unit/test_pipeline_safety.js
+          node v2/tests/unit/test_briefing_schema_and_store.js
+          node v2/tests/unit/test_briefing_policy_guard.js
+          node v2/tests/integration/test_briefing_dashboard_e2e.js
+          node v2/tests/unit/test_daily_briefing_automation.js
 
-      - name: Check snapshot diff and commit ONLY official TWII data files
+      - name: Check snapshot & briefing diff and commit ONLY official data & briefing files
         id: commit_check
         run: |
           OBS_DATE=$(node -e "const s=require('./v2/data/live/twii_live_snapshot.json'); console.log(s.market_overview.observation_date);")
@@ -75,8 +84,17 @@ jobs:
           echo "obs_date=$OBS_DATE" >> "$GITHUB_OUTPUT"
           echo "close_value=$CLOSE_VAL" >> "$GITHUB_OUTPUT"
 
-          if git diff --quiet -- v2/data/raw/twii_raw_latest.json v2/data/live/twii_live_snapshot.json v2/prototype/live-data/twii_live_snapshot.json v2/prototype/live-data/twii_live_snapshot.js; then
-            echo "No snapshot changes (weekend, holiday, or already up-to-date at $OBS_DATE). Skipping commit and deploy."
+          HAS_CHANGES=$(git status --porcelain -- \
+            v2/data/raw/twii_raw_latest.json \
+            v2/data/live/twii_live_snapshot.json \
+            v2/data/live/opportunity_inputs_latest.json \
+            v2/prototype/live-data/twii_live_snapshot.json \
+            v2/prototype/live-data/twii_live_snapshot.js \
+            v2/data/briefings \
+            v2/prototype/briefing-data)
+
+          if [ -z "$HAS_CHANGES" ]; then
+            echo "No snapshot or briefing changes (weekend, holiday, or already up-to-date at $OBS_DATE). Skipping commit and deploy."
             echo "updated=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
@@ -84,14 +102,29 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          # Stage ONLY the 4 official TWII snapshot files (NEVER git add . or -A)
-          git add \
+          # Stage ONLY official TWII snapshots & generated daily briefing files (NEVER git add . or -A)
+          git add -- \
             v2/data/raw/twii_raw_latest.json \
             v2/data/live/twii_live_snapshot.json \
             v2/prototype/live-data/twii_live_snapshot.json \
             v2/prototype/live-data/twii_live_snapshot.js
 
-          git commit -m "data(v2): auto-refresh TWII snapshot and Market Phase through $OBS_DATE"
+          if [ "${{ steps.gen_briefing.outcome }}" = "success" ]; then
+            git add -- \
+              v2/data/live/opportunity_inputs_latest.json \
+              v2/data/briefings \
+              v2/prototype/briefing-data
+          else
+            echo "Warning: Daily briefing generation failed; committing verified TWII snapshot only."
+          fi
+
+          if git diff --cached --quiet; then
+            echo "No staged changes after safety checks. Skipping commit."
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git commit -m "data(v2): auto-refresh TWII snapshot & daily briefing through $OBS_DATE"
           git push origin v2-development
           echo "updated=true" >> "$GITHUB_OUTPUT"
 

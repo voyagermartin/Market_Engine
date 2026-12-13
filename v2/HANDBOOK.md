@@ -183,6 +183,16 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
   - **最新報告載入防呆與時間區隔**：前端強制以 `report_date DESC, generated_at DESC` 排序並過濾 `DRAFT`，首次載入必然讀取最新有效報告且同步下拉選單（`autocomplete="off"`）；明確並列「報告日期 / 市場觀察日期 / 引擎最新資料日期 / 報告產生時間」，當簡報觀察日與底層引擎最新日期不同或檢視歷史簡報時自動顯示「觀察時間區隔提示」，歷史簡報自動切換為「當日行動指引」且內文全數使用「當日／該觀察日」。
   - **文案與推論精準化**：`UNDETERMINED` 統一採用「因 TSM 資料缺失，目前無法判斷是否達到 4.00% 門檻，因此不啟動機會型佈局評估。」；移除無行情支持的既定事實推論，改明確標示為「待驗證假設／可能性」。
   - **Phase 1.2 驗證結果**：全部 8 組測試 **`59/59 PASS`（100%）**（既有 `38/38` ＋ Briefing `21/21`，新增 `PG-11` 文案／歷史用語測試與 `BE-5` 未排序索引自動取最新報告＋日期區隔測試）；真實 Chrome 首屏（零捲動）驗收證據：[phase1_2_chrome_visual_qa.json](docs/evidence/phase1_2_chrome_visual_qa.json)、[phase1_2_desktop_first_screen.png](docs/evidence/phase1_2_desktop_first_screen.png)、[phase1_2_mobile_first_screen.png](docs/evidence/phase1_2_mobile_first_screen.png)。
+- **Phase 1.3 Daily Briefing Automation & MVP Closure（`2026-12-13`）**：
+  - **資料來源與契約**：
+    - `TWII`：既有 TWSE 官方 `MI_5MINS_HIST`（`twii_live_snapshot.json`，既有契約不變）。
+    - **核心標的（內部代號 `0050`）**：[opportunityInputs.js](src/briefing/opportunityInputs.js) 透過 TWSE 官方 `STOCK_DAY` 取得最近兩筆有效台股收盤（自動跨月補查），記錄 `provider: TWSE_STOCK_DAY_OFFICIAL`、`trade_date`、`close`、`prev_close`、`fetched_at`、`raw_sha256`（`Asia/Taipei`）。
+    - **TSM（美股 ADR）**：透過 Yahoo Finance `v8/finance/chart/TSM` 取得最近兩筆已完成美股日線收盤，嚴格以 `America/New_York` 交易日排除盤中未收盤 bar（`< 16:15 NY`），具 timeout、有限重試與 HTTP 429／格式錯誤降級，記錄 `provider: YAHOO_FINANCE_CHART_V8`、`trade_date`、`close`、`prev_close`、`change_pct`、`fetched_at`、`raw_sha256`；兩項原始輸入獨立保存於 `v2/data/live/opportunity_inputs_latest.json`。
+  - **四態判斷與五階價格計算**：沿用 `evaluate0050Opportunity()` 嚴格區分 `TRIGGERED`（TSM 跌幅 `>= 4.00%` 且核心標的收盤與日期完整，計算 `-4% / -5% / -6% / -7% / -9.5%` 之 `NT$0.05` 觀察價）、`NOT_TRIGGERED`（資料完整且跌幅 `< 4.00%`）、`UNDETERMINED`（TSM 缺失或交易日期無法確認）、`INCOMPLETE`（核心標的收盤缺失無法計算階梯價）；台股與美股交易日期分離保存。
+  - **每日決定性簡報產生流程與歷史版本策略**：[generate_daily_briefing.js](scripts/generate_daily_briefing.js) 整合 TWII + TSM + 核心標的，不呼叫 LLM API，強制通過 `validateBriefingSchema()` 與 `validateBriefingPolicy()`（含零核心代號洩漏），以 `input_fingerprint` 確保同日同輸入重跑冪等（`SKIP_UNCHANGED`）；若同日後續補齊資料使輸入改善，則保留舊版檔案並標記 `SUPERSEDED`，同時建立新版 `briefing_YYYYMMDD_daily_v2`，絕不覆蓋舊版本或歷史交易日報告。
+  - **CI 接入與失敗降級**：`.github/workflows/refresh-twii-data.yml` 於 TWII 更新後接續執行 `generate_daily_briefing.js`（`continue-on-error: true`，簡報失敗不破壞已驗證之 TWII 快照），並納入全部 9 組測試（64 項）與同步提交 `v2/data/briefings/`、`v2/prototype/briefing-data/`、`v2/data/live/opportunity_inputs_latest.json`。前端 `app.js` 改為並行載入簡報與 TWII 快照。
+  - **排程限制與 PO 合併建議**：`main` 上仍使用整點 `0 8 * * 1-5`（延遲 12–17 小時），既有離峰雙時段 PR 分支 `ci/fix-cron-offpeak-dual-slot`（`17 8 * * 1-5`＋`43 9 * * 1-5`）留待 PO 自行合併；GitHub Actions `schedule` 無準點 SLA 保證，可由 Actions 紀錄與 `workflow_dispatch` 觀察補跑。
+  - **MVP 驗收結果（`2026-12-13`）**：全部 9 組測試 **`64/64 PASS`**（既有 `38/38` ＋ Briefing & Automation `26/26`）；實跑產出 `briefing_20261211_daily_v1`（`FRESH`、`NOT_TRIGGERED`、TSM `+2.07%`、核心標的 `NT$86.15`）並驗證第二次重跑 `SKIP_UNCHANGED`；真實 Chrome 桌機與手機驗收全過（[phase1_3_chrome_visual_qa.json](docs/evidence/phase1_3_chrome_visual_qa.json)、[phase1_3_desktop_1440.png](docs/evidence/phase1_3_desktop_1440.png)、[phase1_3_mobile_390.png](docs/evidence/phase1_3_mobile_390.png)）。
 - **Phase 2 自動 AI 報告生成建議架構（本次不實作）**：
   1. 先補齊跨市場官方／合規資料管線（TSM、0050、US Equities、VIX、EWT、USD/TWD）並納入各自交易日曆新鮮度檢查。
   2. 建立獨立後端批次腳本（先計算確定性量化快照與 0050 機會階梯 → 將唯讀事實 JSON 注入嚴格結構化 Prompt 呼叫 LLM → 產出 6 段 JSON 報告 → 經 `validateBriefingSchema` + `validateBriefingPolicy` 雙重閘門攔截 → 通過後寫入 `public.ai_daily_briefing_reports` 並保留稽核軌跡）。
@@ -216,6 +226,7 @@ MARKET ENGINE 2.0 未來新增任何資料來源，必須優先評估 Google 生
 | 2026-12-06 | **Schedule Bridge — Run #1 Evidence Closure** | 完成 Run `#47509776916` 六項查核（Check 4–6 PASS；Check 1–3 因無已認證 `gh`/Token 致原始 Log 403 誠實標記 `NOT VERIFIED`）、38/38 測試重驗全過與證據歸檔（最終判定 `CONDITIONAL PASS`，零程式碼修改）。 | Pending PO Review |
 | 2026-12-09 | **AI Daily Briefing — Report UX Revision (v2.0.0)** | 改為五段 Action-First 編排（首段為「今日行動指引」、消除重複缺資料敘述）、強制使用者可見文字零核心標的代號洩漏（`POLICY_NO_TICKER_LEAK`）、三態行動呈現與真實 Chrome 桌機／手機驗收（**57/57 PASS**）。 | PO Authorized (`v2-development`) |
 | 2026-12-09 | **AI Daily Briefing — Phase 1.2 Report-First UX** | 重整首頁為純粹 Report-First（工程控制項全下移至底部、桌機首屏無捲動即見今日行動指引）、修正最新報告確定性排序載入與日期區隔提示、修正 UNDETERMINED 精確語句與歷史「當日」用語、**59/59 PASS**＋真實 Chrome 首屏驗收。 | PO Authorized (`v2-development`) |
+| 2026-12-13 | **AI Daily Briefing — Phase 1.3 MVP Closure** | 完成 TSM（Yahoo v8）與核心標的（TWSE `STOCK_DAY`）資料擷取、每日決定性簡報產生器（冪等＋同日非破壞式版本升級）、接入 `refresh-twii-data.yml` 與全套 9 組測試（**64/64 PASS**）、前端並行載入與實跑 `2026-12-11` `FRESH` 簡報上線。 | PO Authorized (`v2-development`) |
 
 ---
 

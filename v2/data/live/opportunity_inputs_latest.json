@@ -1,0 +1,32 @@
+{
+  "schema_version": "opportunity-inputs-v1.0.0",
+  "acquired_at": "2026-12-13T04:00:45.529Z",
+  "tsm": {
+    "ok": true,
+    "status": "FRESH",
+    "provider": "YAHOO_FINANCE_CHART_V8",
+    "timezone": "America/New_York",
+    "trade_date": "2026-12-11",
+    "prev_trade_date": "2026-12-10",
+    "close": 330.97,
+    "prev_close": 324.26,
+    "change_pct": 2.0693,
+    "fetched_at": "2026-12-13T04:00:45.529Z",
+    "raw_sha256": "7b0b146c16db24d8f999b7fd853bff00966268f29d307243d1e962f114c2b12e",
+    "error": null
+  },
+  "core_etf": {
+    "ok": true,
+    "status": "FRESH",
+    "provider": "TWSE_STOCK_DAY_OFFICIAL",
+    "timezone": "Asia/Taipei",
+    "trade_date": "2026-12-11",
+    "prev_trade_date": "2026-12-10",
+    "close": 86.15,
+    "prev_close": 91.1,
+    "change_pct": -5.4336,
+    "fetched_at": "2026-12-13T04:00:45.529Z",
+    "raw_sha256": "efb48fceef3d3a5c6c6e0eba5d6649cd50513016712d559c05a50ec0713a2b9b",
+    "error": null
+  }
+}

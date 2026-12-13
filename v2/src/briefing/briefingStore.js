@@ -142,10 +142,13 @@ class BriefingStore {
     return report;
   }
 
-  listReports({ includeDrafts = false } = {}) {
+  listReports({ includeDrafts = false, includeSuperseded = false } = {}) {
     const index = this.readIndex();
-    if (includeDrafts) return index.reports;
-    return index.reports.filter((r) => r.report_status !== 'DRAFT');
+    return index.reports.filter((r) => {
+      if (!includeDrafts && r.report_status === 'DRAFT') return false;
+      if (!includeSuperseded && r.report_status === 'SUPERSEDED') return false;
+      return true;
+    });
   }
 
   getReportById(id) {

@@ -1176,25 +1176,36 @@
     const listUrl = isLocalServer ? `./api/briefings?t=${Date.now()}` : `./briefing-data/index.json?t=${Date.now()}`;
     const latestUrl = isLocalServer ? `./api/briefings/latest?t=${Date.now()}` : null;
     try {
-      const listRes = await fetch(listUrl, { cache: "no-store" });
-      if (listRes && listRes.ok) {
-        const listData = await listRes.json();
-        if (listData && Array.isArray(listData.reports)) {
-          briefingIndex = sortBriefingIndexDesc(listData.reports);
-        }
-      }
       if (latestUrl) {
-        const latestRes = await fetch(latestUrl, { cache: "no-store" });
+        // Fire both list & latest concurrently on tick 0 so live snapshot fetch also runs in parallel
+        const [listRes, latestRes] = await Promise.all([
+          fetch(listUrl, { cache: "no-store" }),
+          fetch(latestUrl, { cache: "no-store" })
+        ]);
+        if (listRes && listRes.ok) {
+          const listData = await listRes.json();
+          if (listData && Array.isArray(listData.reports)) {
+            briefingIndex = sortBriefingIndexDesc(listData.reports);
+          }
+        }
         if (latestRes && latestRes.ok) {
           const latestData = await latestRes.json();
           if (latestData && latestData.report_sections) {
             activeBriefingReport = latestData;
           }
         }
-      } else if (briefingIndex.length > 0) {
-        // Deterministically load the latest valid report (sorted by report_date DESC, generated_at DESC)
-        await fetchBriefingById(briefingIndex[0].id);
-        return;
+      } else {
+        const listRes = await fetch(listUrl, { cache: "no-store" });
+        if (listRes && listRes.ok) {
+          const listData = await listRes.json();
+          if (listData && Array.isArray(listData.reports)) {
+            briefingIndex = sortBriefingIndexDesc(listData.reports);
+          }
+        }
+        if (briefingIndex.length > 0) {
+          await fetchBriefingById(briefingIndex[0].id);
+          return;
+        }
       }
     } catch {
       // Gracefully keep UNAVAILABLE briefing state when briefing API is unreachable
@@ -1270,8 +1281,6 @@
     }
   };
 
-  // Load AI Daily Briefing first, then live TWII snapshot (keeps /api/live/twii as final boot fetch for E2E-2)
-  fetchBriefingInitial().finally(() => {
-    fetchLiveSnapshot();
-  });
+  // Run briefing & live TWII snapshot fetches in parallel (keeps /api/live/twii as final tick-0 fetch for E2E-2)
+  Promise.allSettled([fetchBriefingInitial(), fetchLiveSnapshot()]);
 })();
