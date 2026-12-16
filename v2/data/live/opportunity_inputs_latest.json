@@ -1,18 +1,18 @@
 {
   "schema_version": "opportunity-inputs-v1.0.0",
-  "acquired_at": "2026-12-16T03:16:52.773Z",
+  "acquired_at": "2026-12-16T18:29:24.017Z",
   "tsm": {
     "ok": true,
     "status": "FRESH",
     "provider": "YAHOO_FINANCE_CHART_V8",
     "timezone": "America/New_York",
-    "trade_date": "2026-12-14",
-    "prev_trade_date": "2026-12-11",
-    "close": 323.2,
-    "prev_close": 330.97,
-    "change_pct": -2.3476,
-    "fetched_at": "2026-12-16T03:16:52.773Z",
-    "raw_sha256": "8a5f19b62124369e52e4c285e4957ca17ef6bf20c0fe09e484f7569656135675",
+    "trade_date": "2026-12-15",
+    "prev_trade_date": "2026-12-14",
+    "close": 317.41,
+    "prev_close": 323.2,
+    "change_pct": -1.7915,
+    "fetched_at": "2026-12-16T18:29:24.017Z",
+    "raw_sha256": "fa46b671177ddf8f3c7064d9be5367361dd8aa1a37301436f680b04f4546625b",
     "error": null
   },
   "core_etf": {
@@ -20,13 +20,13 @@
     "status": "FRESH",
     "provider": "TWSE_STOCK_DAY_OFFICIAL",
     "timezone": "Asia/Taipei",
-    "trade_date": "2026-12-15",
-    "prev_trade_date": "2026-12-14",
-    "close": 85,
-    "prev_close": 87.05,
-    "change_pct": -2.355,
-    "fetched_at": "2026-12-16T03:16:52.773Z",
-    "raw_sha256": "3c141c13666a05719754a747b00a0a3e1fd45130ed002c68dd32fa83d9fcbc62",
+    "trade_date": "2026-12-16",
+    "prev_trade_date": "2026-12-15",
+    "close": 86.5,
+    "prev_close": 85,
+    "change_pct": 1.7647,
+    "fetched_at": "2026-12-16T18:29:24.017Z",
+    "raw_sha256": "95e1a9b7d43e565b4af26293dcf316d5ea9bf401d3ad24ba7509a161c890d971",
     "error": null
   }
 }
