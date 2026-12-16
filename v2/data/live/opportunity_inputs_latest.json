@@ -1,6 +1,6 @@
 {
   "schema_version": "opportunity-inputs-v1.0.0",
-  "acquired_at": "2026-12-15T04:09:17.255Z",
+  "acquired_at": "2026-12-16T03:16:52.773Z",
   "tsm": {
     "ok": true,
     "status": "FRESH",
@@ -11,8 +11,8 @@
     "close": 323.2,
     "prev_close": 330.97,
     "change_pct": -2.3476,
-    "fetched_at": "2026-12-15T04:09:17.255Z",
-    "raw_sha256": "1a9d7488da5f2550c27b6b8d65192298c229a3abafdd3ebf37b3a0083e18c577",
+    "fetched_at": "2026-12-16T03:16:52.773Z",
+    "raw_sha256": "8a5f19b62124369e52e4c285e4957ca17ef6bf20c0fe09e484f7569656135675",
     "error": null
   },
   "core_etf": {
@@ -20,13 +20,13 @@
     "status": "FRESH",
     "provider": "TWSE_STOCK_DAY_OFFICIAL",
     "timezone": "Asia/Taipei",
-    "trade_date": "2026-12-14",
-    "prev_trade_date": "2026-12-11",
-    "close": 87.05,
-    "prev_close": 86.15,
-    "change_pct": 1.0447,
-    "fetched_at": "2026-12-15T04:09:17.255Z",
-    "raw_sha256": "9e61590f8c393a12f191157a94144b57d0dd03681a0cb07f32f42c192bd95b76",
+    "trade_date": "2026-12-15",
+    "prev_trade_date": "2026-12-14",
+    "close": 85,
+    "prev_close": 87.05,
+    "change_pct": -2.355,
+    "fetched_at": "2026-12-16T03:16:52.773Z",
+    "raw_sha256": "3c141c13666a05719754a747b00a0a3e1fd45130ed002c68dd32fa83d9fcbc62",
     "error": null
   }
 }
