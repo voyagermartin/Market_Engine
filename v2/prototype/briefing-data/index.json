@@ -1,7 +1,18 @@
 {
   "schema_version": "briefing-index-v1.0.0",
-  "updated_at": "2026-12-23T15:17:15.076Z",
+  "updated_at": "2026-12-24T15:11:04.389Z",
   "reports": [
+    {
+      "id": "briefing_20261224_daily_v1",
+      "report_date": "2026-12-24",
+      "report_title": "每日研究簡報（2026-12-24）｜台股 +2.06%（修正階段），維持定期定額、機會型佈局未觸發",
+      "report_type": "DAILY_BRIEFING",
+      "report_version": "briefing-v2.1.0",
+      "market_observation_date": "2026-12-24",
+      "generated_at": "2026-12-24T15:11:03Z",
+      "engine_data_status": "FRESH",
+      "report_status": "PUBLISHED"
+    },
     {
       "id": "briefing_20261223_daily_v1",
       "report_date": "2026-12-23",
