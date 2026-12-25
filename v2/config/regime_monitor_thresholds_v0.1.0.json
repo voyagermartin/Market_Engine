@@ -1,0 +1,71 @@
+{
+  "threshold_config_version": "regime-monitor-v0.1.0",
+  "schema_version": "market-engine-weekly-v1.0.0",
+  "description": "Market Engine Phase 1 Weekly Long-Term Regime Monitor thresholds & scoring policy",
+  "windows": {
+    "ma200_days": 200,
+    "ma200_slope_lookback_days": 20,
+    "ma20_days": 20,
+    "min_history_trading_days": 260
+  },
+  "symbols": {
+    "tw_core_etf": "0050.TW",
+    "us_tw_etf": "EWT",
+    "us_10y_yield": "^TNX",
+    "usd_twd_fx": "USDTWD=X"
+  },
+  "weights": {
+    "s1_price": 1.0,
+    "s2_macro": 1.0,
+    "s3_valuation": 1.0,
+    "s4_fx": 1.0
+  },
+  "light_thresholds": {
+    "green_max": 1.0,
+    "yellow_min": 1.5,
+    "yellow_max": 2.5,
+    "red_min": 3.0,
+    "red_max": 4.0
+  },
+  "debounce_consecutive_weeks": 2,
+  "scoring_rules": {
+    "s2_macro": {
+      "tnx_caution_threshold": 4.25,
+      "tnx_high_threshold": 4.75,
+      "tnx_with_ndc_pressure_threshold": 4.5,
+      "ndc_low_threshold": 16,
+      "ndc_overheat_threshold": 38
+    },
+    "s3_valuation": {
+      "pe_pr_caution_threshold": 65,
+      "pe_pr_high_threshold": 85,
+      "ewt_overheat_dist_ma200": 0.15,
+      "ewt_near_ma200_buffer": 0.02
+    },
+    "s4_fx": {
+      "usdtwd_elevated_dist_ma20": 0.005
+    }
+  },
+  "manual_overrides": {
+    "ndc_score": null,
+    "ndc_score_as_of": null,
+    "pe_pr": null,
+    "pe_pr_as_of": null
+  },
+  "quality_gate": {
+    "max_alignment_lag_days": 7,
+    "max_abs_daily_return": {
+      "0050.TW": 0.11,
+      "EWT": 0.15,
+      "^TNX": 0.25,
+      "USDTWD=X": 0.05
+    }
+  },
+  "scorecard": {
+    "fwd_30d_calendar_days": 30,
+    "fwd_90d_calendar_days": 90,
+    "fwd_180d_calendar_days": 180,
+    "false_alarm_red_min_fwd_90d_ret": 0.05,
+    "false_alarm_red_max_mdd_90d": -0.10
+  }
+}
