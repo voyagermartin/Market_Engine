@@ -1,0 +1,38 @@
+name: Schedule Bridge — Market Engine Phase 1 Weekly Regime Refresh
+
+# Minimal default-branch schedule bridge ONLY.
+# Contains ZERO Phase 1 business code and makes ZERO changes to Market Engine 1.0 or daily TWII bridge.
+# All weekly data acquisition, quality gates, regime light evaluation, and data/market_engine_weekly.json
+# updates execute strictly from @v2-development via reusable workflow_call.
+
+on:
+  schedule:
+    # Off-peak dual slots on Saturday morning UTC (after US Friday close for EWT & ^TNX):
+    # Slot 1: Sat 01:17 UTC = Sat 09:17 Asia/Taipei
+    - cron: "17 1 * * 6"
+    # Slot 2 (Backup): Sat 02:43 UTC = Sat 10:43 Asia/Taipei (--skip-if-unchanged ensures no-op if Slot 1 succeeded)
+    - cron: "43 2 * * 6"
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "Rebuild full weekly history from 3y Yahoo Finance data"
+        required: false
+        default: false
+        type: boolean
+      force_refresh:
+        description: "Force rewrite data/market_engine_weekly.json even if unchanged"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  trigger-weekly-regime-refresh:
+    permissions:
+      contents: write
+    uses: voyagermartin/Market_Engine/.github/workflows/refresh-weekly-regime.yml@v2-development
+    with:
+      backfill: ${{ inputs.backfill || false }}
+      force_refresh: ${{ inputs.force_refresh || false }}
