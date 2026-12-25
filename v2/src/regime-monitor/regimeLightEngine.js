@@ -16,6 +16,7 @@ const fs = require('fs');
 const path = require('path');
 const { computeSMA, computeDist } = require('../core/quantLib');
 const { shiftDateStr, findAlignedBar } = require('./weeklyQualityGate');
+const { deriveNdcLightFromScore } = require('./weeklyDataAcquisition');
 
 const REGIME_LIGHTS = Object.freeze({
   GREEN: 'GREEN',
@@ -441,6 +442,59 @@ function backfillScorecards(weeklyRecords, daily0050Bars, config) {
 }
 
 /**
+ * Resolves zero-lookahead NDC signal for a given `weekDate` (YYYY-MM-DD).
+ * Priority:
+ *   1. Manual config override (`overrides.ndc_score !== null`)
+ *   2. Latest officially published NDC observation where `published_date <= weekDate`
+ *   3. Fallback to previous valid NDC record if live fetch failed
+ *   4. null (pending_data) if unavailable
+ */
+function resolveNdcForWeek(weekDate, { overrides = {}, ndcObservations = [], ndcFallback = null } = {}) {
+  if (typeof overrides.ndc_score === 'number' && Number.isFinite(overrides.ndc_score)) {
+    return {
+      ndc_score: overrides.ndc_score,
+      ndc_light: overrides.ndc_light || deriveNdcLightFromScore(overrides.ndc_score),
+      ndc_month: overrides.ndc_score_as_of || null,
+      ndc_source: 'MANUAL_OVERRIDE'
+    };
+  }
+
+  if (Array.isArray(ndcObservations) && ndcObservations.length > 0) {
+    let best = null;
+    for (let i = ndcObservations.length - 1; i >= 0; i--) {
+      if (ndcObservations[i].published_date <= weekDate) {
+        best = ndcObservations[i];
+        break;
+      }
+    }
+    if (best) {
+      return {
+        ndc_score: best.ndc_score,
+        ndc_light: best.ndc_light || deriveNdcLightFromScore(best.ndc_score),
+        ndc_month: best.data_month,
+        ndc_source: 'DATA_GOV_TW_DATASET_6099'
+      };
+    }
+  }
+
+  if (ndcFallback && typeof ndcFallback.ndc_score === 'number' && Number.isFinite(ndcFallback.ndc_score)) {
+    return {
+      ndc_score: ndcFallback.ndc_score,
+      ndc_light: ndcFallback.ndc_light || deriveNdcLightFromScore(ndcFallback.ndc_score),
+      ndc_month: ndcFallback.ndc_month || null,
+      ndc_source: 'FALLBACK_PREVIOUS_VALID'
+    };
+  }
+
+  return {
+    ndc_score: null,
+    ndc_light: null,
+    ndc_month: null,
+    ndc_source: 'UNAVAILABLE'
+  };
+}
+
+/**
  * Evaluates a full weekly series deterministically (zero-lookahead) and backfills scorecards.
  */
 function evaluateWeeklyRegimeSeries({
@@ -448,6 +502,8 @@ function evaluateWeeklyRegimeSeries({
   cleanedSeries,
   thresholdConfig,
   overrides = {},
+  ndcObservations = [],
+  ndcFallback = null,
   initialState = null
 }) {
   const chk = validateThresholdConfig(thresholdConfig);
@@ -463,7 +519,17 @@ function evaluateWeeklyRegimeSeries({
     const metrics = computeWeeklyMetricsAtAnchor(anchor, cleanedSeries, thresholdConfig);
     if (!metrics) continue;
 
-    const scored = scoreDimensions(metrics, overrides, thresholdConfig);
+    const resolvedNdc = resolveNdcForWeek(anchor.week_friday, {
+      overrides,
+      ndcObservations,
+      ndcFallback
+    });
+    const weekOverrides = {
+      ...overrides,
+      ndc_score: resolvedNdc.ndc_score
+    };
+
+    const scored = scoreDimensions(metrics, weekOverrides, thresholdConfig);
     const nextState = stepDebounceState(state, scored.raw_light, debounceWeeks);
     state = nextState;
 
@@ -485,7 +551,10 @@ function evaluateWeeklyRegimeSeries({
       usdtwd_close: metrics.usdtwd_close,
       usdtwd_ma20: metrics.usdtwd_ma20,
       usdtwd_dist_ma20: metrics.usdtwd_dist_ma20,
-      ndc_score: scored.inputs_used.ndc_score,
+      ndc_score: resolvedNdc.ndc_score,
+      ndc_light: resolvedNdc.ndc_light,
+      ndc_month: resolvedNdc.ndc_month,
+      ndc_source: resolvedNdc.ndc_source,
       pe_pr: scored.inputs_used.pe_pr,
       scores: {
         s1_price: scored.s1_price,
@@ -524,6 +593,7 @@ module.exports = {
   mapScoreToLight,
   scoreDimensions,
   stepDebounceState,
+  resolveNdcForWeek,
   backfillScorecards,
   evaluateWeeklyRegimeSeries
 };

@@ -16,6 +16,7 @@ const {
   mapScoreToLight,
   scoreDimensions,
   stepDebounceState,
+  resolveNdcForWeek,
   backfillScorecards,
   evaluateWeeklyRegimeSeries
 } = require('../../src/regime-monitor/regimeLightEngine');
@@ -226,6 +227,37 @@ test('7. 完整模擬序列評估（200MA / 20日斜率 / USDTWD 20MA 整合驗�
   assert(latest.ma200 > 0 && latest.ma200_slope_20d > 0, 'Uptrend should have positive 200MA and slope');
   assert(latest.usdtwd_ma20 > 0 && latest.usdtwd_close < latest.usdtwd_ma20, 'Strengthening TWD below 20MA');
   assert(latest.regime_light === 'GREEN' && latest.score_total === 0, `Expected GREEN score 0, got ${latest.regime_light} (${latest.score_total})`);
+});
+
+// 8. Zero-lookahead NDC alignment, manual override priority, and fallback
+test('8. 國發會景氣對策信號零前視對齊（次月27日發布）、手動覆寫優先與斷線沿用前值', () => {
+  const obs = [
+    { data_month: '2026-09', published_date: '2026-10-27', ndc_score: 41, ndc_light: '紅' },
+    { data_month: '2026-10', published_date: '2026-11-27', ndc_score: 40, ndc_light: '紅' },
+    { data_month: '2026-11', published_date: '2026-12-27', ndc_score: 36, ndc_light: '黃紅' }
+  ];
+
+  // On 2026-12-25, 2026-11 (published 12-27) is NOT yet published -> must use 2026-10 (40, 紅)
+  const dec25 = resolveNdcForWeek('2026-12-25', { ndcObservations: obs });
+  assert(dec25.ndc_month === '2026-10' && dec25.ndc_score === 40 && dec25.ndc_light === '紅', '2026-12-25 must use 2026-10 (zero-lookahead)');
+
+  // On 2026-12-27, 2026-11 becomes available
+  const dec27 = resolveNdcForWeek('2026-12-27', { ndcObservations: obs });
+  assert(dec27.ndc_month === '2026-11' && dec27.ndc_score === 36 && dec27.ndc_light === '黃紅', '2026-12-27 should pick 2026-11');
+
+  // Manual override beats live observations
+  const manual = resolveNdcForWeek('2026-12-25', {
+    overrides: { ndc_score: 28, ndc_score_as_of: '2026-11' },
+    ndcObservations: obs
+  });
+  assert(manual.ndc_score === 28 && manual.ndc_light === '綠' && manual.ndc_source === 'MANUAL_OVERRIDE', 'Manual override must win');
+
+  // Empty live observations -> fallback to previous valid NDC
+  const fb = resolveNdcForWeek('2026-12-25', {
+    ndcObservations: [],
+    ndcFallback: { ndc_score: 40, ndc_light: '紅', ndc_month: '2026-10' }
+  });
+  assert(fb.ndc_score === 40 && fb.ndc_source === 'FALLBACK_PREVIOUS_VALID', 'Fallback to previous valid NDC must work');
 });
 
 console.log(`\nRegime Light Engine Tests: ${passed} passed, ${failed} failed.`);

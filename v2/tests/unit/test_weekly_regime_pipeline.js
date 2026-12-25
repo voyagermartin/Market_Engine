@@ -12,7 +12,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {
-  parseYahooDailyChartPayload
+  parseYahooDailyChartPayload,
+  parseNdcIndicatorsCsv
 } = require('../../src/regime-monitor/weeklyDataAcquisition');
 const {
   shiftDateStr,
@@ -180,7 +181,38 @@ function makeYahooMockPayload(bars, tz = 'America/New_York') {
       cursor = shiftDateStr(cursor, 1);
     }
 
+    const mockNdcCsv = [
+      '"Date","領先指標綜合指數","景氣對策信號綜合分數","景氣對策信號"',
+      '202512,130.1,35,黃紅',
+      '202601,132.5,38,紅'
+    ].join('\n');
+
+    let failNdc = false;
     const mockFetch = async (url) => {
+      if (url.includes('data.gov.tw/api/v2/rest/dataset/6099')) {
+        if (failNdc) throw new Error('NDC_NETWORK_TIMEOUT');
+        return {
+          ok: true,
+          status: 200,
+          text: async () =>
+            JSON.stringify({
+              success: true,
+              result: {
+                distribution: [
+                  { resourceFormat: 'CSV', resourceDownloadUrl: 'https://mock.ndc.local/ndc.csv' }
+                ]
+              }
+            })
+        };
+      }
+      if (url.includes('mock.ndc.local/ndc.csv')) {
+        if (failNdc) throw new Error('NDC_NETWORK_TIMEOUT');
+        return {
+          ok: true,
+          status: 200,
+          arrayBuffer: async () => Buffer.from(mockNdcCsv, 'utf8')
+        };
+      }
       let sym = '0050.TW';
       if (url.includes('/EWT?')) sym = 'EWT';
       else if (url.includes('%5ETNX')) sym = '^TNX';
@@ -203,6 +235,8 @@ function makeYahooMockPayload(bars, tz = 'America/New_York') {
       assert(fs.existsSync(tmpOut), 'Output JSON must exist');
       const written = JSON.parse(fs.readFileSync(tmpOut, 'utf8'));
       assert(written.weeks.length >= 10 && written.latest.regime_light === 'GREEN', 'Valid written JSON');
+      assert(written.latest.ndc_score === 35 && written.latest.ndc_light === '黃紅', `Expected 2025-12 NDC (35, 黃紅) on 2026-02-13, got ${written.latest.ndc_score}`);
+      assert(written.latest.active_dimensions === '3/4', `Expected active_dimensions=3/4, got ${written.latest.active_dimensions}`);
 
       // Idempotent rerun
       const r2 = await runWeeklyRegimePipeline(['--backfill', '--skip-if-unchanged', `--output=${tmpOut}`], {
@@ -210,9 +244,29 @@ function makeYahooMockPayload(bars, tz = 'America/New_York') {
         now: fixedNow
       });
       assert(r2.status === 'SKIP_UNCHANGED', `Expected SKIP_UNCHANGED, got ${r2.status}`);
+
+      // NDC timeout fallback: pipeline MUST NOT abort, and must reuse previous valid ndc_score=35
+      failNdc = true;
+      const r3 = await runWeeklyRegimePipeline([`--output=${tmpOut}`], {
+        fetchImpl: mockFetch,
+        now: fixedNow
+      });
+      assert(r3.status === 'WRITTEN', `Pipeline must degrade gracefully on NDC failure, got ${r3.status}`);
+      const fallbackJson = JSON.parse(fs.readFileSync(tmpOut, 'utf8'));
+      assert(fallbackJson.sources.NDC.fallback_used === true, 'sources.NDC.fallback_used must be true');
+      assert(fallbackJson.latest.ndc_score === 35 && fallbackJson.latest.ndc_source === 'FALLBACK_PREVIOUS_VALID', 'Must reuse previous valid NDC score=35');
     } finally {
       if (fs.existsSync(tmpOut)) fs.unlinkSync(tmpOut);
     }
+  });
+
+  // 6. NDC CSV parser check
+  await test('6. 國發會 景氣指標與燈號.csv 解析驗證', () => {
+    const csv = '\uFEFF"Date","景氣對策信號綜合分數","景氣對策信號"\n202609,41,紅\n202610,40,紅\n';
+    const parsed = parseNdcIndicatorsCsv(csv);
+    assert(parsed.length === 2, 'Should parse 2 months');
+    assert(parsed[1].data_month === '2026-10' && parsed[1].published_date === '2026-11-27', 'Correct month & published_date');
+    assert(parsed[1].ndc_score === 40 && parsed[1].ndc_light === '紅', 'Correct score & light');
   });
 
   console.log(`\nWeekly Regime Pipeline Tests: ${passed} passed, ${failed} failed.`);

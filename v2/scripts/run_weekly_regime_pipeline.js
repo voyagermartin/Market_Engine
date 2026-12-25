@@ -57,11 +57,27 @@ function mergeWeeklyHistory({ existingWeeks = [], evaluatedWeeks = [], daily0050
   return backfillScorecards(combined, daily0050Bars, thresholdConfig);
 }
 
+function extractLatestValidNdcFallback(existingData) {
+  if (!existingData || !Array.isArray(existingData.weeks)) return null;
+  for (let i = existingData.weeks.length - 1; i >= 0; i--) {
+    const w = existingData.weeks[i];
+    if (w && typeof w.ndc_score === 'number' && Number.isFinite(w.ndc_score)) {
+      return {
+        ndc_score: w.ndc_score,
+        ndc_light: w.ndc_light || null,
+        ndc_month: w.ndc_month || null
+      };
+    }
+  }
+  return null;
+}
+
 function buildWeeklyPayload({
   thresholdConfig,
   acquiredData,
   qualityGateResult,
   weeks,
+  ndcFallbackUsed = false,
   mode,
   now = new Date()
 }) {
@@ -77,6 +93,24 @@ function buildWeeklyPayload({
       raw_sha256: info.raw_sha256
     };
   }
+
+  const ndc = acquiredData.ndc || null;
+  sources.NDC = ndc
+    ? {
+        provider: ndc.provider,
+        dataset_id: ndc.dataset_id,
+        ok: ndc.ok,
+        status: ndc.ok ? 'FRESH' : ndcFallbackUsed ? 'STALE_FALLBACK_PREVIOUS_VALID' : 'UNAVAILABLE',
+        observation_count: ndc.observation_count,
+        latest_month: ndc.latest_month,
+        latest_published_date: ndc.latest_published_date,
+        latest_score: ndc.latest_score,
+        latest_light: ndc.latest_light,
+        fallback_used: ndcFallbackUsed,
+        raw_sha256: ndc.raw_sha256,
+        error: ndc.error
+      }
+    : null;
 
   const latest = weeks.length > 0 ? weeks[weeks.length - 1] : null;
   return {
@@ -134,6 +168,12 @@ async function runWeeklyRegimePipeline(
       `[Weekly Regime Pipeline]   ${sym}: ok=${info.ok}, bars=${info.bar_count}, latest=${info.latest_date}, dropped_incomplete=${info.dropped_incomplete_bars}${info.error ? `, error=${info.error}` : ''}`
     );
   }
+  const ndcInfo = acquiredData.ndc;
+  const ndcFallback = extractLatestValidNdcFallback(existingData);
+  const ndcFallbackUsed = Boolean(!ndcInfo?.ok && ndcFallback && acquiredData.manual_overrides?.ndc_score === null);
+  console.log(
+    `[Weekly Regime Pipeline]   NDC (data.gov.tw #6099): ok=${ndcInfo?.ok}, rows=${ndcInfo?.observation_count ?? 0}, latest=${ndcInfo?.latest_month ?? 'null'} (score=${ndcInfo?.latest_score ?? 'null'}, light=${ndcInfo?.latest_light ?? 'null'})${ndcInfo?.error ? `, error=${ndcInfo.error}, fallback_used=${ndcFallbackUsed}` : ''}`
+  );
 
   console.log('[Weekly Regime Pipeline] Step 2: Running Weekly Quality Gate & TWSE Calendar Alignment...');
   const qg = runWeeklyQualityGate(acquiredData, thresholdConfig);
@@ -162,6 +202,8 @@ async function runWeeklyRegimePipeline(
       cleanedSeries: qg.cleaned_series,
       thresholdConfig,
       overrides: acquiredData.manual_overrides,
+      ndcObservations: ndcInfo?.ok ? ndcInfo.observations : [],
+      ndcFallback,
       initialState
     });
   }
@@ -181,6 +223,7 @@ async function runWeeklyRegimePipeline(
     acquiredData,
     qualityGateResult: qg,
     weeks: mergedWeeks,
+    ndcFallbackUsed,
     mode: backfill ? 'BACKFILL' : 'INCREMENTAL',
     now
   });
@@ -210,7 +253,7 @@ async function runWeeklyRegimePipeline(
   console.log(`\n=== WEEKLY REGIME MONITOR SUMMARY (total_weeks=${candidateData.total_weeks}) ===`);
   for (const w of recentTwo) {
     console.log(
-      `  ${w.week_date} (0050@${w.tw_0050_date}): 0050=${w.tw_0050_close} | MA200=${w.ma200} (slope20d=${(w.ma200_slope_20d * 100).toFixed(2)}%) | EWT=${w.ewt_close} | TNX=${w.tnx_close} | USDTWD=${w.usdtwd_close} (MA20=${w.usdtwd_ma20}) | Score=${w.score_total} | Light=${w.regime_light} (raw=${w.raw_light}, switch=${w.is_switch})`
+      `  ${w.week_date} (0050@${w.tw_0050_date}): 0050=${w.tw_0050_close} | MA200=${w.ma200} (slope20d=${(w.ma200_slope_20d * 100).toFixed(2)}%) | EWT=${w.ewt_close} | TNX=${w.tnx_close} | USDTWD=${w.usdtwd_close} | NDC=${w.ndc_score ?? 'null'}(${w.ndc_light ?? '-'},${w.ndc_month ?? '-'}) | Active=${w.active_dimensions} | Score=${w.score_total} | Light=${w.regime_light} (raw=${w.raw_light}, switch=${w.is_switch})`
     );
   }
   console.log('Saved to:', outputPath);

@@ -322,6 +322,8 @@ function validatePreWriteSafetyGate({ existingData, candidateData, qualityGateRe
           latest.ewt_close === oldLatest.ewt_close &&
           latest.tnx_close === oldLatest.tnx_close &&
           latest.usdtwd_close === oldLatest.usdtwd_close &&
+          latest.ndc_score === oldLatest.ndc_score &&
+          latest.ndc_light === oldLatest.ndc_light &&
           latest.score_total === oldLatest.score_total &&
           latest.regime_light === oldLatest.regime_light;
         const sameScorecards =
