@@ -1,0 +1,166 @@
+{
+  "id": "briefing_20261215_daily_v1",
+  "report_date": "2026-12-15",
+  "report_title": "每日研究簡報（2026-12-15）｜台股 -2.50%（修正階段），維持定期定額、機會型佈局未觸發",
+  "report_type": "DAILY_BRIEFING",
+  "report_version": "briefing-v2.1.0",
+  "executive_conclusion": "台灣加權指數（2026-12-15）收跌 -2.50%至 36,102.06 點並位於年線下方（CORRECTION），長期投資標的維持定期定額紀律；前一美股交易日 TSM 變動 -2.35%，未達 4.00% 跌幅門檻，未觸發，不啟動機會型佈局評估。",
+  "report_body": "## SECTION 01 — 今日行動指引\n核心結論：台灣加權指數（2026-12-15）收跌 -2.50%至 36,102.06 點並位於年線下方（CORRECTION），長期投資標的維持定期定額紀律；前一美股交易日 TSM 變動 -2.35%，未達 4.00% 跌幅門檻，未觸發，不啟動機會型佈局評估。\n- A. 定期定額：持續執行，絕不停止。（依既定週期照常累積，不受單日波動或市場位階影響。）\n- B. 機會型佈局：NOT_TRIGGERED — 未觸發，不啟動機會型佈局評估。\n- 今日關鍵訊號：TWII 2026-12-15 收盤 36,102.06 點（-2.50%），Dist60 -17.41%、Dist240 -10.24%，位階 CORRECTION；前一美股 TSM -2.35%（2026-12-14）。\n- 今日不應做：不追高，不因單日技術性反彈而情緒化進場。；TSM 跌幅未達 4.00% 門檻，不啟動機會型佈局評估。；不因市場恐慌或修正而停止定期定額。\n\n## SECTION 02 — 機會型佈局觀察\n未觸發，不啟動機會型佈局評估。\n\n## SECTION 03 — 市場環境與研究判斷\n- **台灣加權指數（TWII）**｜已知事實：2026-12-15 官方收盤 36,102.06 點（-2.50%）；MA60 為 43,710.79（乖離 -17.41%），MA240 為 40,220.03（乖離 -10.24%）；Market Phase 為 CORRECTION（修正階段）。｜AI 研究推論：大盤收盤低於年線（-10.24%）且季線乖離為 -17.41%，短中期趨勢承壓，市場處於修正尋底區間。｜對核心標的影響：核心持有標的於 2026-12-15 官方收盤 NT$85.00（日變動 -2.35%），與大盤權值走勢同步；長期投資標的維持定期定額紀律累積。\n- **台積電 ADR（TSM · 美股前一交易日）**｜已知事實：2026-12-14 美股收盤 US$323.20，較前收（2026-12-11 US$330.97）變動 -2.35%。｜AI 研究推論：TSM 單日變動 -2.35%，尚未出現達 4.00% 門檻之劇烈錯殺訊號。｜對核心標的影響：未達機會型佈局啟動門檻，對長期定期定額節奏無影響。\n- **核心標的（台股大型權值 ETF）**｜已知事實：2026-12-15 官方收盤 NT$85.00（前收 2026-12-14 NT$87.05，變動 -2.35%）。｜AI 研究推論：核心 ETF 隨台股權值回檔整理，對長期定期定額投資人屬於正常成本平滑過程。｜對核心標的影響：此收盤價（NT$85.00）作為本簡報機會型佈局五階觀察價之唯一官方計算基準。\n\n## SECTION 04 — 風險與反向證據\n- 支持判斷：加權指數季線乖離為 -17.41%，確認短中期動能處於 CORRECTION（修正階段）。；收盤 36,102.06 位於 MA240（40,220.03）下方 -10.24%，中期修正壓力仍在。\n- 反向證據：季線負乖離已達 -17.41%，歷史上大幅負乖離區間常伴隨技術性急彈，不宜線性外推單邊下跌。；MA60（43,710.79）仍高於 MA240（40,220.03），長天期均線結構尚未轉為空頭排列。\n- 主要風險：若後續交易日大盤持續承壓並觸發 K=3 連續確認，市場位階可能進入更深修正或 BEAR 階段。；劇烈波動容易誘發情緒化決策，偏離長期定期定額與紀律門檻。\n- 待觀察變數：加權指數於年線 MA240（40,220.03）附近之攻防與 Market Phase 狀態變化。；美股 TSM 收盤漲跌幅是否達 4.00% 機會觸發門檻。\n\n## SECTION 05 — 資料品質與來源\n- 報告日期：2026-12-15｜市場觀察日期：2026-12-15｜新鮮度：FRESH",
+  "report_sections": {
+    "section_1_action_guidance": {
+      "one_line_conclusion": "台灣加權指數（2026-12-15）收跌 -2.50%至 36,102.06 點並位於年線下方（CORRECTION），長期投資標的維持定期定額紀律；前一美股交易日 TSM 變動 -2.35%，未達 4.00% 跌幅門檻，未觸發，不啟動機會型佈局評估。",
+      "dca": {
+        "discipline_statement": "持續執行，絕不停止。",
+        "note": "依既定週期照常累積，不受單日波動或市場位階影響。"
+      },
+      "opportunity_action_state": "NOT_TRIGGERED",
+      "opportunity_brief": "未觸發，不啟動機會型佈局評估。",
+      "key_signal": "TWII 2026-12-15 收盤 36,102.06 點（-2.50%），Dist60 -17.41%、Dist240 -10.24%，位階 CORRECTION；前一美股 TSM -2.35%（2026-12-14）。",
+      "dont_do_today": [
+        "不追高，不因單日技術性反彈而情緒化進場。",
+        "TSM 跌幅未達 4.00% 門檻，不啟動機會型佈局評估。",
+        "不因市場恐慌或修正而停止定期定額。"
+      ]
+    },
+    "section_2_opportunity_watch": {
+      "opportunity": {
+        "data_complete": true,
+        "trigger_status": "NOT_TRIGGERED",
+        "action_state": "NOT_TRIGGERED",
+        "triggered": false,
+        "tsm_prev_close_change_pct": -2.35,
+        "tsm_trade_date": "2026-12-14",
+        "tsm_threshold_drop_pct": 4,
+        "etf_0050_ref_close": 85,
+        "etf_0050_trade_date": "2026-12-15",
+        "status_message": "未觸發，不啟動機會型佈局評估。",
+        "ladder_prices": [],
+        "user_avg_cost_reference": {
+          "price": 89.47,
+          "as_of_date": "2026-11-25",
+          "note": "歷史平均成本參考（非即時持倉資訊）"
+        }
+      }
+    },
+    "section_3_market_analysis": {
+      "factors": [
+        {
+          "id": "twii",
+          "name": "台灣加權指數（TWII）",
+          "data_status": "FRESH",
+          "trade_date": "2026-12-15",
+          "source": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+          "known_facts": "2026-12-15 官方收盤 36,102.06 點（-2.50%）；MA60 為 43,710.79（乖離 -17.41%），MA240 為 40,220.03（乖離 -10.24%）；Market Phase 為 CORRECTION（修正階段）。",
+          "ai_inference": "大盤收盤低於年線（-10.24%）且季線乖離為 -17.41%，短中期趨勢承壓，市場處於修正尋底區間。",
+          "impact_on_core_etf": "核心持有標的於 2026-12-15 官方收盤 NT$85.00（日變動 -2.35%），與大盤權值走勢同步；長期投資標的維持定期定額紀律累積。"
+        },
+        {
+          "id": "tsm",
+          "name": "台積電 ADR（TSM · 美股前一交易日）",
+          "data_status": "FRESH",
+          "trade_date": "2026-12-14",
+          "source": "Yahoo Finance Chart API (第三方公開行情，America/New_York)",
+          "known_facts": "2026-12-14 美股收盤 US$323.20，較前收（2026-12-11 US$330.97）變動 -2.35%。",
+          "ai_inference": "TSM 單日變動 -2.35%，尚未出現達 4.00% 門檻之劇烈錯殺訊號。",
+          "impact_on_core_etf": "未達機會型佈局啟動門檻，對長期定期定額節奏無影響。"
+        },
+        {
+          "id": "core_etf",
+          "name": "核心標的（台股大型權值 ETF）",
+          "data_status": "FRESH",
+          "trade_date": "2026-12-15",
+          "source": "臺灣證券交易所官方公開行情 (TWSE STOCK_DAY)",
+          "known_facts": "2026-12-15 官方收盤 NT$85.00（前收 2026-12-14 NT$87.05，變動 -2.35%）。",
+          "ai_inference": "核心 ETF 隨台股權值回檔整理，對長期定期定額投資人屬於正常成本平滑過程。",
+          "impact_on_core_etf": "此收盤價（NT$85.00）作為本簡報機會型佈局五階觀察價之唯一官方計算基準。"
+        }
+      ],
+      "scope_note": "僅呈現已取得驗證資料且影響今日判斷之核心因子；其餘次要跨市場指標（VIX / EWT / 匯率）列為延後項目，不影響核心紀律判斷。"
+    },
+    "section_4_risks_and_counter_evidence": {
+      "supporting_evidence": [
+        "加權指數季線乖離為 -17.41%，確認短中期動能處於 CORRECTION（修正階段）。",
+        "收盤 36,102.06 位於 MA240（40,220.03）下方 -10.24%，中期修正壓力仍在。"
+      ],
+      "counter_evidence": [
+        "季線負乖離已達 -17.41%，歷史上大幅負乖離區間常伴隨技術性急彈，不宜線性外推單邊下跌。",
+        "MA60（43,710.79）仍高於 MA240（40,220.03），長天期均線結構尚未轉為空頭排列。"
+      ],
+      "market_risks": [
+        "若後續交易日大盤持續承壓並觸發 K=3 連續確認，市場位階可能進入更深修正或 BEAR 階段。",
+        "劇烈波動容易誘發情緒化決策，偏離長期定期定額與紀律門檻。"
+      ],
+      "watch_variables": [
+        "加權指數於年線 MA240（40,220.03）附近之攻防與 Market Phase 狀態變化。",
+        "美股 TSM 收盤漲跌幅是否達 4.00% 機會觸發門檻。"
+      ]
+    },
+    "section_5_data_quality_and_sources": {
+      "report_date": "2026-12-15",
+      "market_observation_date": "2026-12-15",
+      "generated_at": "2026-12-16T03:16:52Z",
+      "engine_last_updated_at": "2026-12-16T03:16:52Z",
+      "engine_data_status": "FRESH",
+      "gaps_or_delays": [],
+      "sources": [
+        {
+          "asset": "台灣加權指數（TWII）",
+          "provider": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+          "actual_trade_date": "2026-12-15",
+          "status": "FRESH",
+          "note": "SHA-256: c2a82b5a0f0b..."
+        },
+        {
+          "asset": "核心標的（台股大型權值 ETF）",
+          "provider": "臺灣證券交易所官方公開行情 (TWSE STOCK_DAY)",
+          "actual_trade_date": "2026-12-15",
+          "status": "FRESH",
+          "note": "官方收盤 NT$85.00｜SHA-256: 3c141c13666a..."
+        },
+        {
+          "asset": "台積電 ADR（TSM）",
+          "provider": "Yahoo Finance v8 Chart (第三方公開行情，America/New_York)",
+          "actual_trade_date": "2026-12-14",
+          "status": "FRESH",
+          "note": "美股收盤 US$323.20（-2.35%）｜SHA-256: 8a5f19b62124..."
+        }
+      ]
+    }
+  },
+  "market_observation_date": "2026-12-15",
+  "generated_at": "2026-12-16T03:16:52Z",
+  "source_metadata": [
+    {
+      "asset": "台灣加權指數（TWII）",
+      "provider": "臺灣證券交易所官方公開行情 (TWSE MI_5MINS_HIST)",
+      "actual_trade_date": "2026-12-15",
+      "status": "FRESH",
+      "note": "SHA-256: c2a82b5a0f0b..."
+    },
+    {
+      "asset": "核心標的（台股大型權值 ETF）",
+      "provider": "臺灣證券交易所官方公開行情 (TWSE STOCK_DAY)",
+      "actual_trade_date": "2026-12-15",
+      "status": "FRESH",
+      "note": "官方收盤 NT$85.00｜SHA-256: 3c141c13666a..."
+    },
+    {
+      "asset": "台積電 ADR（TSM）",
+      "provider": "Yahoo Finance v8 Chart (第三方公開行情，America/New_York)",
+      "actual_trade_date": "2026-12-14",
+      "status": "FRESH",
+      "note": "美股收盤 US$323.20（-2.35%）｜SHA-256: 8a5f19b62124..."
+    }
+  ],
+  "engine_data_status": "FRESH",
+  "engine_last_updated_at": "2026-12-16T03:16:52Z",
+  "report_status": "PUBLISHED",
+  "input_fingerprint": "31351072b5f32d90",
+  "created_at": "2026-12-16T03:16:53.289Z",
+  "updated_at": "2026-12-16T03:16:53.289Z",
+  "policy_compliance": {
+    "passed": true,
+    "policy_version": "me2-policy-v2.0.0",
+    "checked_at": "2026-12-16T03:16:53.289Z"
+  }
+}
