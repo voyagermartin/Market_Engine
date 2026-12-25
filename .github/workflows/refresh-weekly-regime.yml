@@ -46,8 +46,10 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Checkout repository
+      - name: Checkout Market Engine 2.0 (v2-development)
         uses: actions/checkout@v4
+        with:
+          ref: v2-development
 
       - name: Setup Node.js 22
         uses: actions/setup-node@v4
