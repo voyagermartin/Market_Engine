@@ -1,8 +1,8 @@
 {
   "schema_version": "market-engine-weekly-v1.0.0",
   "threshold_config_version": "regime-monitor-v0.1.0",
-  "generated_at": "2026-12-25T14:34:03Z",
-  "mode": "BACKFILL",
+  "generated_at": "2026-12-26T07:17:28Z",
+  "mode": "INCREMENTAL",
   "manual_overrides": {
     "ndc_score": null,
     "ndc_score_as_of": null,
@@ -13,38 +13,38 @@
     "0050.TW": {
       "provider": "YAHOO_FINANCE_CHART_V8",
       "timezone": "Asia/Taipei",
-      "range": "3y",
-      "bar_count": 727,
+      "range": "2y",
+      "bar_count": 486,
       "latest_date": "2026-12-24",
       "dropped_incomplete_bars": 0,
-      "raw_sha256": "3a3a439665d5c12107ef27c76c1ac83a601be2803bbbe0c9f75df111b5e9a2df"
+      "raw_sha256": "a7bc48c2f864fe9f6f70a712c0c461919854eee46a0d9570153b1d935c33591c"
     },
     "EWT": {
       "provider": "YAHOO_FINANCE_CHART_V8",
       "timezone": "America/New_York",
-      "range": "3y",
-      "bar_count": 752,
+      "range": "2y",
+      "bar_count": 500,
       "latest_date": "2026-12-24",
       "dropped_incomplete_bars": 0,
-      "raw_sha256": "ba087f325d6124efb8304780aaffd5787db4bc44a89f763b77024042d8a1892b"
+      "raw_sha256": "37b9fc17d2630e32271c90958dad34c65e1b2337567a388faf9b142fec02e8cf"
     },
     "^TNX": {
       "provider": "YAHOO_FINANCE_CHART_V8",
       "timezone": "America/New_York",
-      "range": "3y",
-      "bar_count": 753,
+      "range": "2y",
+      "bar_count": 502,
       "latest_date": "2026-12-24",
       "dropped_incomplete_bars": 0,
-      "raw_sha256": "90d039f4dd07014a03728efd2e7d9f5c0260631c7b7920dab70065c8e96b57aa"
+      "raw_sha256": "efce8a467769a7c2677433b76b64b26f388f6b258ff1d258d34af249497d97e5"
     },
     "USDTWD=X": {
       "provider": "YAHOO_FINANCE_CHART_V8",
       "timezone": "America/New_York",
-      "range": "3y",
-      "bar_count": 779,
-      "latest_date": "2026-12-24",
+      "range": "2y",
+      "bar_count": 517,
+      "latest_date": "2026-12-25",
       "dropped_incomplete_bars": 0,
-      "raw_sha256": "ae891aeba05d9fea74bf54d955806fb0ba0a624f7353e0959f93f1cb438a3b3b"
+      "raw_sha256": "a3fb0531971c9f3e35d92b6041a215cb1ecb6461d124b9bd11b4926b3e863e0d"
     },
     "NDC": {
       "provider": "DATA_GOV_TW_DATASET_6099",
@@ -81,10 +81,10 @@
     "ewt_dist_ma200": -0.216043,
     "tnx_date": "2026-12-24",
     "tnx_close": 5.028,
-    "usdtwd_date": "2026-12-24",
-    "usdtwd_close": 32.989,
-    "usdtwd_ma20": 33.0126,
-    "usdtwd_dist_ma20": -0.000714,
+    "usdtwd_date": "2026-12-25",
+    "usdtwd_close": 32.983,
+    "usdtwd_ma20": 33.0123,
+    "usdtwd_dist_ma20": -0.000887,
     "ndc_score": 40,
     "ndc_light": "紅",
     "ndc_month": "2026-10",
@@ -5590,10 +5590,10 @@
       "ewt_dist_ma200": -0.216043,
       "tnx_date": "2026-12-24",
       "tnx_close": 5.028,
-      "usdtwd_date": "2026-12-24",
-      "usdtwd_close": 32.989,
-      "usdtwd_ma20": 33.0126,
-      "usdtwd_dist_ma20": -0.000714,
+      "usdtwd_date": "2026-12-25",
+      "usdtwd_close": 32.983,
+      "usdtwd_ma20": 33.0123,
+      "usdtwd_dist_ma20": -0.000887,
       "ndc_score": 40,
       "ndc_light": "紅",
       "ndc_month": "2026-10",
